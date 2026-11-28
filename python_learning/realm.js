@@ -659,70 +659,29 @@ function chooseCandidate(slot) {
   startChallenge(candidate);
 }
 function challengeFor(grade) {
+  // 개념은 의뢰 완료 횟수에 따라 순차적으로 해금한다. 미학습 개념은 절대 출제하지 않는다.
+  const topicIndex = Math.min(curriculum.length - 1, Math.floor(save.stats.quests / 3));
   const stage = 5 - grade;
-  if (stage === 1) {
-    const level = save.adaptive.choice;
-    const pool = {
-      0: [
-        { title: "출력 명령어", prompt: "화면에 Python을 출력하는 올바른 코드는?", options: ["print('Python')", "echo('Python')", "write('Python')", "console.log('Python')"], answer: 0, explain: "파이썬에서는 print()로 화면에 출력해." },
-        { title: "변수 대입", prompt: "score 변수에 정수 10을 저장하는 코드는?", options: ["score == 10", "score = 10", "10 = score", "var score: 10"], answer: 1, explain: "대입 연산자 = 를 사용해 오른쪽 값을 왼쪽 변수에 저장해." }
-      ],
-      1: [
-        { title: "조건문", prompt: "점수가 60 이상일 때 통과를 출력하는 코드는?", options: ["if score >= 60 print('통과')", "if score >= 60: print('통과')", "when score >= 60: print('통과')", "if (score >= 60) then print('통과')"], answer: 1, explain: "if 조건식 뒤에는 콜론(:)이 필요해." },
-        { title: "나머지 연산", prompt: "17을 5로 나눈 나머지를 구하는 코드는?", options: ["17 / 5", "17 // 5", "17 % 5", "17 ** 5"], answer: 2, explain: "% 연산자는 나머지를 구해." }
-      ],
-      2: [
-        { title: "반복 횟수", prompt: "숫자 1, 2, 3을 차례대로 출력하는 코드는?", options: ["for i in range(1, 4): print(i)", "for i in range(1, 3): print(i)", "while i in 1, 2, 3: print(i)", "repeat(3): print(i)"], answer: 0, explain: "range(1, 4)는 1부터 3까지 만들어." },
-        { title: "리스트 인덱스", prompt: "nums = [4, 8, 12]에서 8을 가져오는 코드는?", options: ["nums[0]", "nums[1]", "nums[2]", "nums(1)"], answer: 1, explain: "리스트의 첫 번째 인덱스는 0이야." }
-      ]
-    };
-    const data = pool[level][Math.floor(Math.random() * pool[level].length)];
-    return { stage, level, title: data.title, data };
-  }
-  if (stage === 2) {
-    const level = save.adaptive.fix;
-    const pool = {
-      0: [
-        { title: "따옴표 오류", prompt: "문자열의 따옴표가 잘못됐어. 코드를 고쳐서 OK를 출력해.", starter: "print('OK)", expected: "OK", explain: "문자열을 여는 따옴표와 닫는 따옴표가 짝을 이뤄야 해." },
-        { title: "괄호 오류", prompt: "괄호가 빠진 코드를 수정해서 7을 출력해.", starter: "print(7", expected: "7", explain: "print()의 여는 괄호와 닫는 괄호를 확인해." }
-      ],
-      1: [
-        { title: "조건문 오류", prompt: "조건문을 고쳐서 PASS를 출력해.", starter: "score = 85\nif score >= 80\n    print('PASS')", expected: "PASS", explain: "조건식 뒤에 콜론(:)을 붙여야 해." },
-        { title: "들여쓰기 오류", prompt: "들여쓰기를 고쳐서 READY를 출력해.", starter: "if True:\nprint('READY')", expected: "READY", explain: "조건문 안에서 실행할 코드는 들여쓰기해야 해." }
-      ],
-      2: [
-        { title: "반복문 오류", prompt: "반복문을 수정해 1, 2, 3을 출력해.", starter: "for i in range(1, 4)\n    print(i)", expected: "1\n2\n3", explain: "for문 끝의 콜론과 반복할 코드의 들여쓰기를 확인해." },
-        { title: "복합 오류", prompt: "아래 코드를 고쳐 2, 4, 6을 출력해.", starter: "nums = [2, 4, 6]\nfor n in nums\nprint(n)", expected: "2\n4\n6", explain: "for문 끝의 콜론과 반복문 안의 들여쓰기가 필요해." }
-      ]
-    };
-    const data = pool[level][Math.floor(Math.random() * pool[level].length)];
-    return { stage, level, ...data };
-  }
-  if (stage === 3) {
-    const level = save.adaptive.coding;
-    const pool = {
-      0: [
-        { title: "이름표 출력", prompt: "name 변수에 'Ramen'을 저장하고 name을 출력해.", starter: "# 여기에 코드를 작성해.\n", expected: "Ramen", hints: ["문자열은 따옴표로 감싸.", "name = 'Ramen'으로 값을 저장해.", "print(name)으로 출력해."] },
-        { title: "두 수의 합", prompt: "a에 7, b에 5를 저장하고 두 수의 합을 출력해.", starter: "a = 7\nb = 5\n# 합계를 출력해.\n", expected: "12", hints: ["두 변수의 값을 더해.", "a + b가 합계야.", "print(a + b)를 실행해."] }
-      ],
-      1: [
-        { title: "반복 합계", prompt: "for와 range()를 사용해 1부터 5까지의 합계 15를 출력해.", starter: "total = 0\n# 반복문을 작성해.\n", expected: "15", hints: ["total에 반복해서 값을 더해.", "range(1, 6)을 사용하면 1~5가 나와.", "반복문 안에서 total += i, 마지막에 print(total)을 사용해."] },
-        { title: "조건 필터", prompt: "for문과 if문을 사용해 리스트 [1, 2, 3, 4, 5, 6]에서 짝수만 출력해.", starter: "nums = [1, 2, 3, 4, 5, 6]\n# 짝수만 출력해.\n", expected: "2\n4\n6", hints: ["리스트를 for문으로 하나씩 확인해.", "나머지 연산자 %로 짝수인지 검사해.", "if n % 2 == 0: 조건에서 print(n)을 실행해."] }
-      ],
-      2: [
-        { title: "리스트 가공", prompt: "scores = [72, 91, 84, 65]에서 80 이상인 점수만 출력해.", starter: "scores = [72, 91, 84, 65]\n# 조건문과 반복문을 사용해.\n", expected: "91\n84", hints: ["for문으로 scores를 순회해.", "각 점수가 80 이상인지 비교해.", "if score >= 80: 안에서 print(score)를 실행해."] },
-        { title: "함수 구현", prompt: "double(x) 함수를 만들고 double(9)의 결과인 18을 출력해.", starter: "# double 함수를 정의해.\n", expected: "18", hints: ["def double(x): 형태로 함수를 정의해.", "함수 안에서 계산한 값을 돌려줘.", "return x * 2를 사용하고 print(double(9))를 실행해."] }
-      ]
-    };
-    const data = pool[level][Math.floor(Math.random() * pool[level].length)];
-    return { stage, level, ...data, hintLimit: 3 - level };
-  }
-  const pool = [
-    { title: "데이터 분석가", prompt: "nums = [8, 3, 11, 6, 2]에서 최댓값과 최솟값을 순서대로 출력해.", starter: "nums = [8, 3, 11, 6, 2]\n# 최댓값과 최솟값을 출력해.\n", expected: "11\n2" },
-    { title: "함수와 조건", prompt: "is_even(n) 함수를 만들어 짝수면 True, 홀수면 False를 반환해. is_even(14)와 is_even(9)를 순서대로 출력해.", starter: "# is_even 함수를 작성해.\n", expected: "True\nFalse" },
-    { title: "중첩 반복", prompt: "중첩 for문을 사용해 아래 모양을 출력해.\n*\n**\n***", starter: "# 중첩 반복문으로 별을 출력해.\n", expected: "*\n**\n***" }
+  const topics = [
+    {id:"variables",name:"변수",title:"비상 물자 수량",prompt:"water 변수에 3을 저장하고 출력해.",starter:"# water에 3을 저장하고 출력\n",expected:"3",hints:["값을 저장할 변수 이름은 water야.","water = 3","print(water)"],choices:["water = 3","water == 3","3 = water","var water = 3"],answer:0,broken:"water == 3\nprint(water)",fix:"water = 3\nprint(water)",fixExpected:"3"},
+    {id:"print",name:"출력",title:"안내 메시지",prompt:"화면에 READY를 출력해.",starter:"# READY를 출력해\n",expected:"READY",hints:["화면 출력은 print()","문자열은 따옴표 안에","print('READY')"],choices:["print('READY')","echo('READY')","write('READY')","console.log('READY')"],answer:0,broken:"print('READY'\n",fix:"print('READY')",fixExpected:"READY"},
+    {id:"input",name:"입력",title:"이름 수신",prompt:"name에 'Neo'를 저장하고 출력해.",starter:"# name을 저장하고 출력\n",expected:"Neo",hints:["name 변수에 문자열을 저장해.","name = 'Neo'","print(name)"],choices:["name = 'Neo'\nprint(name)","input name = Neo","name == 'Neo'","print Neo"],answer:0,broken:"name = 'Neo'\nprint name",fix:"name = 'Neo'\nprint(name)",fixExpected:"Neo"},
+    {id:"types",name:"자료형",title:"숫자로 변환",prompt:"문자열 '12'를 int로 바꾸어 출력해.",starter:"text = '12'\n# 정수로 변환해 출력\n",expected:"12",hints:["int()는 정수로 변환해.","int(text)","print(int(text))"],choices:["int('12')","str(12)","float('12')","type('12')"],answer:0,broken:"text = '12'\nprint(int text)",fix:"text = '12'\nprint(int(text))",fixExpected:"12"},
+    {id:"operators",name:"연산",title:"합계 계산",prompt:"a=7, b=5를 저장하고 합계를 출력해.",starter:"a = 7\nb = 5\n",expected:"12",hints:["더하기 연산자는 +","a+b가 합계","print(a + b)"],choices:["a + b","a - b","a * b","a / b"],answer:0,broken:"a = 7\nb = 5\nprint(a + b",fix:"a = 7\nb = 5\nprint(a + b)",fixExpected:"12"},
+    {id:"if",name:"조건문",title:"통과 판정",prompt:"score가 80 이상이면 PASS를 출력해. score는 85야.",starter:"score = 85\n",expected:"PASS",hints:["if 조건식 뒤에 콜론","score >= 80","조건 안에서 print('PASS')"],choices:["if score >= 80:","if score > 80","if score = 80:","when score >= 80:"],answer:0,broken:"score = 85\nif score >= 80\n    print('PASS')",fix:"score = 85\nif score >= 80:\n    print('PASS')",fixExpected:"PASS"},
+    {id:"while",name:"while",title:"카운트다운",prompt:"while문으로 3, 2, 1을 차례로 출력해.",starter:"n = 3\n",expected:"3\n2\n1",hints:["n이 0보다 큰 동안 반복","print(n) 후 n을 1 줄여","n -= 1"],choices:["while n > 0:","while n < 0:","if n > 0:","for n > 0:"],answer:0,broken:"n = 3\nwhile n > 0\n    print(n)\n    n -= 1",fix:"n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",fixExpected:"3\n2\n1"},
+    {id:"random",name:"random",title:"랜덤 추첨",prompt:"random 모듈로 1부터 3까지의 숫자를 하나 뽑아 출력해.",starter:"import random\n",expectedRange:[1,3],hints:["random.randint(a,b)","1과 3을 인수로","print(random.randint(1, 3))"],choices:["random.randint(1, 3)","random.range(1,3)","randint.random(1,3)","random.choice(1,3)"],answer:0,broken:"import random\nprint(random.randint(1, 3)",fix:"import random\nprint(random.randint(1, 3))",fixExpectedRange:[1,3]},
+    {id:"for",name:"for/range",title:"반복 출력",prompt:"for와 range를 이용해 1, 2, 3을 출력해.",starter:"# 반복문 작성\n",expected:"1\n2\n3",hints:["range(1,4)","for i in range(1,4):","반복 안에서 print(i)"],choices:["range(1, 4)","range(1, 3)","range(3)","range(1, 5)"],answer:0,broken:"for i in range(1, 4)\n    print(i)",fix:"for i in range(1, 4):\n    print(i)",fixExpected:"1\n2\n3"},
+    {id:"list",name:"리스트",title:"목록 탐색",prompt:"nums=[4,8,12]에서 두 번째 값 8을 출력해.",starter:"nums = [4, 8, 12]\n",expected:"8",hints:["인덱스는 0부터 시작","두 번째 값의 인덱스는 1","print(nums[1])"],choices:["nums[1]","nums[0]","nums[2]","nums(1)"],answer:0,broken:"nums = [4, 8, 12]\nprint(nums[",fix:"nums = [4, 8, 12]\nprint(nums[1])",fixExpected:"8"},
+    {id:"builtins",name:"내장 함수",title:"목록 길이",prompt:"items=['a','b','c']의 길이를 len()으로 출력해.",starter:"items = ['a', 'b', 'c']\n",expected:"3",hints:["len()은 길이를 구해","len(items)","print(len(items))"],choices:["len(items)","items.len()","count(items)","size(items)"],answer:0,broken:"items = ['a', 'b', 'c']\nprint(len items)",fix:"items = ['a', 'b', 'c']\nprint(len(items))",fixExpected:"3"},
+    {id:"custom",name:"사용자 함수",title:"함수 만들기",prompt:"double(x)를 정의해 x의 두 배를 반환하고 double(4)를 출력해.",starter:"# 함수 정의\n",expected:"8",hints:["def double(x):","return x * 2","print(double(4))"],choices:["def double(x):","function double(x)","double = def(x)","func double(x):"],answer:0,broken:"def double(x)\n    return x * 2\nprint(double(4))",fix:"def double(x):\n    return x * 2\nprint(double(4))",fixExpected:"8"}
   ];
-  return { stage, level: 2, ...pool[Math.floor(Math.random() * pool.length)], hintLimit: 0 };
+  const topic = topics[topicIndex];
+  const data = {title:topic.title,prompt:topic.prompt,starter:topic.starter,expected:topic.expected,hints:topic.hints,hintLimit:stage===3?3:stage===4?0:stage===2?1:0,topicId:topic.id,topicIndex};
+  if(stage===1) return {stage,level:0,title:topic.title,prompt:topic.prompt,topicId:topic.id,topicIndex,data:{title:topic.title,prompt:"이번 미션에 사용할 개념을 확인해. "+topic.prompt,options:topic.choices,answer:topic.answer,explain:"이 미션의 개념은 "+topic.name+"이야."}};
+  if(stage===2) return {stage,level:0,title:topic.title,prompt:"오류가 있는 코드를 수정해서 목표 출력이 나오게 해.\n"+topic.prompt,starter:topic.broken,expected:topic.fixExpected||topic.expected,expectedRange:topic.fixExpectedRange,hints:topic.hints,hintLimit:1,topicId:topic.id,topicIndex};
+  if(stage===3) return {...data,stage,level:0,hintLimit:3};
+  return {...data,stage:4,level:0,hintLimit:0};
 }
 function startChallenge(candidate) {
   currentChallenge = challengeFor(candidate.grade);
