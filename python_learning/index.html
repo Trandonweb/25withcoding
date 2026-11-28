@@ -209,6 +209,43 @@ body>.top,body>.wrap,body>header.top{display:none!important}
 @media(max-width:650px){.r-weapons{grid-template-columns:repeat(2,minmax(0,1fr))}.r-road-card{grid-template-columns:1fr}.r-road-card>span{grid-column:auto}}
 
 </style>
+
+<!-- GAME REBUILD PHASE 1: interface overhaul -->
+<style>
+:root{--bg:#0b1119;--surface:#141e2a;--text:#edf2f8;--muted:#91a2b6;--line:#263647;--soft:#1c2b3b;--green:#68d6ae;--green-dark:#267c65;--shadow:0 18px 50px #0005}
+body{background:#0b1119;color:#edf2f8;background-image:radial-gradient(ellipse at 10% 0%,#1b3446 0,transparent 38%),radial-gradient(ellipse at 90% 100%,#182b32 0,transparent 40%)}
+.top{background:#101923;border-color:#263647}.wrap{width:min(1320px,95%);padding:22px 0 45px}
+#realmGame .r-hero{background:linear-gradient(120deg,#172638,#20394b 55%,#283d45);border-color:#3b5367;border-radius:20px;padding:22px 26px;box-shadow:0 16px 42px #0004}
+#realmGame .r-hero:after{content:"EXPLORATION / 01";font-size:clamp(34px,6vw,82px);color:#fff08}
+#realmGame .r-hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+#realmGame .r-hero p{font-size:12px;max-width:780px;color:#b9cad8}
+#realmGame .r-hud-chip{background:#0d1822;border-color:#344b60;border-radius:10px;min-width:90px}
+#realmGame .r-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}
+#realmGame .r-card{background:#141e2a;border-color:#2c3d50;border-radius:15px;box-shadow:0 8px 24px #0003;padding:15px}
+#realmGame .r-mode{border-radius:11px;background:#101a25;border-color:#2b4054;min-height:68px}
+#realmGame .r-mode.active{background:#1b3041}
+#realmGame .r-objective{background:#101a25;border-color:#30465b}
+#realmGame .r-btn{background:#477e91;border-color:#5b9bb0;box-shadow:none;border-radius:9px}
+#realmGame .r-btn.secondary{background:#26394b;border-color:#40576b}
+#realmGame .r-arena-wrap{background:#0c1620;border-color:#354b60;border-radius:12px}
+#realmGame .r-modal{overflow:hidden;padding:12px;align-items:center}
+#realmGame .r-modal-box{width:min(960px,96vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:20px;background:#172331;border-color:#3a5065;border-radius:17px;display:flex;flex-direction:column;gap:10px}
+#realmGame .r-modal-box.narrow{width:min(720px,96vw)}
+#realmGame #rChallengeModal .r-modal-box{max-height:calc(100dvh - 20px);overflow:hidden}
+#realmGame #rChallengeInput{min-height:0;max-height:48vh;overflow:auto;overscroll-behavior:contain}
+#realmGame .r-curriculum-wrap{flex:none}
+#realmGame .r-curriculum-track{overflow:hidden!important;flex-wrap:wrap;max-height:80px}
+#realmGame .r-ide-shell{max-height:44vh;overflow:hidden}
+#realmGame .r-ide-editor{min-height:0}
+#realmGame .r-loot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#realmGame .r-loot-card{min-height:175px;padding:10px;border-radius:11px}
+#realmGame .r-loot-icon{width:52px;height:52px;margin:9px 0;font-size:27px}
+#realmGame .r-modal-footer{flex:none}
+#realmGame .r-challenge-actions{flex:none}
+#realmGame .r-feedback{flex:none;max-height:80px;overflow:auto}
+@media(max-width:850px){#realmGame .r-layout{grid-template-columns:1fr}#realmGame .r-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#realmGame .r-loot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#realmGame .r-modal{padding:8px}#realmGame .r-modal-box{padding:14px;max-height:calc(100dvh - 16px)}#realmGame #rChallengeInput{max-height:42vh}#realmGame .r-side{grid-template-columns:1fr}#realmGame .r-hero{padding:18px}}
+</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="/"><img src="/logo1.png" alt=""><span>코딩과 함께라면</span></a><div class="top-right"><span id="studentLabel">로그인 확인 중</span><a href="/">홈으로 ↗</a></div></header>
