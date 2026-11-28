@@ -878,7 +878,7 @@ $("rChallengeRun").addEventListener("click", async () => {
     const code = codeEditor ? codeEditor.getValue() : $("rCodeEditor").value;
     const actual = await executeUserCode(code);
     if ($("rConsoleOutput")) $("rConsoleOutput").textContent = actual || "(출력 없음)";
-    if (actual === currentChallenge.expected) {
+    if (currentChallenge.expectedRange ? (Number(actual) >= currentChallenge.expectedRange[0] && Number(actual) <= currentChallenge.expectedRange[1]) : actual === currentChallenge.expected) {
       challengeLocked = true;
       showChallengeFeedback("코드 실행 성공! 목표 출력이 정확해.", true);
       setTimeout(correctChallenge, 650);
