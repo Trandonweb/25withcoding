@@ -86,7 +86,7 @@ async function loadData(){
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth()+1;document.getElementById("monthTitle").textContent=`${y}년 ${m}월`;
  const cal=document.getElementById("calendar");cal.innerHTML="";
- const first=new Date(y,m-1,1).getDay(),last=new Date(y,m,0).getDate();
+ const first=weekdayFrom2026(key(y,m,1)),last=new Date(y,m,0).getDate();
  for(let i=0;i<first;i++){const e=document.createElement("div");e.className="day other";cal.appendChild(e)}
  for(let d=1;d<=last;d++){
   const date=key(y,m,d),e=document.createElement("div");e.className="day";
