@@ -15,7 +15,20 @@ function leaf(p,color){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fil
 function tree(x,dir){ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#758e69";ctx.lineWidth=Math.max(8,w*.012);ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x,h+12);ctx.bezierCurveTo(x+dir*24,h*.65,x-dir*22,h*.35,x+dir*10,0);ctx.stroke();for(let i=0;i<12;i++){ctx.fillStyle=i%3===0?"#e8b4c8":"#a9c99b";ctx.beginPath();ctx.ellipse(x+dir*Math.sin(i*1.5)*w*.065,h*(.08+i*.068),w*.04,h*.035,i*.25,0,Math.PI*2);ctx.fill();}ctx.restore();}
 function draw(t){if(read().seasonalTheme===false||!document.body.classList.contains("logged-in-home")){root.classList.remove("active");ctx.clearRect(0,0,w,h);return;}root.classList.add("active");ctx.clearRect(0,0,w,h);
 if(season==="spring"){tree(w*.025,1);tree(w*.975,-1);particles.forEach((p,i)=>leaf(p,["#f2b8ce","#f7d9e4","#d2e8c5"][i%3]));}
-if(season==="summer"){const y=h*.66;for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(0,y+j*h*.075);for(let x=0;x<=w;x+=7)ctx.lineTo(x,y+j*h*.075+Math.sin(x*.012+t*.0005+j)*7+Math.sin(x*.027-t*.0003)*3);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle=["rgba(64,169,205,.13)","rgba(40,145,190,.14)","rgba(30,122,169,.15)","rgba(20,102,150,.13)"][j];ctx.fill();}ctx.fillStyle="rgba(255,255,255,.3)";for(let i=0;i<20;i++){const x=(i*91+t*.012)%w;ctx.fillRect(x,y+18+(i%5)*h*.06,25,1.5);}}
+if(season==="summer"){
+ // Canva에서 만든 해변 장면을 참고한 모래사장·파도 애니메이션
+ const sand=ctx.createLinearGradient(0,0,w,h*.58);sand.addColorStop(0,"#f7ebc9");sand.addColorStop(1,"#eed7a3");ctx.fillStyle=sand;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<Math.min(520,Math.round(w*h/1900));i++){const x=(i*127.7)%w,y=(i*71.3)%h;ctx.fillStyle=i%2?"rgba(160,120,60,.12)":"rgba(255,255,240,.24)";ctx.beginPath();ctx.arc(x,y,(i%3+.6)*.55,0,Math.PI*2);ctx.fill();}
+ const shoreY=x=>h*(.43+.045*Math.sin(t*.00022))+(26*Math.sin(x*.0045+t*.0003)+12*Math.sin(x*.013-t*.0005)+5*Math.sin(x*.031+t*.0009))*Math.max(1,h/1080);
+ const pts=[];for(let x=0;x<=w+8;x+=8)pts.push([x,shoreY(x)]);
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y-5):ctx.moveTo(x,y-5));for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle="rgba(176,134,80,.28)";ctx.fill();
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+ const sea=ctx.createLinearGradient(0,h*.38,0,h);sea.addColorStop(0,"#9ce6dc");sea.addColorStop(.3,"#4cc2c8");sea.addColorStop(.7,"#2a8fbf");sea.addColorStop(1,"#1d6d9e");ctx.fillStyle=sea;ctx.fill();
+ for(let i=1;i<=4;i++){const f=i/5.5;ctx.beginPath();pts.forEach(([x,y],k)=>{const yy=y+(h-y)*f+6*Math.max(1,h/1080)*Math.sin(x*.02-t*.0012+i*1.7);k?ctx.lineTo(x,yy):ctx.moveTo(x,yy)});ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=3;ctx.stroke();}
+ const foam= x=>Math.pow(Math.max(0,Math.sin(x*.0048-t*.0006)),2);ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y-3-28*foam(x)):ctx.moveTo(x,y-3-28*foam(x)));for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],pts[i][1]+4);ctx.closePath();ctx.fillStyle="rgba(255,255,255,.9)";ctx.fill();
+ ctx.beginPath();pts.forEach(([x,y],i)=>{const yy=y+90+18*Math.sin(x*.009+t*.0008);i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)});ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle="#fff";for(let i=0;i<65;i++){const x=(i*137.3)%w,y=h*.52+((i*83.7)%Math.max(1,h*.46));if(y<shoreY(x)+12)continue;const a=Math.pow(Math.max(0,Math.sin(t*.0015*(.6+(i%5)*.3)+i*1.71)),6);if(a<.03)continue;ctx.globalAlpha=a*.85;ctx.beginPath();ctx.arc(x,y,1+(i%4)*.45,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ }
 if(season==="autumn")particles.forEach((p,i)=>leaf(p,["#d97732","#e5a13b","#b94e2c","#d3b44c"][i%4]));
 if(season==="winter"){
   // 부드러운 눈발
