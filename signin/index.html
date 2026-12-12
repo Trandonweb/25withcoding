@@ -174,11 +174,19 @@
 
   <button id="loginBtn" onclick="login()">로그인</button>
   <div id="loginStatus" class="login-status" role="status" aria-live="polite"></div>
+  <section id="forcePasswordPanel" hidden style="margin-top:18px;text-align:left;">
+    <h3 style="font-size:16px;">비밀번호 변경이 필요합니다</h3>
+    <p style="font-size:13px;line-height:1.6;">관리자가 초기화한 임시 비밀번호로 로그인했습니다. 계속 이용하려면 새 비밀번호를 설정해 주세요.</p>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호" style="width:100%;box-sizing:border-box;margin:6px 0;">
+    <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인" style="width:100%;box-sizing:border-box;margin:6px 0;">
+    <button id="changePasswordBtn" type="button">새 비밀번호 저장</button>
+  </section>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence, updatePassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 import { autoCheckAttendance } from "/attendance.js";
 
 const firebaseConfig = {
@@ -190,7 +198,7 @@ const firebaseConfig = {
   appId: "1:248724251417:web:02d85cdc4addac98069b88"
 };
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const auth = getAuth(app);\nconst db = getFirestore(app);\nconst ACCOUNT_API = "https://two5withcoding-make-main.onrender.com";
 const SETTINGS_KEY = "coding_with_ramen_settings";
 
 async function reportLoginTelemetry(kind, token = null) {
@@ -235,8 +243,15 @@ const redirect = requestedRedirect.startsWith("/") && !requestedRedirect.startsW
 onAuthStateChanged(auth, async user => {
   const match = (user?.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i);
   if (user && match) {
-    // The Firebase Auth session is authoritative; localStorage is only a UI cache.
     localStorage.setItem("userId", match[1]);
+    try {
+      const profile = await getDoc(doc(db, "users", match[1]));
+      if (profile.exists() && profile.data()?.mustChangePassword === true) {
+        document.getElementById("forcePasswordPanel").hidden = false;
+        document.getElementById("loginStatus").textContent = "초기화된 비밀번호를 사용 중입니다. 새 비밀번호를 설정해 주세요.";
+        return;
+      }
+    } catch (error) { console.error("비밀번호 변경 상태 확인 실패", error); }
     try { await autoCheckAttendance(match[1]); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
     localStorage.removeItem("firebaseIdToken");
     localStorage.removeItem("firebaseRefreshToken");
@@ -252,6 +267,50 @@ window.togglePw = () => {
   const pw = document.getElementById("pw");
   pw.type = pw.type === "password" ? "text" : "password";
 };
+
+async function finishLogin(user, verifiedStudentId) {
+  const loginToken = await user.getIdToken();
+  await reportLoginTelemetry("login_success", loginToken);
+  try { await autoCheckAttendance(verifiedStudentId); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
+  const authStorageKey = `firebase:authUser:${auth.app.options.apiKey}:${auth.app.name}`;
+  sessionStorage.setItem("cobyAuthSigninDebug", JSON.stringify({
+    projectId: auth.app.options.projectId || "", appName: auth.app.name,
+    currentUserPresent: Boolean(auth.currentUser),
+    localAuthSaved: localStorage.getItem(authStorageKey) !== null,
+    sessionAuthSaved: sessionStorage.getItem(authStorageKey) !== null,
+    studentEmailMatched: true, checkedAt: new Date().toISOString()
+  }));
+  localStorage.setItem("userId", verifiedStudentId);
+  localStorage.removeItem("firebaseIdToken");
+  localStorage.removeItem("firebaseRefreshToken");
+  location.replace(redirect);
+}
+
+document.getElementById("changePasswordBtn").addEventListener("click", async () => {
+  const next = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+  const button = document.getElementById("changePasswordBtn");
+  if (next.length < 8) { alert("새 비밀번호는 8자 이상이어야 합니다."); return; }
+  if (next === "qwer1234)(*&^") { alert("초기화 비밀번호와 다른 비밀번호를 설정해 주세요."); return; }
+  if (next !== confirm) { alert("새 비밀번호가 서로 일치하지 않습니다."); return; }
+  if (!auth.currentUser) { alert("로그인 세션이 만료되었습니다. 다시 로그인해 주세요."); return; }
+  button.disabled = true; button.textContent = "저장 중...";
+  try {
+    await updatePassword(auth.currentUser, next);
+    const token = await auth.currentUser.getIdToken(true);
+    const response = await fetch(ACCOUNT_API + "/account/password-changed", {
+      method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "비밀번호 변경 상태를 저장하지 못했습니다.");
+    const studentId = (auth.currentUser.email.match(/^(\d{5})@auth\.25withcoding\.kr$/i) || [])[1];
+    await finishLogin(auth.currentUser, studentId);
+  } catch (error) {
+    console.error("강제 비밀번호 변경 실패", error);
+    alert("비밀번호 변경에 실패했습니다: " + (error.message || error.code || "알 수 없는 오류"));
+    button.disabled = false; button.textContent = "새 비밀번호 저장";
+  }
+});
 
 window.login = async () => {
   const idInput = document.getElementById("id");
@@ -287,9 +346,15 @@ window.login = async () => {
     const credential = await signInWithEmailAndPassword(auth, id + "@auth.25withcoding.kr", password);
     const verifiedStudentId = (credential.user?.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i)?.[1] || "";
     if (verifiedStudentId !== id) throw new Error("AUTH_STUDENT_ID_MISMATCH");
-    const loginToken = await credential.user.getIdToken();
-    await reportLoginTelemetry("login_success", loginToken);
-    try { await autoCheckAttendance(verifiedStudentId); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
+    const profile = await getDoc(doc(db, "users", verifiedStudentId));
+    if (profile.exists() && profile.data()?.mustChangePassword === true) {
+      document.getElementById("forcePasswordPanel").hidden = false;
+      loginStatus.textContent = "임시 비밀번호가 적용된 계정입니다. 새 비밀번호를 설정해 주세요.";
+      loginBtn.disabled = false;
+      loginBtn.textContent = "로그인";
+      return;
+    }
+    await finishLogin(credential.user, verifiedStudentId);
 
     // 임시 인증 진단: 로그인 직후 세션 저장 여부만 기록한다(계정/토큰 값은 저장하지 않음).
     const authStorageKey = `firebase:authUser:${auth.app.options.apiKey}:${auth.app.name}`;
