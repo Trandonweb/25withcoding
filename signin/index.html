@@ -198,7 +198,9 @@ const firebaseConfig = {
   appId: "1:248724251417:web:02d85cdc4addac98069b88"
 };
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);\nconst db = getFirestore(app);\nconst ACCOUNT_API = "https://two5withcoding-make-main.onrender.com";
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ACCOUNT_API = "https://two5withcoding-make-main.onrender.com";
 const SETTINGS_KEY = "coding_with_ramen_settings";
 
 async function reportLoginTelemetry(kind, token = null) {
