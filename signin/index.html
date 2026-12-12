@@ -288,7 +288,8 @@ window.login = async () => {
     const verifiedStudentId = (credential.user?.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i)?.[1] || "";
     if (verifiedStudentId !== id) throw new Error("AUTH_STUDENT_ID_MISMATCH");
     const loginToken = await credential.user.getIdToken();
-    await reportLoginTelemetry("login_success", loginToken);\n    try { await autoCheckAttendance(verifiedStudentId); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
+    await reportLoginTelemetry("login_success", loginToken);
+    try { await autoCheckAttendance(verifiedStudentId); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
 
     // 임시 인증 진단: 로그인 직후 세션 저장 여부만 기록한다(계정/토큰 값은 저장하지 않음).
     const authStorageKey = `firebase:authUser:${auth.app.options.apiKey}:${auth.app.name}`;
