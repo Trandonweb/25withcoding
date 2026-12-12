@@ -23,15 +23,18 @@ function getCurrentSeason(date=new Date()){
 let season=getCurrentSeason();
 const seasonNames={spring:"봄",summer:"여름",autumn:"가을",winter:"겨울"};
 // 개발자 콘솔 테스트: s.c(1)=봄, 2=여름, 3=가을, 4=겨울.
-window.s=window.s||{};
-window.s.c=function(number){
+function setSeasonForTest(number){
  const selected=["spring","summer","autumn","winter"][Number(number)-1];
- if(!selected){console.warn("[season] s.c(1~4) 형식으로 입력하세요.");return false;}
+ if(!selected){console.warn("[season] 사용법: seasonTest(1~4) 또는 s.c(1~4)");return false;}
  season=selected;
  update();
  console.info("[season] 테스트 계절 적용:",seasonNames[season],"(새로고침하면 절기 기준으로 복귀)");
  return season;
-};
+}
+window.seasonTest=setSeasonForTest;
+window.s=window.s||{};
+window.s.c=setSeasonForTest;
+console.info("[season] 테스트 명령 준비 완료: seasonTest(1~4) 또는 s.c(1~4)");
 const key="coding_with_ramen_settings";let w=0,h=0,dpr=1,raf=0,last=0,particles=[];
 const style=document.createElement("style");style.textContent=`.seasonal-backdrop{position:fixed;inset:84px 0 0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .65s ease}body.logged-in-home .seasonal-backdrop.active,body.settings-page .seasonal-backdrop.active{opacity:1}.seasonal-canvas{width:100%;height:100%;display:block}body.logged-in-home{background:var(--bg-color)}body.dark-mode.logged-in-home{background:var(--bg-color)}body.logged-in-home #managedMainSections{background:transparent}body.settings-page .seasonal-backdrop{inset:72px 0 0}body.settings-page header{position:relative;z-index:2;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(14px)}body.settings-page main{position:relative;z-index:1}body.settings-page .panel{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.06)}@media(max-width:700px){.seasonal-backdrop{inset:76px 0 0}body.settings-page .seasonal-backdrop{inset:64px 0 0}}@media(prefers-reduced-motion:reduce){.seasonal-backdrop{transition:none}}`;document.head.appendChild(style);
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
