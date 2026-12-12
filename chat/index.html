@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#27ae60">
+<title>채팅 | 코딩과 함께라면</title>
+<link rel="icon" href="/logo1.png">
+<style>
+:root{color-scheme:light;--primary:#27ae60;--bg:#f5f8f6;--surface:#fff;--text:#17221b;--muted:#718078;--line:#e3ebe6;--soft:#edf7f0;--shadow:0 12px 35px rgba(20,55,35,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans KR",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}
+.topbar{height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:850}.brand img{width:34px;height:34px;object-fit:contain}.top-actions{display:flex;align-items:center;gap:12px}.user-label{font-size:13px;color:var(--muted);font-weight:700}.home-link{color:var(--primary);text-decoration:none;font-size:13px;font-weight:800}
+.shell{width:min(1180px,calc(100% - 32px));margin:28px auto 50px}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow{color:var(--primary);font-size:11px;font-weight:900;letter-spacing:2px}.heading h1{margin:7px 0 0;font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px}.heading p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;min-height:650px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.rooms-panel{display:flex;flex-direction:column}.panel-head{padding:19px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:16px;margin:0}.count{font-size:11px;color:var(--muted);font-weight:800}.room-list{padding:9px;overflow:auto;max-height:620px}.room-item{width:100%;border:0;background:transparent;text-align:left;padding:14px 13px;border-radius:13px;cursor:pointer;display:block;color:var(--text);transition:background .15s}.room-item:hover,.room-item.active{background:var(--soft)}.room-item strong{display:block;font-size:14px}.room-item small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}.empty-rooms{padding:30px 18px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+.chat-panel{display:flex;flex-direction:column;min-height:650px}.chat-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}.chat-title{font-weight:850;font-size:16px}.chat-subtitle{font-size:11px;color:var(--muted);margin-top:5px}.messages{padding:22px;display:flex;flex-direction:column;gap:16px;flex:1;overflow:auto;max-height:520px;min-height:360px}.message{max-width:min(78%,620px);display:flex;flex-direction:column;gap:6px;align-self:flex-start}.message.mine{align-self:flex-end;align-items:flex-end}.message-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800}.message-time{font-size:10px;color:#9aa69f;font-weight:500}.bubble{padding:12px 15px;border-radius:4px 15px 15px 15px;background:#f0f4f1;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}.mine .bubble{background:#e4f5e9;border-radius:15px 4px 15px 15px}.file-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:100%}.file-symbol{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--primary);font-size:18px}.file-info{min-width:0}.file-info strong{display:block;font-size:12px;overflow-wrap:anywhere}.file-info small{color:var(--muted);font-size:10px}.file-action{border:1px solid var(--line);background:#fff;color:var(--primary);padding:7px 9px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.image-preview{max-width:min(320px,100%);max-height:300px;border-radius:12px;display:block;margin-top:8px;object-fit:contain;background:#f5f5f5}.composer{padding:15px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-end}.composer textarea{resize:none;min-height:46px;max-height:130px;flex:1;border:1px solid var(--line);border-radius:13px;padding:12px 13px;outline:none;background:#fbfdfb;color:var(--text);font-size:14px}.composer textarea:focus,.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(39,174,96,.1)}.icon-btn,.send-btn,.primary-btn{border:0;border-radius:12px;min-height:44px;padding:0 15px;font-weight:850;cursor:pointer}.icon-btn{background:var(--soft);color:var(--primary);font-size:19px;width:46px;padding:0}.send-btn,.primary-btn{background:var(--primary);color:white}.icon-btn:disabled,.send-btn:disabled,.primary-btn:disabled{opacity:.5;cursor:not-allowed}.status{padding:12px 16px;color:var(--muted);font-size:12px;text-align:center}.badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:900;white-space:nowrap}.badge-president{background:#fff0c2;color:#8a5b00}.badge-vice{background:#eee7ff;color:#6742a5}.badge-committee{background:#dff5e8;color:#187443}.badge-grade3{background:#e3efff;color:#245da8}.badge-grade2{background:#f1e9ff;color:#7445a8}.badge-grade1{background:#e2f5eb;color:#28794d}.admin-tools{padding:13px;border-top:1px solid var(--line)}.admin-tools button{width:100%}.modal-backdrop{position:fixed;inset:0;background:rgba(10,25,15,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.open{display:flex}.modal{width:min(480px,100%);background:white;border-radius:20px;padding:23px;box-shadow:0 25px 80px rgba(0,0,0,.2)}.modal h2{margin:0 0 8px;font-size:20px}.modal p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.6}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:850}.field input{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.secondary-btn{border:1px solid var(--line);background:white;border-radius:11px;padding:0 14px;min-height:42px;font-weight:800;cursor:pointer}.notice{padding:14px;border-radius:12px;background:#fff8e8;color:#815d16;font-size:12px;line-height:1.6;margin:14px 0}
+@media(max-width:760px){.shell{width:calc(100% - 20px);margin:18px auto 30px}.layout{grid-template-columns:1fr;min-height:0}.rooms-panel{max-height:260px}.room-list{max-height:190px;display:flex;overflow:auto}.room-item{min-width:190px}.chat-panel{min-height:590px}.messages{min-height:330px;max-height:450px;padding:16px}.message{max-width:90%}.heading{align-items:flex-start;flex-direction:column}.topbar{padding:0 14px}.user-label{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/logo1.png" alt=""><span>코딩과 함께라면</span></a>
+  <div class="top-actions"><span id="userLabel" class="user-label">로그인 확인 중</span><a class="home-link" href="/">홈으로</a></div>
+</header>
+<main class="shell">
+  <div class="heading"><div><div class="eyebrow">CODING & COMMUNITY</div><h1>채팅</h1><p>동아리 구성원과 실시간으로 소통하세요.</p></div></div>
+  <div id="status" class="status">Firebase 로그인 상태를 확인하고 있어요.</div>
+  <section id="app" class="layout" hidden>
+    <aside class="panel rooms-panel">
+      <div class="panel-head"><h2>내 채팅방</h2><span id="roomCount" class="count">0개</span></div>
+      <div id="roomList" class="room-list"><div class="empty-rooms">채팅방을 불러오는 중입니다.</div></div>
+      <div id="adminTools" class="admin-tools" hidden><button id="createRoomOpen" class="primary-btn" type="button">＋ 채팅방 만들기</button></div>
+    </aside>
+    <section class="panel chat-panel">
+      <div class="chat-head"><div><div id="chatTitle" class="chat-title">채팅방을 선택하세요</div><div id="chatSubtitle" class="chat-subtitle">참여 중인 채팅방이 여기에 표시됩니다.</div></div></div>
+      <div id="messages" class="messages"><div class="empty-rooms">왼쪽에서 채팅방을 선택하면 대화가 표시됩니다.</div></div>
+      <div class="composer">
+        <input id="fileInput" type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain">
+        <button id="attachButton" class="icon-btn" type="button" aria-label="파일 첨부" disabled>＋</button>
+        <textarea id="messageInput" rows="1" placeholder="메시지를 입력하세요. (Enter 전송 · Shift+Enter 줄바꿈)" disabled></textarea>
+        <button id="sendButton" class="send-btn" type="button" disabled>전송</button>
+      </div>
+      <div class="status">파일은 최대 1MB · PNG, JPG, GIF, WEBP, PDF, TXT</div>
+    </section>
+  </section>
+</main>
+<div id="createModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+  <form id="createRoomForm" class="modal">
+    <h2 id="createTitle">채팅방 만들기</h2>
+    <p>관리자 전용 기능입니다. 참여할 학생의 5자리 학번을 쉼표로 구분해 입력하세요. 방을 만든 관리자는 자동으로 참여합니다.</p>
+    <div class="field"><label for="roomName">채팅방 이름</label><input id="roomName" maxlength="60" required placeholder="예: 운영진 문의"></div>
+    <div class="field"><label for="roomMembers">참여자 학번</label><input id="roomMembers" placeholder="예: 20501, 20602"></div>
+    <div class="notice">참여자 계정이 실제로 존재해야 합니다. 학번 입력은 관리자만 할 수 있습니다.</div>
+    <div class="modal-actions"><button id="cancelCreate" class="secondary-btn" type="button">취소</button><button id="createRoomSubmit" class="primary-btn" type="submit">채팅방 생성</button></div>
+  </form>
+</div>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,collection,query,orderBy,limit,onSnapshot,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import {getStudentId} from "/firebase-session.js";
+
+const firebaseConfig={apiKey:"AIzaSyBgOAO72ArbW8dO7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50",storageBucket:"points2026-f5e50.firebasestorage.app",messagingSenderId:"248724251417",appId:"1:248724251417:web:02d85cdc4addac98069b88"};
+const app=getApps().some(x=>x.name==="[DEFAULT]")?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const state={user:null,studentId:"",profile:null,isAdmin:false,rooms:[],members:{},selectedRoom:null,unsubRooms:null,unsubMessages:null,messageCache:[],fileUrls:new Map()};
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtSize=n=>n<1024?n+" B":n<1024*1024?(n/1024).toFixed(1)+" KB":(n/1024/1024).toFixed(2)+" MB";
+const roleBadge=member=>{
+  const role=member?.role||"member";
+  if(role==="president")return '<span class="badge badge-president">회장</span>';
+  if(role==="vice")return '<span class="badge badge-vice">부회장</span>';
+  if(role==="committee_chair")return '<span class="badge badge-committee">상벌관리위원장</span>';
+  const grade=Number(member?.grade)||0;
+  if(grade===3)return '<span class="badge badge-grade3">3학년</span>';
+  if(grade===2)return '<span class="badge badge-grade2">2학년</span>';
+  if(grade===1)return '<span class="badge badge-grade1">1학년</span>';
+  return '<span class="badge">회원</span>';
+};
+function setStatus(message,error){$("status").textContent=message;$("status").style.color=error?"#b54747":"#718078";}
+function setComposer(enabled){$("messageInput").disabled=!enabled;$("sendButton").disabled=!enabled;$("attachButton").disabled=!enabled;}
+function stopRoomListeners(){if(state.unsubMessages)state.unsubMessages();state.unsubMessages=null;state.selectedRoom=null;state.members={};state.messageCache=[];state.fileUrls.clear();}
+function roomSubtitle(room){return (room?.status==="closed"?"종료된 채팅방":"활성 채팅방")+" · "+((room?.participants||[]).length)+"명";}
+async function loadMemberProfiles(roomId){
+  const snap=await getDocs(collection(db,"chat",roomId,"members"));
+  const map={};snap.forEach(d=>map[d.id]={studentId:d.id,...d.data()});
+  state.members=map;
+  return map;
+}
+function renderRooms(){
+  $("roomCount").textContent=state.rooms.length+"개";
+  const root=$("roomList");
+  if(!state.rooms.length){root.innerHTML='<div class="empty-rooms">아직 참여 중인 채팅방이 없습니다.</div>';return;}
+  root.innerHTML=state.rooms.map(room=>'<button type="button" class="room-item '+(state.selectedRoom?.id===room.id?"active":"")+'" data-room="'+esc(room.id)+'"><strong>'+esc(room.title||"이름 없는 채팅방")+'</strong><small>'+esc(roomSubtitle(room))+'</small></button>').join("");
+  root.querySelectorAll("[data-room]").forEach(btn=>btn.addEventListener("click",()=>openRoom(btn.dataset.room)));
+}
+async function loadRooms(){
+  if(state.unsubRooms)state.unsubRooms();
+  if(state.isAdmin){
+    state.unsubRooms=onSnapshot(query(collection(db,"chat"),orderBy("createdAt","desc")),snap=>{
+      state.rooms=snap.docs.map(d=>({id:d.id,...d.data()}));renderRooms();
+      if(state.selectedRoom){const current=state.rooms.find(r=>r.id===state.selectedRoom.id);if(current)state.selectedRoom=current;}
+    },err=>setStatus("채팅방 목록을 불러오지 못했습니다: "+err.message,true));
+  }else{
+    const indexSnap=await getDocs(collection(db,"users",state.studentId,"chatRooms"));
+    const roomDocs=await Promise.all(indexSnap.docs.map(x=>getDoc(doc(db,"chat",x.id))));
+    state.rooms=roomDocs.filter(x=>x.exists()).map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    renderRooms();
+  }
+}
+async function openRoom(roomId){
+  stopRoomListeners();
+  const room=state.rooms.find(r=>r.id===roomId);
+  if(!room)return;
+  state.selectedRoom=room;
+  $("chatTitle").textContent=room.title||"채팅방";
+  $("chatSubtitle").textContent=roomSubtitle(room);
+  $("messages").innerHTML='<div class="empty-rooms">메시지를 불러오는 중입니다.</div>';
+  setComposer(true);renderRooms();
+  try{
+    await loadMemberProfiles(roomId);
+    const memberNames=Object.values(state.members).map(m=>m.name||m.studentId);
+    $("chatSubtitle").textContent=roomSubtitle(room)+" · "+memberNames.join(", ");
+    state.unsubMessages=onSnapshot(query(collection(db,"chat",roomId,"messages"),orderBy("createdAt","asc"),limit(150)),snap=>{
+      state.messageCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderMessages();
+    },err=>{setStatus("메시지를 불러오지 못했습니다: "+err.message,true);});
+  }catch(error){setStatus("채팅방 접근에 실패했습니다: "+error.message,true);setComposer(false);}
+}
+function timeLabel(value){if(!value?.toDate)return "";return value.toDate().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function renderMessages(){
+  const root=$("messages");
+  if(!state.messageCache.length){root.innerHTML='<div class="empty-rooms">첫 메시지를 보내 대화를 시작해 보세요.</div>';return;}
+  root.innerHTML=state.messageCache.map(message=>{
+    const member=state.members[message.senderId]||{name:message.senderId,studentId:message.senderId};
+    const mine=message.senderId===state.studentId;
+    let body="";
+    if(message.type==="text")body='<div class="bubble">'+esc(message.content||"")+'</div>';
+    else if(message.file){
+      const f=message.file;
+      const preview=state.fileUrls.get(f.fileId);
+      body='<div class="file-card"><div class="file-symbol">'+(String(f.mimeType||"").startsWith("image/")?"▧":"↧")+'</div><div class="file-info"><strong>'+esc(f.name)+'</strong><small>'+fmtSize(f.size||0)+'</small></div><button class="file-action" data-file="'+esc(f.fileId)+'" data-mime="'+esc(f.mimeType)+'" data-name="'+esc(f.name)+'">'+(preview?"다시 열기":"열기 / 다운로드")+'</button></div>';
+      if(preview&&String(f.mimeType||"").startsWith("image/"))body+='<img class="image-preview" src="'+preview+'" alt="'+esc(f.name)+'">';
+    }
+    return '<article class="message '+(mine?"mine":"")+'"><div class="message-meta">'+roleBadge(member)+'<span>'+esc(member.name||member.studentId||"회원")+'</span><time class="message-time">'+timeLabel(message.createdAt)+'</time></div>'+body+'</article>';
+  }).join("");
+  root.querySelectorAll("[data-file]").forEach(btn=>btn.addEventListener("click",()=>openFile(btn.dataset.file,btn.dataset.mime,btn.dataset.name)));
+  root.scrollTop=root.scrollHeight;
+}
+async function openFile(fileId,mimeType,name){
+  try{
+    const roomId=state.selectedRoom.id;
+    const chunkSnap=await getDocs(query(collection(db,"chat",roomId,"files",fileId,"chunks"),orderBy("index","asc")));
+    if(!chunkSnap.size)throw new Error("파일 데이터가 없습니다.");
+    const base64=chunkSnap.docs.map(d=>d.data().data||"").join("");
+    const url="data:"+(mimeType||"application/octet-stream")+";base64,"+base64;
+    state.fileUrls.set(fileId,url);renderMessages();
+    const a=document.createElement("a");a.href=url;a.download=name||"download";a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove();
+  }catch(error){setStatus("파일을 불러오지 못했습니다: "+error.message,true);}
+}
+async function sendText(){
+  const content=$("messageInput").value.trim();if(!content||!state.selectedRoom)return;
+  $("sendButton").disabled=true;
+  try{
+    const ref=doc(collection(db,"chat",state.selectedRoom.id,"messages"));
+    const batch=writeBatch(db);
+    batch.set(ref,{senderId:state.studentId,type:"text",content:content,file:null,createdAt:serverTimestamp()});
+    await batch.commit();$("messageInput").value="";$("messageInput").focus();
+  }catch(error){setStatus("메시지 전송 실패: "+error.message,true);}
+  finally{$("sendButton").disabled=false;}
+}
+const allowedTypes=["image/png","image/jpeg","image/gif","image/webp","application/pdf","text/plain"];
+function readAsDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error("파일 읽기 실패"));reader.readAsDataURL(file);});}
+async function sendFile(file){
+  if(!state.selectedRoom||!file)return;
+  if(file.size<=0||file.size>1024*1024){setStatus("파일은 1MB 이하만 전송할 수 있습니다.",true);return;}
+  if(!allowedTypes.includes(file.type)){setStatus("지원하지 않는 파일 형식입니다.",true);return;}
+  $("attachButton").disabled=true;
+  try{
+    const dataUrl=await readAsDataUrl(file);
+    const base64=dataUrl.split(",")[1]||"";
+    const chunkSize=600000,chunks=[];
+    for(let i=0;i<base64.length;i+=chunkSize)chunks.push(base64.slice(i,i+chunkSize));
+    const roomId=state.selectedRoom.id;
+    const fileRef=doc(collection(db,"chat",roomId,"files"));
+    const messageRef=doc(collection(db,"chat",roomId,"messages"));
+    const batch=writeBatch(db);
+    batch.set(fileRef,{name:file.name,mimeType:file.type,size:file.size,encoding:"base64",chunkCount:chunks.length,uploadedBy:state.studentId,createdAt:serverTimestamp()});
+    chunks.forEach((part,index)=>batch.set(doc(db,"chat",roomId,"files",fileRef.id,"chunks",String(index).padStart(6,"0")),{index:index,data:part}));
+    batch.set(messageRef,{senderId:state.studentId,type:file.type.startsWith("image/")?"image":"file",content:"",file:{fileId:fileRef.id,name:file.name,mimeType:file.type,size:file.size},createdAt:serverTimestamp()});
+    await batch.commit();setStatus("파일을 전송했습니다.");
+  }catch(error){setStatus("파일 전송 실패: "+error.message,true);}
+  finally{$("attachButton").disabled=false;$("fileInput").value="";}
+}
+async function createRoom(event){
+  event.preventDefault();
+  const title=$("roomName").value.trim();
+  const ids=[...new Set(($("roomMembers").value.match(/\d{5}/g)||[]).concat([state.studentId]))];
+  if(!title){setStatus("채팅방 이름을 입력하세요.",true);return;}
+  $("createRoomSubmit").disabled=true;
+  try{
+    const profiles=[];
+    for(const id of ids){
+      const snap=await getDoc(doc(db,"users",id));
+      if(!snap.exists())throw new Error("학번 "+id+"의 사용자 계정을 찾을 수 없습니다.");
+      const data=snap.data();
+      profiles.push({id:id,name:String(data.name||id),role:String(data.role||"member"),grade:Number(data.grade)||0});
+    }
+    const roomRef=doc(collection(db,"chat"));
+    const batch=writeBatch(db);
+    batch.set(roomRef,{title:title,createdBy:state.studentId,participants:ids,status:"active",createdAt:serverTimestamp()});
+    profiles.forEach(profile=>{
+      batch.set(doc(db,"chat",roomRef.id,"members",profile.id),{name:profile.name,role:profile.role,grade:profile.grade,joinedAt:serverTimestamp()});
+      batch.set(doc(db,"users",profile.id,"chatRooms",roomRef.id),{roomId:roomRef.id,title:title,createdAt:serverTimestamp()});
+    });
+    await batch.commit();
+    $("createModal").classList.remove("open");$("createRoomForm").reset();
+    setStatus("채팅방을 만들었습니다.");await loadRooms();
+    await openRoom(roomRef.id);
+  }catch(error){setStatus("채팅방 생성 실패: "+error.message,true);}
+  finally{$("createRoomSubmit").disabled=false;}
+}
+function initializeUI(){
+  $("sendButton").addEventListener("click",sendText);
+  $("messageInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText();}});
+  $("attachButton").addEventListener("click",()=>$("fileInput").click());
+  $("fileInput").addEventListener("change",event=>sendFile(event.target.files?.[0]));
+  $("createRoomOpen").addEventListener("click",()=>$("createModal").classList.add("open"));
+  $("cancelCreate").addEventListener("click",()=>$("createModal").classList.remove("open"));
+  $("createModal").addEventListener("click",event=>{if(event.target===$("createModal"))$("createModal").classList.remove("open");});
+  $("createRoomForm").addEventListener("submit",createRoom);
+}
+initializeUI();
+onAuthStateChanged(auth,async user=>{
+  const studentId=getStudentId(user);
+  if(!studentId){location.replace("/signin?redirect=%2Fchat");return;}
+  state.user=user;state.studentId=studentId;
+  try{
+    const userSnap=await getDoc(doc(db,"users",studentId));
+    if(!userSnap.exists())throw new Error("사용자 정보를 찾을 수 없습니다.");
+    state.profile=userSnap.data();
+    state.isAdmin=userSnap.data().role==="president"||userSnap.data().role==="admin";
+    const token=await user.getIdTokenResult();
+    state.isAdmin=state.isAdmin||token.claims.admin===true;
+    $("userLabel").textContent=(state.profile.name||studentId)+" · "+studentId;
+    $("adminTools").hidden=!state.isAdmin;
+    $("app").hidden=false;$("status").textContent="";
+    await loadRooms();
+  }catch(error){setStatus("채팅 초기화 실패: "+error.message,true);}
+},error=>setStatus("로그인 확인 실패: "+error.message,true));
+</script>
+</body>
+</html>
