@@ -1,5 +1,9 @@
 import express from "express";
+import { randomBytes } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
@@ -14,6 +18,19 @@ const ALLOWED_FILE =
   /^(?:make_main\/page[1-9][0-9]*\.json|make_main\/assets\/[A-Za-z0-9._-]{1,120}|data\/main-page\.json)$/;
 const ALLOWED_DIRECTORY = new Set(["make_main", "make_main/assets"]);
 const ADMIN_ROLES = new Set(["admin", "president", "vice", "committee_chair"]);
+
+let adminApp;
+function getFirebaseAdmin() {
+  if (adminApp) return adminApp;
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!raw) throw new Error("Render 환경변수 FIREBASE_SERVICE_ACCOUNT_JSON이 설정되어 있지 않습니다.");
+  let serviceAccount;
+  try { serviceAccount = JSON.parse(raw); }
+  catch { throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON 형식이 올바르지 않습니다."); }
+  adminApp = getApps().find(item => item.name === "25withcoding-admin")
+    || initializeApp({ credential: cert(serviceAccount), projectId: PROJECT_ID }, "25withcoding-admin");
+  return adminApp;
+}
 
 const firebaseKeys = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
@@ -30,7 +47,7 @@ app.use((req, res, next) => {
       return res.status(403).json({ error: "허용되지 않은 출처입니다." });
     }
     res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
-    res.setHeader("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
   }
 
@@ -100,7 +117,80 @@ async function verifyAdmin(token, studentId) {
   const document = await response.json();
   const role = document.fields?.role?.stringValue;
   if (!ADMIN_ROLES.has(role)) {
-    throw new Error("메인페이지 편집 권한이 없습니다.");
+    throw new Error("관리자 권한이 없습니다.");
+  }
+  return { studentId, role };
+}
+
+async function requireAdmin(req) {
+  const authorization = req.get("Authorization") || "";
+  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  if (!match) throw Object.assign(new Error("Firebase 로그인이 필요합니다."), { status: 401 });
+  const identity = await verifyFirebaseToken(match[1]);
+  const admin = await verifyAdmin(match[1], identity.studentId);
+  return { ...identity, ...admin };
+}
+
+function makeTemporaryPassword() {
+  return randomBytes(18).toString("base64url") + "Aa1!";
+}
+
+app.post("/admin/users", async (req, res) => {
+  try {
+    const admin = await requireAdmin(req);
+    const studentId = String(req.body?.studentId || "").trim();
+    const name = String(req.body?.name || "").trim().slice(0, 40);
+    const role = String(req.body?.role || "student");
+    if (!/^\\d{5}$/.test(studentId) || !name) return res.status(400).json({ error: "학번은 숫자 5자리, 이름은 필수입니다." });
+    if (!["student", "vice", "president", "committee_chair"].includes(role)) return res.status(400).json({ error: "허용되지 않은 권한입니다." });
+    if (admin.role === "vice" && role !== "student") return res.status(403).json({ error: "부회장은 학생 계정만 추가할 수 있습니다." });
+    const firebaseAdmin = getFirebaseAdmin();
+    const auth = getAuth(firebaseAdmin);
+    const db = getAdminFirestore(firebaseAdmin);
+    const userRef = db.collection("users").doc(studentId);
+    if ((await userRef.get()).exists) return res.status(409).json({ error: "이미 등록된 학번입니다." });
+    const email = studentId + "@auth.25withcoding.kr";
+    const password = makeTemporaryPassword();
+    const created = await auth.createUser({ email, password, displayName: name, emailVerified: true, disabled: false });
+    try {
+      await userRef.create({ name, role, settings: {}, createdAt: new Date().toISOString() });
+    } catch (error) {
+      await auth.deleteUser(created.uid).catch(() => {});
+      throw error;
+    }
+    return res.status(201).json({ success: true, studentId, email, temporaryPassword: password });
+  } catch (error) {
+    console.error("Admin account creation failed", error);
+    return res.status(error.status || (/로그인|토큰|인증/.test(error.message) ? 401 : 500)).json({ error: error.message || "계정을 생성하지 못했습니다." });
+  }
+});
+
+app.delete("/admin/users/:studentId", async (req, res) => {
+  try {
+    const admin = await requireAdmin(req);
+    const studentId = String(req.params.studentId || "");
+    if (!/^\\d{5}$/.test(studentId)) return res.status(400).json({ error: "학번 형식이 올바르지 않습니다." });
+    if (studentId === admin.studentId) return res.status(409).json({ error: "현재 로그인한 관리자 계정은 삭제할 수 없습니다." });
+    const firebaseAdmin = getFirebaseAdmin();
+    const auth = getAuth(firebaseAdmin);
+    const db = getAdminFirestore(firebaseAdmin);
+    const userRef = db.collection("users").doc(studentId);
+    const userSnap = await userRef.get();
+    if (!userSnap.exists) return res.status(404).json({ error: "Firestore 사용자 정보를 찾을 수 없습니다." });
+    if (admin.role === "vice" && userSnap.data()?.role !== "student") return res.status(403).json({ error: "부회장은 학생 계정만 삭제할 수 있습니다." });
+    const target = await auth.getUserByEmail(studentId + "@auth.25withcoding.kr");
+    await auth.deleteUser(target.uid);
+    try {
+      await userRef.delete();
+    } catch (error) {
+      console.error("Auth account deleted but Firestore cleanup failed", error);
+      return res.status(500).json({ error: "Authentication 계정은 삭제됐지만 Firestore 정리에 실패했습니다. 관리자에게 문의하세요." });
+    }
+    return res.json({ success: true, studentId });
+  } catch (error) {
+    console.error("Admin account deletion failed", error);
+    const status = error.status || (error.code === "auth/user-not-found" ? 404 : (/로그인|토큰|인증/.test(error.message) ? 401 : 500));
+    return res.status(status).json({ error: error.message || "계정을 삭제하지 못했습니다." });
   }
 }
 
