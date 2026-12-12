@@ -90,7 +90,7 @@ async function verifyFirebaseToken(token) {
     throw new Error("동아리 계정으로 로그인해 주세요.");
   }
 
-  return { studentId: emailMatch[1] };
+  return { studentId: emailMatch[1], uid: payload.sub };
 }
 
 async function verifyAdmin(token, studentId) {
@@ -162,6 +162,62 @@ app.post("/admin/users", async (req, res) => {
   } catch (error) {
     console.error("Admin account creation failed", error);
     return res.status(error.status || (/로그인|토큰|인증/.test(error.message) ? 401 : 500)).json({ error: error.message || "계정을 생성하지 못했습니다." });
+  }
+});
+
+app.post("/admin/users/reset-password", async (req, res) => {
+  try {
+    const admin = await requireAdmin(req);
+    const ids = [...new Set((Array.isArray(req.body?.studentIds) ? req.body.studentIds : []).map(value => String(value)))];
+    if (!ids.length || ids.length > 100 || ids.some(id => !/^\d{5}$/.test(id))) {
+      return res.status(400).json({ error: "초기화할 학번을 확인해 주세요. 한 번에 최대 100명까지 가능합니다." });
+    }
+    if (ids.includes(admin.studentId)) return res.status(409).json({ error: "현재 로그인한 관리자 본인의 비밀번호는 이 기능으로 초기화할 수 없습니다." });
+    const firebaseAdmin = getFirebaseAdmin();
+    const auth = getAuth(firebaseAdmin);
+    const db = getAdminFirestore(firebaseAdmin);
+    const results = [];
+    for (const studentId of ids) {
+      const ref = db.collection("users").doc(studentId);
+      const snap = await ref.get();
+      if (!snap.exists) { results.push({ studentId, success: false, error: "Firestore 계정 없음" }); continue; }
+      if (admin.role === "vice" && snap.data()?.role !== "student") {
+        results.push({ studentId, success: false, error: "권한 없음" }); continue;
+      }
+      try {
+        const user = await auth.getUserByEmail(studentId + "@auth.25withcoding.kr");
+        await auth.updateUser(user.uid, { password: "qwer1234)(*&^" });
+        await auth.revokeRefreshTokens(user.uid);
+        await ref.set({ mustChangePassword: true, passwordResetAt: new Date().toISOString() }, { merge: true });
+        results.push({ studentId, success: true });
+      } catch (error) {
+        results.push({ studentId, success: false, error: error.code === "auth/user-not-found" ? "Authentication 계정 없음" : "초기화 실패" });
+      }
+    }
+    return res.json({ success: results.every(item => item.success), results });
+  } catch (error) {
+    console.error("Admin password reset failed", error);
+    return res.status(error.status || (/로그인|토큰|인증/.test(error.message) ? 401 : 500))
+      .json({ error: error.message || "비밀번호 초기화에 실패했습니다." });
+  }
+});
+
+app.post("/account/password-changed", async (req, res) => {
+  try {
+    const authorization = req.get("Authorization") || "";
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    if (!match) return res.status(401).json({ error: "Firebase 로그인이 필요합니다." });
+    const identity = await verifyFirebaseToken(match[1]);
+    const firebaseAdmin = getFirebaseAdmin();
+    const authUser = await getAuth(firebaseAdmin).getUser(identity.uid);
+    const emailId = String(authUser.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i)?.[1];
+    if (!emailId || emailId !== identity.studentId) return res.status(403).json({ error: "계정 정보가 일치하지 않습니다." });
+    await getAdminFirestore(firebaseAdmin).collection("users").doc(identity.studentId)
+      .set({ mustChangePassword: false, passwordChangedAt: new Date().toISOString() }, { merge: true });
+    return res.json({ success: true });
+  } catch (error) {
+    console.error("Password change confirmation failed", error);
+    return res.status(401).json({ error: "비밀번호 변경 확인에 실패했습니다. 다시 로그인해 주세요." });
   }
 });
 
