@@ -45,7 +45,7 @@ body.dark-mode{--bg:#121212;--card:#1e1e1e;--text:#fff;--border:#333;--muted:#aa
 
 <script type="module">
 import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import{getFirestore,doc,getDoc,setDoc,collection,getDocs}from"https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 import{requireAdmin}from"./js/auth.js";
 import{finalizePastAttendance}from"/attendance.js";
 const firebaseConfig={apiKey:"AIzaSyBgOAO72ArW8dO7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50"};
@@ -68,6 +68,7 @@ let closedDates=[],attendanceMap=new Map(),users=[],selectedDate="",view;
 function currentMonth(){const p=nowParts();return new Date(Number(p.year),Number(p.month)-1,1)}
 view=currentMonth();
 
+async function loadAttendanceForMonth(){const y=view.getFullYear(),m=view.getMonth()+1,start=key(y,m,1),end=key(y,m,new Date(y,m,0).getDate());const snap=await getDocs(query(collection(db,"attendance"),where("date",">=",start),where("date","<=",end)));attendanceMap=new Map();snap.forEach(s=>{const d=s.data();if(d.date&&d.userId)attendanceMap.set(`${d.date}_${d.userId}`,d)});}
 async function loadData(){
  await ensureYearAnchors();
  await finalizePastAttendance(true);
@@ -75,11 +76,10 @@ async function loadData(){
  closedDates=settings.exists()&&Array.isArray(settings.data().closedDates)?[...new Set(settings.data().closedDates)]:[];
  excludedByDate=settings.exists()&&settings.data().excludedByDate&&typeof settings.data().excludedByDate==="object"?settings.data().excludedByDate:{};
  if(!selectedExclusionDate){selectedExclusionDate=todayKey();document.getElementById("exclusionDate").value=selectedExclusionDate;}
- const [uSnap,aSnap]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"attendance"))]);
+ const uSnap=await getDocs(collection(db,"users"));
  users=uSnap.docs.map(s=>({id:s.id,name:s.data().name||s.id,student:s.data().student||s.id,role:s.data().role||"student"}));
  users.sort((a,b)=>String(a.student).localeCompare(String(b.student),"ko",{numeric:true}));
- attendanceMap=new Map();
- aSnap.forEach(s=>{const d=s.data();if(d.date&&d.userId)attendanceMap.set(`${d.date}_${d.userId}`,d)});
+ await loadAttendanceForMonth();
  if(selectedDate&&!scheduled(selectedDate))selectedDate="";
  renderCalendar();if(selectedDate)renderDetail(selectedDate);renderExcluded();renderClosed();
 }
@@ -130,9 +130,9 @@ function renderClosed(){const el=document.getElementById("closedList");if(!close
 document.getElementById("saveExcludedBtn").onclick=async()=>{if(!selectedExclusionDate||!scheduled(selectedExclusionDate)){alert("출석 운영일을 선택하세요.");return}const checks=[...document.querySelectorAll(".exclude-check")];const next=checks.filter(c=>c.checked&&!c.disabled).map(c=>c.dataset.id);const fixed=users.filter(u=>u.name==="손승현").map(u=>u.id);const btn=document.getElementById("saveExcludedBtn");btn.disabled=true;try{excludedByDate={...excludedByDate,[selectedExclusionDate]:[...new Set([...next,...fixed])]};await setDoc(settingsRef,{excludedByDate,updatedAt:new Date().toISOString()},{merge:true});await loadData();alert(`${selectedExclusionDate} 출석 제외 대상자를 적용했습니다.`)}catch(e){console.error("[ATTENDANCE ADMIN] 날짜별 예외 적용 실패",e);alert("날짜별 예외 적용에 실패했습니다.")}finally{btn.disabled=false}};
 document.getElementById("addBtn").onclick=async()=>{const d=document.getElementById("dateInput").value;if(!d)return alert("날짜를 선택하세요.");if(d<ATTENDANCE_START_DATE)return alert("출석 운영 시작일 이전 날짜는 휴무일로 등록할 필요가 없습니다.");if(closedDates.includes(d))return alert("이미 등록된 날짜입니다.");try{closedDates=[...closedDates,d].sort();await setDoc(settingsRef,{closedDates,updatedAt:new Date().toISOString()},{merge:true});document.getElementById("dateInput").value="";await loadData()}catch(e){console.error("[ATTENDANCE ADMIN] 휴무일 추가 실패",e);alert("휴무일 추가에 실패했습니다.")}};
 document.getElementById("exclusionDate").addEventListener("change",e=>{selectedExclusionDate=e.target.value;renderExcluded()});
-document.getElementById("prevBtn").onclick=()=>{view.setMonth(view.getMonth()-1);renderCalendar()};
-document.getElementById("nextBtn").onclick=()=>{view.setMonth(view.getMonth()+1);renderCalendar()};
-document.getElementById("todayBtn").onclick=()=>{view=currentMonth();renderCalendar()};
+document.getElementById("prevBtn").onclick=async()=>{view.setMonth(view.getMonth()-1);selectedDate="";document.getElementById("detailCard").style.display="none";await loadAttendanceForMonth();renderCalendar()};
+document.getElementById("nextBtn").onclick=async()=>{view.setMonth(view.getMonth()+1);selectedDate="";document.getElementById("detailCard").style.display="none";await loadAttendanceForMonth();renderCalendar()};
+document.getElementById("todayBtn").onclick=async()=>{view=currentMonth();selectedDate="";document.getElementById("detailCard").style.display="none";await loadAttendanceForMonth();renderCalendar()};
 try{await requireAdmin();await loadData()}catch(e){console.error("[ATTENDANCE ADMIN] 초기화 실패",e);document.getElementById("calendar").innerHTML='<div class="empty" style="grid-column:1/-1">출석 데이터를 불러오지 못했습니다. 콘솔의 [ATTENDANCE ADMIN] 로그를 확인하세요.</div>'}
 </script>
 
