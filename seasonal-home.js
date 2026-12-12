@@ -92,7 +92,52 @@ function blossom(g,x,y,r,color){g.save();g.translate(x,y);g.fillStyle=color;for(
 function blossomCloud(g,x,y,r,scale){const n1=Math.max(2,Math.round(r*r/620)+2);for(let i=0;i<n1;i++){const a=sr(0,6.3),d=Math.sqrt(sr(0,1))*r*.72;g.fillStyle=springDeep[(sr(0,3))|0];g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d*.7,r*sr(.16,.24),0,Math.PI*2);g.fill();}const n2=Math.max(3,Math.round(r*r/300)+3);for(let i=0;i<n2;i++){const a=sr(0,6.3),d=Math.sqrt(sr(0,1))*r*.9;blossom(g,x+Math.cos(a)*d,y+Math.sin(a)*d*.7,sr(9,13)*scale,springPinks[(sr(0,5))|0]);}}
 function springLimb(g,x0,y0,cx,cy,x1,y1,w0,w1){const N=12,L=[],R=[];for(let i=0;i<=N;i++){const t=i/N,u=1-t,px=u*u*x0+2*u*t*cx+t*t*x1,py=u*u*y0+2*u*t*cy+t*t*y1,dx=2*u*(cx-x0)+2*t*(x1-cx),dy=2*u*(cy-y0)+2*t*(y1-cy),m=Math.hypot(dx,dy)||1,nx=-dy/m,ny=dx/m,ww=(w0+(w1-w0)*t)/2;L.push([px+nx*ww,py+ny*ww]);R.push([px-nx*ww,py-ny*ww]);}g.fillStyle="#6b4a3d";g.beginPath();L.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));for(let i=R.length-1;i>=0;i--)g.lineTo(R[i][0],R[i][1]);g.closePath();g.fill();}
 function springBranch(g,x0,y0,angle,len,width,depth,scale){const x1=x0+Math.sin(angle)*len,y1=y0-Math.cos(angle)*len;springLimb(g,x0,y0,(x0+x1)/2+sr(-.05,.05)*len,(y0+y1)/2,x1,y1,width,width*.7);if(depth<=0){blossomCloud(g,x1,y1,len*.9,scale);return;}for(let i=0;i<3;i++)springBranch(g,x1,y1,angle+(i-1)*sr(.5,.7),len*sr(.6,.7),width*.7,depth-1,scale);}
-function buildSpringScene(){const sw=Math.round(w*dpr),sh=Math.round(h*dpr);springScene.width=sw;springScene.height=sh;const g=springScene.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#d9eeff");sky.addColorStop(.6,"#f2f9ff");sky.addColorStop(1,"#fff3f7");g.fillStyle=sky;g.fillRect(0,0,w,h);const sun=g.createRadialGradient(w*.5,0,0,w*.5,0,h*.8);sun.addColorStop(0,"rgba(255,255,255,.95)");sun.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sun;g.fillRect(0,0,w,h);springSeed=11;const scale=h/1080;springBranch(g,-w*.02,h*1.2,.3,h*.46,200*scale,4,scale);g.save();g.translate(w,0);g.scale(-1,1);springSeed=29;springBranch(g,-w*.02,h*1.2,.3,h*.46,200*scale,4,scale);g.restore();}
+function springCanopy(g,cx,cy,rx,ry,scale){
+  // 둥글고 풍성한 벚꽃 수관으로 나무 실루엣을 분명하게 표현
+  for(let i=0;i<26;i++){
+    const a=sr(0,Math.PI*2),d=Math.sqrt(sr(.08,1));
+    const x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d,r=sr(24,43)*scale;
+    const grad=g.createRadialGradient(x-r*.25,y-r*.3,r*.08,x,y,r);
+    grad.addColorStop(0,"#ffe8ef");grad.addColorStop(.72,springPinks[i%springPinks.length]);grad.addColorStop(1,"#eda0b8");
+    g.fillStyle=grad;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  }
+  for(let i=0;i<52;i++){
+    const a=sr(0,Math.PI*2),d=Math.sqrt(sr(.05,1));
+    blossom(g,cx+Math.cos(a)*rx*d,cy+Math.sin(a)*ry*d,sr(5.5,8)*scale,springPinks[i%springPinks.length]);
+  }
+}
+function springTree(g,side,scale){
+  g.save();if(side==="right"){g.translate(w,0);g.scale(-1,1);}
+  const baseX=w*.025,baseY=h*1.08;
+  g.lineCap="round";g.lineJoin="round";g.strokeStyle="#76513f";g.lineWidth=30*scale;
+  g.beginPath();g.moveTo(baseX,baseY);g.bezierCurveTo(w*.055,h*.83,w*.105,h*.60,w*.205,h*.34);g.stroke();
+  const limbs=[
+    [w*.09,h*.72,w*.18,h*.57,w*.29,h*.48,17],
+    [w*.13,h*.60,w*.12,h*.43,w*.15,h*.28,13],
+    [w*.17,h*.49,w*.27,h*.39,w*.34,h*.30,11],
+    [w*.20,h*.37,w*.25,h*.23,w*.31,h*.18,8],
+    [w*.105,h*.64,w*.055,h*.48,w*.065,h*.34,9]
+  ];
+  for(const [x0,y0,cx,cy,x1,y1,lw] of limbs){g.lineWidth=lw*scale;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke();}
+  springSeed=side==="right"?29:11;
+  springCanopy(g,w*.20,h*.30,w*.205,h*.205,scale);
+  springCanopy(g,w*.075,h*.38,w*.115,h*.15,scale);
+  springCanopy(g,w*.32,h*.39,w*.105,h*.13,scale);
+  springCanopy(g,w*.15,h*.17,w*.105,h*.11,scale);
+  g.restore();
+}
+function buildSpringScene(){
+  springScene.width=Math.round(w*dpr);springScene.height=Math.round(h*dpr);
+  const g=springScene.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  const sky=g.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,"#d9eeff");sky.addColorStop(.6,"#f2f9ff");sky.addColorStop(1,"#fff3f7");
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+  const sun=g.createRadialGradient(w*.5,0,0,w*.5,0,h*.8);
+  sun.addColorStop(0,"rgba(255,255,255,.95)");sun.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=sun;g.fillRect(0,0,w,h);
+  const scale=Math.min(h/900,w/1100);
+  springTree(g,"left",scale);springTree(g,"right",scale);
+}
 const autumnScene=document.createElement("canvas");
 let autumnSeed=11,autumnScale=1,autumnBaseH=1,autumnTop=0;
 const autumnGolds=["#f6c744","#f2b632","#f7d774","#f9dc86","#f5c04a","#f0a830"],autumnDeep=["#e9a526","#e88a2a","#d9781f"],autumnBark="#5a4331";
