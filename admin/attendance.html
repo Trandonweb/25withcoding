@@ -82,18 +82,18 @@ view=currentMonth();
 
 async function loadAttendanceForMonth(){const y=view.getFullYear(),m=view.getMonth()+1,start=key(y,m,1),end=key(y,m,new Date(y,m,0).getDate());const snap=await getDocs(query(collection(db,"attendance"),where("date",">=",start),where("date","<=",end)));attendanceMap=new Map();snap.forEach(s=>{const d=s.data();if(d.date&&d.userId)attendanceMap.set(`${d.date}_${d.userId}`,d)});}
 async function loadData(){
- await ensureYearAnchors();
- await finalizePastAttendance(true);
- const settings=await getDoc(settingsRef);
+ const [settings,uSnap]=await Promise.all([getDoc(settingsRef),getDocs(collection(db,"users"))]);
  closedDates=settings.exists()&&Array.isArray(settings.data().closedDates)?[...new Set(settings.data().closedDates)]:[];
  excludedByDate=settings.exists()&&settings.data().excludedByDate&&typeof settings.data().excludedByDate==="object"?settings.data().excludedByDate:{};
  if(!selectedExclusionDate){selectedExclusionDate=todayKey();document.getElementById("exclusionDate").value=selectedExclusionDate;}
- const uSnap=await getDocs(collection(db,"users"));
  users=uSnap.docs.map(s=>({id:s.id,name:s.data().name||s.id,student:s.data().student||s.id,role:s.data().role||"student"}));
  users.sort((a,b)=>String(a.student).localeCompare(String(b.student),"ko",{numeric:true}));
  await loadAttendanceForMonth();
  if(selectedDate&&!scheduled(selectedDate))selectedDate="";
  renderCalendar();if(selectedDate)renderDetail(selectedDate);renderExcluded();renderClosed();
+ // Heavy maintenance tasks must never delay the first calendar render.
+ ensureYearAnchors().catch(e=>console.warn("[ATTENDANCE ADMIN] 연도 인덱스 백그라운드 저장 실패",e));
+ finalizePastAttendance(false).catch(e=>console.warn("[ATTENDANCE ADMIN] 과거 출결 백그라운드 정리 실패",e));
 }
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth()+1;document.getElementById("monthTitle").textContent=`${y}년 ${m}월`;
