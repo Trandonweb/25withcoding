@@ -119,9 +119,12 @@ function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":
 function renderExcluded(){
  const el=document.getElementById("excludedUsers");
  document.getElementById("exclusionDateLabel").textContent=selectedExclusionDate||"날짜 선택";
- if(!users.length){el.innerHTML='<div class="empty">회원 정보가 없습니다.</div>';return}
+ if(!users.length){el.innerHTML="<div class='empty'>회원 정보가 없습니다.</div>";return}
  const selected=new Set(excludedByDate[selectedExclusionDate]||[]);
- el.innerHTML=users.map(u=>{const fixed=u.name==="손승현",checked=fixed||selected.has(u.id);return \`<label class="item" style="cursor:\${fixed?"not-allowed":"pointer"};opacity:\${fixed?".72":"1"}"><div><div class="name">\${escapeHtml(u.name)}\${fixed?" · 자동 제외":""}</div><div class="sub">\${escapeHtml(String(u.student))}</div></div><input type="checkbox" class="exclude-check" data-id="\${escapeHtml(u.id)}" \${checked?"checked":""} \${fixed?"disabled":""} style="width:18px;height:18px"></label>\`}).join("");
+ el.innerHTML=users.map(u=>{
+  const fixed=u.name==="손승현",checked=fixed||selected.has(u.id);
+  return "<label class='item' style='cursor:"+(fixed?"not-allowed":"pointer")+";opacity:"+(fixed?".72":"1")+"'><div><div class='name'>"+escapeHtml(u.name)+(fixed?" · 자동 제외":"")+"</div><div class='sub'>"+escapeHtml(String(u.student))+"</div></div><input type='checkbox' class='exclude-check' data-id='"+escapeHtml(u.id)+"' "+(checked?"checked":"")+" "+(fixed?"disabled":"")+" style='width:18px;height:18px'></label>";
+ }).join("");
 }
 function renderClosed(){const el=document.getElementById("closedList");if(!closedDates.length){el.innerHTML='<div class="empty">추가로 지정된 휴무일이 없습니다.</div>';return}el.innerHTML=[...closedDates].sort().map(d=>`<div class="item"><span>${d}</span><button class="remove" data-date="${d}">삭제</button></div>`).join("");el.querySelectorAll(".remove").forEach(b=>b.onclick=async()=>{b.disabled=true;try{closedDates=closedDates.filter(d=>d!==b.dataset.date);await setDoc(settingsRef,{closedDates,updatedAt:new Date().toISOString()},{merge:true});await loadData()}catch(e){console.error("[ATTENDANCE ADMIN] 휴무일 삭제 실패",e);alert("휴무일 삭제에 실패했습니다.");b.disabled=false}})}
 document.getElementById("saveExcludedBtn").onclick=async()=>{const checks=[...document.querySelectorAll(".exclude-check")];const next=checks.filter(c=>c.checked&&!c.disabled).map(c=>c.dataset.id);const fixed=users.filter(u=>u.name==="손승현").map(u=>u.id);const btn=document.getElementById("saveExcludedBtn");btn.disabled=true;try{excludedByDate={...excludedByDate,[selectedExclusionDate]:[...new Set([...next,...fixed])]};await setDoc(settingsRef,{excludedByDate,updatedAt:new Date().toISOString()},{merge:true});await loadData();alert(`${selectedExclusionDate} 출석 제외 대상자를 적용했습니다.`)}catch(e){console.error("[ATTENDANCE ADMIN] 날짜별 예외 적용 실패",e);alert("날짜별 예외 적용에 실패했습니다.")}finally{btn.disabled=false}};
