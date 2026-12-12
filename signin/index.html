@@ -178,7 +178,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";\nimport { autoCheckAttendance } from "/attendance.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBgOAO72ArbW8dO7OSYsTVEQtRHT049U20",
@@ -231,7 +231,7 @@ const redirect = requestedRedirect.startsWith("/") && !requestedRedirect.startsW
   ? requestedRedirect
   : "/";
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   const match = (user?.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i);
   if (user && match) {
     // The Firebase Auth session is authoritative; localStorage is only a UI cache.
@@ -286,7 +286,7 @@ window.login = async () => {
     const verifiedStudentId = (credential.user?.email || "").match(/^(\d{5})@auth\.25withcoding\.kr$/i)?.[1] || "";
     if (verifiedStudentId !== id) throw new Error("AUTH_STUDENT_ID_MISMATCH");
     const loginToken = await credential.user.getIdToken();
-    await reportLoginTelemetry("login_success", loginToken);
+    await reportLoginTelemetry("login_success", loginToken);\n    try { await autoCheckAttendance(verifiedStudentId); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
 
     // 임시 인증 진단: 로그인 직후 세션 저장 여부만 기록한다(계정/토큰 값은 저장하지 않음).
     const authStorageKey = `firebase:authUser:${auth.app.options.apiKey}:${auth.app.name}`;
