@@ -84,7 +84,7 @@ service cloud.firestore {
         allow update: if (isChatAdmin() || isChatMember(roomId))
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
           && request.resource.data.readBy is list
-          && request.resource.data.readBy.hasAll(resource.data.readBy)
+          && request.resource.data.readBy.hasAll(resource.data.get('readBy', []))
           && request.resource.data.readBy.hasAny([studentId()])
           && request.resource.data.readBy.size() <= get(/databases/$(database)/documents/chat/$(roomId)).data.participants.size();
         allow delete: if isChatAdmin();
