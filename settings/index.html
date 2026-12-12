@@ -20,8 +20,9 @@ main{width:min(760px,92%);margin:42px auto 70px}.eyebrow{color:var(--primary);fo
 @media(max-width:520px){header{height:64px;padding:0 4%}.panel{padding:18px}.setting{gap:12px}.theme-mode-options{grid-template-columns:1fr;gap:9px}.theme-mode-option{padding:11px 12px}.avatar-options{grid-template-columns:1fr}.avatar-preview{width:82px;height:82px}}
 </style>
 </head>
-<body>
+<body class="settings-page">
 <header><a class="brand" href="/"><img class="logo" src="/logo1.png" alt="코딩과 함께라면"><span>코딩과 함께라면</span></a><a class="back" href="/">홈으로 돌아가기 ←</a></header>
+<div id="seasonalBackdrop" class="seasonal-backdrop" aria-hidden="true"></div>
 <main>
 <div class="eyebrow">PREFERENCES</div><h1>환경 설정</h1><p class="intro">화면 테마와 계정 환경을 설정할 수 있어요. 설정은 이 브라우저에 저장되며, 로그인한 경우 계정 설정과 동기화됩니다.</p>
 <section class="panel"><h2>화면 설정</h2>
@@ -30,7 +31,7 @@ main{width:min(760px,92%);margin:42px auto 70px}.eyebrow{color:var(--primary);fo
 <div class="colors" aria-label="포인트 컬러 선택">
 <button class="color" style="background:#27ae60" data-color="#27ae60" aria-label="초록색"></button><button class="color" style="background:#3498db" data-color="#3498db" aria-label="파란색"></button><button class="color" style="background:#e84393" data-color="#e84393" aria-label="분홍색"></button><button class="color" style="background:#9b59b6" data-color="#9b59b6" aria-label="보라색"></button><button class="color" style="background:#e74c3c" data-color="#e74c3c" aria-label="빨간색"></button>
 </div>
-<div class="setting"><div><div class="setting-title">시즌 테마</div><div class="setting-desc">로그인 후 메인 화면에 계절별 배경 애니메이션을 표시합니다.</div></div><label class="switch"><input id="seasonalTheme" type="checkbox"><span class="slider"></span></label></div>
+<div class="setting"><div><div class="setting-title">시즌 테마</div><div class="setting-desc">메인 화면과 설정 화면에 계절별 배경 애니메이션을 표시합니다.</div></div><label class="switch"><input id="seasonalTheme" type="checkbox"><span class="slider"></span></label></div>
 
 <div class="setting"><div><div class="setting-title">계절별 일출·일몰 기준</div><div class="setting-desc">구미 지역의 월별 일출·일몰 시각을 기준으로 자동 전환합니다. 끄면 아래 시간을 직접 설정할 수 있습니다.</div></div><label class="switch"><input id="seasonalSchedule" type="checkbox" aria-label="계절별 일출·일몰 기준"><span class="slider"></span></label></div><div id="themeSchedule" class="theme-schedule"><label>라이트 모드 시작 <input id="lightStart" type="time" value="07:00"></label><label>다크 모드 시작 <input id="darkStart" type="time" value="19:00"></label></div>
 <div class="setting"><div><div class="setting-title">로그인 상태 유지</div><div class="setting-desc">브라우저를 다시 열어도 로그인 상태를 유지합니다.</div></div><label class="switch"><input id="keepLogin" type="checkbox"><span class="slider"></span></label></div>
