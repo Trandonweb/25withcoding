@@ -21,7 +21,7 @@ button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transpar
 .chat-head{padding:0 18px;border-bottom:1px solid rgba(0,0,0,.06);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;height:54px}
 .chat-actions{display:flex;gap:6px;flex-wrap:wrap}.tool-btn{border:0;background:#f3f5f6;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#4f5961}.tool-btn.primary{background:#e8f5ed;color:#168451}
 .pinned-notice{display:none;padding:8px 16px;background:#fff8dd;border-bottom:1px solid #eee2b8;color:#715c22;font-size:12px;line-height:1.45}.pinned-notice.show{display:block}
-.message-read{font-size:9px;color:#657987;border:0;background:transparent;padding:0 2px;cursor:pointer;white-space:nowrap}.message-read:hover{color:#147f54;text-decoration:underline}
+.message-line{display:flex;align-items:flex-end;gap:6px;max-width:100%}.mine .message-line{justify-content:flex-end}.message-read{font-size:10px;line-height:1.2;color:#657987;border:0;background:transparent;padding:0 2px 3px;cursor:pointer;white-space:nowrap;flex:0 0 auto}.message-read:hover{color:#147f54;text-decoration:underline}.mine .message-read{order:-1}
 .poll-card{border:0;background:#fff;border-radius:12px;padding:12px;min-width:220px;box-shadow:0 1px 2px #0000000c}.poll-title{font-weight:750;font-size:13px;margin-bottom:8px}.poll-option{display:flex;align-items:center;gap:7px;padding:6px 0;font-size:12px}.poll-bar{height:4px;border-radius:99px;background:#edf1ee;overflow:hidden;margin:3px 0}.poll-bar span{display:block;height:100%;background:var(--primary)}.poll-foot{font-size:10px;color:var(--muted);margin-top:6px}
 .chat-title{font-weight:750;font-size:14px}.chat-subtitle{font-size:10px;color:var(--muted);margin-top:3px}
 .messages{padding:16px 22px;display:flex;flex-direction:column;gap:11px;flex:1;overflow:auto;min-height:0;max-height:none;overscroll-behavior:contain}
@@ -168,7 +168,9 @@ function renderMessages(){
       body='<div class="file-card"><div class="file-symbol">'+(String(f.mimeType||"").startsWith("image/")?"▧":"↧")+'</div><div class="file-info"><strong>'+esc(f.name)+'</strong><small>'+fmtSize(f.size||0)+'</small></div><button class="file-action" data-file="'+esc(f.fileId)+'" data-mime="'+esc(f.mimeType)+'" data-name="'+esc(f.name)+'">'+(preview?"다시 열기":"열기 / 다운로드")+'</button></div>';
       if(preview&&String(f.mimeType||"").startsWith("image/"))body+='<img class="image-preview" src="'+preview+'" alt="'+esc(f.name)+'">';
     }
-    return '<article class="message '+(mine?"mine":"")+'"><div class="message-meta">'+roleBadge(member)+'<span>'+esc(member.name||member.studentId||"회원")+'</span><time class="message-time">'+timeLabel(message.createdAt)+'</time></div>'+body+'<button type="button" class="message-read" data-read="'+esc(message.id)+'">'+((message.readBy||[]).length)+' / '+((state.selectedRoom?.participants||[]).length)+'명 읽음</button></article>';
+    const unreadCount=(state.selectedRoom?.participants||[]).filter(id=>!(message.readBy||[]).includes(id)).length;
+    const readIndicator=mine?'<button type="button" class="message-read" data-read="'+esc(message.id)+'">안 읽음 '+unreadCount+'명</button>':'';
+    return '<article class="message '+(mine?"mine":"")+'"><div class="message-meta">'+roleBadge(member)+'<span>'+esc(member.name||member.studentId||"회원")+'</span><time class="message-time">'+timeLabel(message.createdAt)+'</time></div><div class="message-line">'+body+readIndicator+'</div></article>';
   }).join("");
   root.querySelectorAll('[data-vote]').forEach(btn=>btn.addEventListener('click',()=>submitVote(btn.dataset.vote)));
   root.querySelectorAll("[data-file]").forEach(btn=>btn.addEventListener("click",()=>openFile(btn.dataset.file,btn.dataset.mime,btn.dataset.name)));
