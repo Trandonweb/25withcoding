@@ -4,7 +4,9 @@ const root=document.getElementById("seasonalBackdrop");if(!root)return;
 const canvas=document.createElement("canvas");canvas.className="seasonal-canvas";root.appendChild(canvas);
 const ctx=canvas.getContext("2d");if(!ctx)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const month=new Date().getMonth(),season=month>=2&&month<=4?"spring":month>=5&&month<=7?"summer":month>=8&&month<=10?"autumn":"winter";
+// 테스트 모드: 페이지를 새로 열 때마다 네 계절 중 하나를 무작위로 선택합니다.
+const seasons=["spring","summer","autumn","winter"];
+const season=seasons[Math.floor(Math.random()*seasons.length)];
 const key="coding_with_ramen_settings";let w=0,h=0,dpr=1,raf=0,last=0,particles=[];
 const style=document.createElement("style");style.textContent=`.seasonal-backdrop{position:fixed;inset:84px 0 0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .65s ease}body.logged-in-home .seasonal-backdrop.active{opacity:1}.seasonal-canvas{width:100%;height:100%;display:block}body.logged-in-home{background:linear-gradient(180deg,#f5faf6,#eaf4ed)}body.dark-mode.logged-in-home{background:linear-gradient(180deg,#111d26,#182c34)}body.logged-in-home #managedMainSections{background:transparent}@media(max-width:700px){.seasonal-backdrop{inset:76px 0 0}}@media(prefers-reduced-motion:reduce){.seasonal-backdrop{transition:none}}`;document.head.appendChild(style);
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
