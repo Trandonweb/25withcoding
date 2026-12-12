@@ -98,6 +98,24 @@ body{background:linear-gradient(135deg,#f4f8f5 0%,#edf5f0 55%,#f5f8f6 100%);colo
 :root{--primary:#536dfe;--primary-dark:#4054d6;--bg:#f3f4fb;--surface:#fff;--text:#252943;--muted:#858ba5;--line:#e7e8f1;--soft:#f7f7fc}
 body{background:#f3f4fb;color:#252943}.brand img{background:#edf0ff}.home-link{background:#eff1ff;color:#5363c8}.layout{border-color:#e4e6f0}.panel-head{background:linear-gradient(90deg,#f4f5ff,#fff)}.count{background:#edf0ff;color:#5365d5}.room-item:hover{background:#f4f5ff}.room-item.active{background:#e9edff;box-shadow:inset 3px 0 #536dfe}.chat-panel{background:#f0f1fa;background-image:radial-gradient(circle at 1px 1px,#dfe2f3 1px,transparent 0)}.chat-head{border-bottom-color:#e7e8f1}.chat-title{color:#2a3150}.tool-btn{border-color:#e5e7f1;background:#f7f7fc;color:#626987}.tool-btn:hover:not(:disabled){background:#eef0ff;color:#465bd2}.tool-btn.primary{background:#edf0ff;color:#4d60d4}.bubble{border-color:#e7e8f1;color:#30344f}.mine .bubble{border-color:#d9ddff;background:linear-gradient(135deg,#e4e8ff,#f0eaff);color:#30376e}.message-read{color:#7781bd}.message-read:hover{color:#4a5fd7}.badge-president{background:#fff0d6;color:#9b650b}.badge-vice{background:#eee7ff;color:#7046ba}.badge-committee{background:#ffe7f0;color:#a33f70}.badge-grade3{background:#e4efff;color:#3265a8}.badge-grade2{background:#f0eaff;color:#7850a8}.badge-grade1{background:#e4f5ff;color:#28718f}.poll-bar{background:#eff0f8}.poll-bar span{background:linear-gradient(90deg,#536dfe,#9a6bfa)}.file-symbol{background:#edf0ff;color:#536dfe}.file-action{background:#eef0ff;color:#4d60d4}.composer{border-top-color:#e4e6f0}.composer textarea{border-color:#e2e4ef;background:#fbfbfe}.composer textarea:focus{border-color:#9ba8ff;box-shadow:0 0 0 3px #536dfe18}.icon-btn{border-color:#e2e4ef;background:#f7f7fc;color:#626d9b}.send-btn,.primary-btn{background:linear-gradient(120deg,#536dfe,#8059e8);box-shadow:0 3px 9px #536dfe30}.modal-backdrop{background:rgba(29,32,65,.42)}.selected-member{background:#edf0ff;color:#4e5fc5}.notice{background:#fff7e8;color:#85601c;border-color:#f1e5c9}
 .message:not(.mine) .bubble{background:#fff!important;color:#30344f!important}.mine .bubble{background:linear-gradient(135deg,#e4e8ff,#f0eaff)!important;color:#30376e!important}
+
+/* Use the same account-level point color selected in /settings */
+:root{--chat-accent:#27ae60;--chat-accent-dark:#16834e;--chat-accent-soft:#e8f6ed;--chat-accent-pale:#f4fbf6}
+.room-item.active{background:color-mix(in srgb,var(--chat-accent) 10%,white);box-shadow:inset 3px 0 var(--chat-accent)}
+.count{background:color-mix(in srgb,var(--chat-accent) 11%,white);color:var(--chat-accent-dark)}
+.tool-btn:hover:not(:disabled){background:color-mix(in srgb,var(--chat-accent) 9%,white);border-color:color-mix(in srgb,var(--chat-accent) 24%,white);color:var(--chat-accent-dark)}
+.tool-btn.primary{background:color-mix(in srgb,var(--chat-accent) 11%,white);border-color:color-mix(in srgb,var(--chat-accent) 22%,white);color:var(--chat-accent-dark)}
+.mine .bubble{background:color-mix(in srgb,var(--chat-accent) 13%,white)!important;border-color:color-mix(in srgb,var(--chat-accent) 24%,white)!important;color:#26334a!important}
+.message-read{color:var(--chat-accent-dark)}
+.message-read:hover{color:var(--chat-accent)}
+.poll-bar span{background:var(--chat-accent)}
+.file-symbol{background:color-mix(in srgb,var(--chat-accent) 11%,white);color:var(--chat-accent)}
+.file-action{background:color-mix(in srgb,var(--chat-accent) 10%,white);color:var(--chat-accent-dark)}
+.file-action:hover{background:color-mix(in srgb,var(--chat-accent) 17%,white)}
+.icon-btn:hover:not(:disabled){background:color-mix(in srgb,var(--chat-accent) 9%,white);color:var(--chat-accent-dark)}
+.composer textarea:focus{border-color:color-mix(in srgb,var(--chat-accent) 50%,white);box-shadow:0 0 0 3px color-mix(in srgb,var(--chat-accent) 12%,transparent)}
+.send-btn,.primary-btn{background:var(--chat-accent);box-shadow:0 3px 9px color-mix(in srgb,var(--chat-accent) 25%,transparent)}
+.selected-member{background:color-mix(in srgb,var(--chat-accent) 11%,white);color:var(--chat-accent-dark)}
 </style>
 </head>
 <body>
@@ -150,6 +168,25 @@ const app=getApps().some(x=>x.name==="[DEFAULT]")?getApp():initializeApp(firebas
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const state={user:null,studentId:"",profile:null,isAdmin:false,rooms:[],members:{},selectedRoom:null,unsubRooms:null,unsubMessages:null,messageCache:[],pollVotes:{},pollUnsubs:[],fileUrls:new Map(),availableStudents:[],selectedMemberIds:new Set()};
+const POINT_COLORS={
+ "#27ae60":{accent:"#27ae60",dark:"#16834e"},
+ "#3498db":{accent:"#3498db",dark:"#2476ae"},
+ "#e84393":{accent:"#e84393",dark:"#bd2873"},
+ "#9b59b6":{accent:"#9b59b6",dark:"#78408f"},
+ "#e74c3c":{accent:"#e74c3c",dark:"#bd3428"}
+};
+function applyPointColor(color){
+ const chosen=POINT_COLORS[String(color||"").toLowerCase()]||POINT_COLORS["#27ae60"];
+ document.documentElement.style.setProperty("--chat-accent",chosen.accent);
+ document.documentElement.style.setProperty("--chat-accent-dark",chosen.dark);
+ document.documentElement.style.setProperty("--primary",chosen.accent);
+ document.documentElement.style.setProperty("--primary-dark",chosen.dark);
+}
+function getLocalPointColor(){
+ try{return JSON.parse(localStorage.getItem("coding_with_ramen_settings")||"{}").primaryColor||""}
+ catch{return ""}
+}
+
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtSize=n=>n<1024?n+" B":n<1024*1024?(n/1024).toFixed(1)+" KB":(n/1024/1024).toFixed(2)+" MB";
 const roleBadge=member=>{
@@ -360,6 +397,7 @@ onAuthStateChanged(auth,async user=>{
     const userSnap=await getDoc(doc(db,"users",studentId));
     if(!userSnap.exists())throw new Error("사용자 정보를 찾을 수 없습니다.");
     state.profile=userSnap.data();
+    applyPointColor(userSnap.data().settings?.primaryColor||getLocalPointColor()||"#27ae60");
     state.isAdmin=userSnap.data().role==="president"||userSnap.data().role==="admin";
     const token=await user.getIdTokenResult();
     state.isAdmin=state.isAdmin||token.claims.admin===true;$('noticeOpen').hidden=!state.isAdmin;
