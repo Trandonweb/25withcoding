@@ -7,7 +7,7 @@ service cloud.firestore {
 
     function studentId() {
       return signedIn()
-        && request.auth.token.email.matches('^[0-9]{5}@auth\.25withcoding\.kr$')
+        && request.auth.token.email.matches('^[0-9]{5}@auth\\.25withcoding\\.kr$')
         ? request.auth.token.email.split('@')[0]
         : '';
     }
@@ -17,11 +17,21 @@ service cloud.firestore {
     }
 
     function isPresident() {
-      return signedIn() && myUser().data.role == 'president';
+      return signedIn() && studentId() != '' && myUser().data.role == 'president';
     }
 
     function isVice() {
-      return signedIn() && myUser().data.role == 'vice';
+      return signedIn() && studentId() != '' && myUser().data.role == 'vice';
+    }
+
+    function isChatAdmin() {
+      return signedIn() && studentId() != ''
+        && (myUser().data.role in ['president', 'admin'] || request.auth.token.admin == true);
+    }
+
+    function isChatMember(roomId) {
+      return signedIn() && studentId() != ''
+        && get(/databases/$(database)/documents/chat/$(roomId)).data.participants.hasAny([studentId()]);
     }
 
     function canManageScore(targetId) {
@@ -32,10 +42,7 @@ service cloud.firestore {
     }
 
     match /users/{targetId} {
-      // 로그인한 구성원은 상벌점 화면에 필요한 사용자 명단을 읽을 수 있다.
       allow get, list: if studentId() != '';
-
-      // 본인은 설정만 수정할 수 있다. 점수 변경은 회장/부회장만 가능하다.
       allow update: if (
           signedIn()
           && targetId == studentId()
@@ -46,9 +53,66 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score'])
           && request.resource.data.score is number
         );
-
-      // 프로필/권한 생성 및 삭제는 클라이언트에서 허용하지 않는다.
       allow create, delete: if false;
+
+      match /chatRooms/{roomId} {
+        allow get, list: if isChatAdmin() || targetId == studentId();
+        allow create, update, delete: if isChatAdmin();
+      }
+    }
+
+    match /chat/{roomId} {
+      allow get, list: if isChatAdmin() || isChatMember(roomId);
+      allow create: if isChatAdmin()
+        && request.resource.data.createdBy == studentId()
+        && request.resource.data.participants is list
+        && request.resource.data.participants.hasAny([studentId()]);
+      allow update, delete: if isChatAdmin();
+
+      match /members/{memberId} {
+        allow get, list: if isChatAdmin() || isChatMember(roomId);
+        allow create, update, delete: if isChatAdmin();
+      }
+
+      match /messages/{messageId} {
+        allow get, list: if isChatAdmin() || isChatMember(roomId);
+        allow create: if (isChatAdmin() || isChatMember(roomId))
+          && request.resource.data.senderId == studentId()
+          && request.resource.data.readBy is list
+          && request.resource.data.readBy.hasOnly([studentId()])
+          && (request.resource.data.type != 'announcement' || isChatAdmin());
+        allow update: if (isChatAdmin() || isChatMember(roomId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+          && request.resource.data.readBy is list
+          && request.resource.data.readBy.hasAll(resource.data.readBy)
+          && request.resource.data.readBy.hasAny([studentId()])
+          && request.resource.data.readBy.size() <= get(/databases/$(database)/documents/chat/$(roomId)).data.participants.size();
+        allow delete: if isChatAdmin();
+
+        match /votes/{voterId} {
+          allow get, list: if isChatAdmin() || isChatMember(roomId);
+          allow create, update: if (isChatAdmin() || isChatMember(roomId))
+            && voterId == studentId()
+            && request.resource.data.studentId == studentId()
+            && request.resource.data.optionIds is list
+            && request.resource.data.optionIds.size() >= 1
+            && request.resource.data.optionIds.size() <= 8;
+          allow delete: if voterId == studentId() || isChatAdmin();
+        }
+      }
+
+      match /files/{fileId} {
+        allow get, list: if isChatAdmin() || isChatMember(roomId);
+        allow create: if (isChatAdmin() || isChatMember(roomId))
+          && request.resource.data.uploadedBy == studentId();
+        allow update, delete: if isChatAdmin();
+
+        match /chunks/{chunkId} {
+          allow get, list: if isChatAdmin() || isChatMember(roomId);
+          allow create: if isChatAdmin() || isChatMember(roomId);
+          allow update, delete: if isChatAdmin();
+        }
+      }
     }
 
     match /reward/{rewardId} {
@@ -57,7 +121,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 상벌점 이력 및 일일 제한 기록은 Firebase Admin SDK 백엔드만 접근한다.
     match /discipline_records/{recordId} {
       allow read, write: if false;
     }
