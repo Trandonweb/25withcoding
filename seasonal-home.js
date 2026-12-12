@@ -4,9 +4,34 @@ const root=document.getElementById("seasonalBackdrop");if(!root)return;
 const canvas=document.createElement("canvas");canvas.className="seasonal-canvas";root.appendChild(canvas);
 const ctx=canvas.getContext("2d");if(!ctx)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-// 달력 기준으로 계절을 선택합니다. 봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월.
-function getCurrentSeason(month){if(month>=2&&month<=4)return "spring";if(month>=5&&month<=7)return "summer";if(month>=8&&month<=10)return "autumn";return "winter";}
-const season=getCurrentSeason(new Date().getMonth());
+// 태양 황경으로 24절기 기준 계절을 판정합니다. 입춘 315°, 입하 45°, 입추 135°, 입동 225°.
+function getSolarLongitude(date){
+ const jd=date.getTime()/86400000+2440587.5,T=(jd-2451545)/36525;
+ const L0=(280.46646+T*(36000.76983+T*.0003032))%360;
+ const M=(357.52911+T*(35999.05029-.0001537*T))*Math.PI/180;
+ const C=(1.914602-T*(.004817+.000014*T))*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M);
+ const omega=(125.04-1934.136*T)*Math.PI/180;
+ return ((L0+C-.00569-.00478*Math.sin(omega))%360+360)%360;
+}
+function getCurrentSeason(date=new Date()){
+ const lon=getSolarLongitude(date);
+ if(lon>=315||lon<45)return "spring";
+ if(lon>=45&&lon<135)return "summer";
+ if(lon>=135&&lon<225)return "autumn";
+ return "winter";
+}
+let season=getCurrentSeason();
+const seasonNames={spring:"봄",summer:"여름",autumn:"가을",winter:"겨울"};
+// 개발자 콘솔 테스트: s.c(1)=봄, 2=여름, 3=가을, 4=겨울.
+window.s=window.s||{};
+window.s.c=function(number){
+ const selected=["spring","summer","autumn","winter"][Number(number)-1];
+ if(!selected){console.warn("[season] s.c(1~4) 형식으로 입력하세요.");return false;}
+ season=selected;
+ update();
+ console.info("[season] 테스트 계절 적용:",seasonNames[season],"(새로고침하면 절기 기준으로 복귀)");
+ return season;
+};
 const key="coding_with_ramen_settings";let w=0,h=0,dpr=1,raf=0,last=0,particles=[];
 const style=document.createElement("style");style.textContent=`.seasonal-backdrop{position:fixed;inset:84px 0 0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .65s ease}body.logged-in-home .seasonal-backdrop.active{opacity:1}.seasonal-canvas{width:100%;height:100%;display:block}body.logged-in-home{background:var(--bg-color)}body.dark-mode.logged-in-home{background:var(--bg-color)}body.logged-in-home #managedMainSections{background:transparent}@media(max-width:700px){.seasonal-backdrop{inset:76px 0 0}}@media(prefers-reduced-motion:reduce){.seasonal-backdrop{transition:none}}`;document.head.appendChild(style);
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
