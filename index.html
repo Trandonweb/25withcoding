@@ -88,6 +88,10 @@ body.logged-in-home .hero{display:none!important}body.logged-in-home .page-conte
 .managed-block-button{display:inline-flex;width:max-content;max-width:100%;align-items:center;justify-content:center;padding:14px 20px;border-radius:13px;background:var(--primary-color);color:#fff;text-decoration:none;font-weight:800}
 .managed-block[hidden]{display:none!important}
 
+/* 계절 배경이 바로가기와 겹칠 때 버튼 주변만 국소적으로 반투명 블러 처리 */
+.logged-shortcut{isolation:isolate;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.logged-shortcut::before{content:"";position:absolute;inset:-7px;border:1px solid color-mix(in srgb,var(--border-color) 72%,transparent);border-radius:24px;background:color-mix(in srgb,var(--card-bg) 76%,transparent);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);z-index:-1;pointer-events:none}
+.logged-shortcut:hover::before{background:color-mix(in srgb,var(--card-hover-bg) 82%,transparent)}
 </style>
 </head>
 <body>
