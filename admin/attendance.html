@@ -60,7 +60,19 @@ function nowParts(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:KST,year:"
 function todayKey(){const p=nowParts();return`${p.year}-${p.month}-${p.day}`}
 function nowMinutes(){const p=nowParts();return Number(p.hour)*60+Number(p.minute)+Number(p.second)/60}
 function weekdayFrom2026(date){const [y,m,d]=date.split("-").map(Number);const anchor=yearStartWeekdays.get(y)??new Date(Date.UTC(y,0,1)).getUTCDay();return(anchor+Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/86400000))%7}
-async function ensureYearAnchors(){const ref=collection(db,"attendanceCalendarYears"),snap=await getDocs(ref),existing=new Set(snap.docs.map(x=>x.id)),writes=[];for(let year=2026;year<=2050;year++){const jan1=`${year}-01-01`,weekday=new Date(Date.UTC(year,0,1)).getUTCDay();yearStartWeekdays.set(year,weekday);if(!existing.has(String(year)))writes.push(setDoc(doc(db,"attendanceCalendarYears",String(year)),{year,date:jan1,weekday,createdAt:new Date().toISOString()}))}await Promise.all(writes);}
+async function ensureYearAnchors(){
+ const writes=[];
+ for(let year=2026;year<=2050;year++)yearStartWeekdays.set(year,new Date(Date.UTC(year,0,1)).getUTCDay());
+ try{
+  const snap=await getDocs(collection(db,"attendanceCalendarYears"));
+  const existing=new Set(snap.docs.map(x=>x.id));
+  for(let year=2026;year<=2050;year++){
+   const jan1=`${year}-01-01`,weekday=yearStartWeekdays.get(year);
+   if(!existing.has(String(year)))writes.push(setDoc(doc(db,"attendanceCalendarYears",String(year)),{year,date:jan1,weekday,createdAt:new Date().toISOString()}));
+  }
+  await Promise.all(writes);
+ }catch(e){console.warn("[ATTENDANCE ADMIN] 연도별 1월 1일 인덱스 저장 실패. 계산 방식으로 계속 진행합니다.",e)}
+}
 function scheduled(date){if(date<ATTENDANCE_START_DATE)return false;const d=weekdayFrom2026(date);return[1,3,5].includes(d)&&!HOLIDAYS_2026.has(date)&&!closedDates.includes(date)}
 function expired(date){const t=todayKey();return date<t||(date===t&&nowMinutes()>=END_MINUTES)}
 function active(date){return date===todayKey()&&scheduled(date)&&nowMinutes()>=START_MINUTES&&nowMinutes()<END_MINUTES}
