@@ -124,7 +124,7 @@ async function verifyAdmin(token, studentId) {
 
 async function requireAdmin(req) {
   const authorization = req.get("Authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) throw Object.assign(new Error("Firebase 로그인이 필요합니다."), { status: 401 });
   const identity = await verifyFirebaseToken(match[1]);
   const admin = await verifyAdmin(match[1], identity.studentId);
@@ -141,7 +141,7 @@ app.post("/admin/users", async (req, res) => {
     const studentId = String(req.body?.studentId || "").trim();
     const name = String(req.body?.name || "").trim().slice(0, 40);
     const role = String(req.body?.role || "student");
-    if (!/^\\d{5}$/.test(studentId) || !name) return res.status(400).json({ error: "학번은 숫자 5자리, 이름은 필수입니다." });
+    if (!/^\d{5}$/.test(studentId) || !name) return res.status(400).json({ error: "학번은 숫자 5자리, 이름은 필수입니다." });
     if (!["student", "vice", "president", "committee_chair"].includes(role)) return res.status(400).json({ error: "허용되지 않은 권한입니다." });
     if (admin.role === "vice" && role !== "student") return res.status(403).json({ error: "부회장은 학생 계정만 추가할 수 있습니다." });
     const firebaseAdmin = getFirebaseAdmin();
@@ -169,7 +169,7 @@ app.delete("/admin/users/:studentId", async (req, res) => {
   try {
     const admin = await requireAdmin(req);
     const studentId = String(req.params.studentId || "");
-    if (!/^\\d{5}$/.test(studentId)) return res.status(400).json({ error: "학번 형식이 올바르지 않습니다." });
+    if (!/^\d{5}$/.test(studentId)) return res.status(400).json({ error: "학번 형식이 올바르지 않습니다." });
     if (studentId === admin.studentId) return res.status(409).json({ error: "현재 로그인한 관리자 계정은 삭제할 수 없습니다." });
     const firebaseAdmin = getFirebaseAdmin();
     const auth = getAuth(firebaseAdmin);
