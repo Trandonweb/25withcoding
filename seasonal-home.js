@@ -15,7 +15,58 @@ function draw(t){if(read().seasonalTheme===false||!document.body.classList.conta
 if(season==="spring"){tree(w*.025,1);tree(w*.975,-1);particles.forEach((p,i)=>leaf(p,["#f2b8ce","#f7d9e4","#d2e8c5"][i%3]));}
 if(season==="summer"){const y=h*.66;for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(0,y+j*h*.075);for(let x=0;x<=w;x+=7)ctx.lineTo(x,y+j*h*.075+Math.sin(x*.012+t*.0005+j)*7+Math.sin(x*.027-t*.0003)*3);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle=["rgba(64,169,205,.13)","rgba(40,145,190,.14)","rgba(30,122,169,.15)","rgba(20,102,150,.13)"][j];ctx.fill();}ctx.fillStyle="rgba(255,255,255,.3)";for(let i=0;i<20;i++){const x=(i*91+t*.012)%w;ctx.fillRect(x,y+18+(i%5)*h*.06,25,1.5);}}
 if(season==="autumn")particles.forEach((p,i)=>leaf(p,["#d97732","#e5a13b","#b94e2c","#d3b44c"][i%4]));
-if(season==="winter"){particles.forEach(p=>{ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(p.x,p.y,p.size*.35,0,6.28);ctx.fill();});const x=w*.87,y=h*.79,r=Math.min(w,h)*.052;ctx.save();ctx.globalAlpha=.85;ctx.fillStyle="#f8fbff";ctx.strokeStyle="rgba(110,145,165,.4)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+r*.8,r*1.12,0,6.28);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(x,y-r*.45,r*.78,0,6.28);ctx.fill();ctx.stroke();ctx.fillStyle="#263747";ctx.beginPath();ctx.arc(x-r*.24,y-r*.62,2.4,0,6.28);ctx.arc(x+r*.24,y-r*.62,2.4,0,6.28);ctx.fill();ctx.fillStyle="#f29b45";ctx.beginPath();ctx.moveTo(x,y-r*.48);ctx.lineTo(x+r*.35,y-r*.38);ctx.lineTo(x,y-r*.28);ctx.fill();ctx.fillStyle="#805638";ctx.fillRect(x-r*.6,y+r*.12,r*1.2,4);ctx.restore();}
+if(season==="winter"){
+  // 부드러운 눈발
+  particles.forEach((p,i)=>{
+    ctx.save();ctx.globalAlpha=.45+(i%4)*.12;ctx.fillStyle="#fff";
+    ctx.shadowColor="rgba(255,255,255,.8)";ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size*.48,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  // 눈사람: 그라데이션 몸체, 입체 그림자, 모자, 목도리와 나뭇가지 팔
+  const unit=Math.max(1,Math.min(w,h)*.205), cx=w*.865, baseY=h*.88;
+  const headR=unit*.285, bodyR=unit*.405, headY=baseY-unit*.94, bodyY=baseY-unit*.40;
+  ctx.save();
+  ctx.globalAlpha=.96;
+  // 바닥의 부드러운 눈 그림자
+  ctx.fillStyle="rgba(74,112,137,.13)";ctx.beginPath();ctx.ellipse(cx,baseY+unit*.015,unit*.56,unit*.105,0,0,Math.PI*2);ctx.fill();
+  // 팔과 장갑
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#79563e";ctx.lineWidth=unit*.045;
+  ctx.beginPath();ctx.moveTo(cx-bodyR*.76,bodyY-unit*.12);ctx.lineTo(cx-bodyR*1.55,bodyY-unit*.52);ctx.lineTo(cx-bodyR*1.72,bodyY-unit*.68);ctx.moveTo(cx+bodyR*.76,bodyY-unit*.12);ctx.lineTo(cx+bodyR*1.5,bodyY-unit*.48);ctx.lineTo(cx+bodyR*1.68,bodyY-unit*.63);ctx.stroke();
+  // 나뭇가지 손가락
+  ctx.lineWidth=unit*.025;ctx.beginPath();ctx.moveTo(cx-bodyR*1.55,bodyY-unit*.52);ctx.lineTo(cx-bodyR*1.82,bodyY-unit*.56);ctx.moveTo(cx+bodyR*1.5,bodyY-unit*.48);ctx.lineTo(cx+bodyR*1.78,bodyY-unit*.43);ctx.stroke();
+  // 몸통 구형 음영
+  let grad=ctx.createRadialGradient(cx-unit*.18,bodyY-unit*.22,unit*.04,cx,bodyY,bodyR*1.18);
+  grad.addColorStop(0,"#ffffff");grad.addColorStop(.68,"#f5fbff");grad.addColorStop(1,"#c8dce9");
+  ctx.fillStyle=grad;ctx.strokeStyle="rgba(133,169,190,.42)";ctx.lineWidth=unit*.018;
+  ctx.beginPath();ctx.arc(cx,bodyY,bodyR,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // 목도리 본체와 늘어진 끝
+  ctx.fillStyle="#b94f66";ctx.beginPath();ctx.roundRect(cx-unit*.30,headY+headR*.72,unit*.60,unit*.16,unit*.07);ctx.fill();
+  ctx.save();ctx.translate(cx+unit*.16,headY+headR*.83);ctx.rotate(.12);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(unit*.18,unit*.02);ctx.lineTo(unit*.12,unit*.53);ctx.quadraticCurveTo(unit*.02,unit*.58,-unit*.015,unit*.48);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,220,220,.65)";ctx.lineWidth=unit*.018;
+  for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(unit*.02,unit*(.20+k*.10));ctx.lineTo(unit*.14,unit*(.20+k*.10));ctx.stroke();}
+  ctx.restore();
+  // 머리
+  grad=ctx.createRadialGradient(cx-unit*.12,headY-unit*.14,unit*.02,cx,headY,headR*1.18);
+  grad.addColorStop(0,"#fff");grad.addColorStop(.72,"#f7fcff");grad.addColorStop(1,"#c9dce8");
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,headY,headR,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // 귀마개 달린 겨울 모자
+  ctx.fillStyle="#34566c";ctx.beginPath();ctx.roundRect(cx-headR*.88,headY-headR*.82,headR*1.76,headR*.23,unit*.045);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-headR*.72,headY-headR*.78);ctx.quadraticCurveTo(cx-headR*.68,headY-headR*1.75,cx,headY-headR*1.66);ctx.quadraticCurveTo(cx+headR*.73,headY-headR*1.5,cx+headR*.70,headY-headR*.78);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e9f2f7";ctx.beginPath();ctx.roundRect(cx-headR*.79,headY-headR*.91,headR*1.58,headR*.18,unit*.04);ctx.fill();
+  ctx.fillStyle="#f7fbff";ctx.beginPath();ctx.arc(cx,headY-headR*1.66,unit*.075,0,Math.PI*2);ctx.fill();
+  // 눈과 볼터치
+  ctx.fillStyle="#263c4c";ctx.beginPath();ctx.arc(cx-headR*.34,headY-headR*.12,unit*.027,0,Math.PI*2);ctx.arc(cx+headR*.34,headY-headR*.12,unit*.027,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(239,139,145,.42)";ctx.beginPath();ctx.ellipse(cx-headR*.57,headY+headR*.13,unit*.065,unit*.035,0,0,Math.PI*2);ctx.ellipse(cx+headR*.57,headY+headR*.13,unit*.065,unit*.035,0,0,Math.PI*2);ctx.fill();
+  // 당근 코
+  ctx.fillStyle="#ed9845";ctx.beginPath();ctx.moveTo(cx+unit*.015,headY+unit*.005);ctx.quadraticCurveTo(cx+unit*.18,headY+unit*.015,cx+unit*.25,headY+unit*.075);ctx.quadraticCurveTo(cx+unit*.13,headY+unit*.10,cx+unit*.015,headY+unit*.055);ctx.closePath();ctx.fill();
+  // 작은 미소
+  ctx.strokeStyle="#526b7a";ctx.lineWidth=unit*.018;ctx.beginPath();ctx.arc(cx,headY+headR*.20,headR*.23,.18,Math.PI-.18);ctx.stroke();
+  // 단추와 눈송이 브로치
+  ctx.fillStyle="#456477";for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(cx+unit*.035,bodyY-unit*(.28-k*.20),unit*.025,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle="#f3d47b";ctx.beginPath();ctx.arc(cx-unit*.22,bodyY+unit*.05,unit*.055,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
 if(!reduced)particles.forEach(p=>{p.y+=p.vy*(season==="winter"?1.1:.8);p.x+=p.vx+Math.sin(t*.001+p.a)*.3;p.a+=p.spin;if(p.y>h+20){p.y=-20;p.x=Math.random()*w;}if(p.x<-20)p.x=w+20;if(p.x>w+20)p.x=-20;});}
 function loop(t){if(!last||t-last>24){draw(t);last=t;}if(!reduced)raf=requestAnimationFrame(loop);}
 function update(){resize();draw(performance.now());}
