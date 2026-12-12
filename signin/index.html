@@ -236,6 +236,7 @@ onAuthStateChanged(auth, async user => {
   if (user && match) {
     // The Firebase Auth session is authoritative; localStorage is only a UI cache.
     localStorage.setItem("userId", match[1]);
+    try { await autoCheckAttendance(match[1]); } catch (attendanceError) { console.error("[ATTENDANCE] 로그인 자동 출석 처리 실패", attendanceError); }
     localStorage.removeItem("firebaseIdToken");
     localStorage.removeItem("firebaseRefreshToken");
     location.replace(redirect);
