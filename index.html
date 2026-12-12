@@ -178,15 +178,12 @@ body.logged-in-home .hero{display:none!important}body.logged-in-home .page-conte
     function updateCobyLogo(darkMode){const logo=document.getElementById("cobyLogo");if(!logo)return;const target=darkMode?COBY_DARK_LOGO:COBY_LIGHT_LOGO;logo.dataset.source=target;const image=new Image();image.onload=()=>{if(darkMode){try{const processed=removeLogoBackground(image);if(processed){logo.src=processed;return}}catch(e){console.warn("COBY 로고 자동 배경제거 실패",e)}}logo.src=target};image.onerror=()=>{logo.src=target};image.src=target}
     const GUMI_SOLAR_MONTHS=[[456,1055],[434,1087],[398,1113],[354,1139],[321,1165],[309,1185],[320,1184],[344,1157],[368,1114],[393,1071],[422,1039],[449,1033]];
 function getSeasonalSolarTimes(date=new Date()){
- const year=date.getFullYear(),month=date.getMonth(),day=date.getDate();
- const anchors=GUMI_SOLAR_MONTHS.map((v,i)=>({day:new Date(year,i,15).getDate()+(new Date(year,i,15)-new Date(year,0,1))/86400000,light:v[0],dark:v[1]}));
- const current=(date-new Date(year,0,1))/86400000;
- let left=anchors[11],right=anchors[0],leftDay=left.day-365-(new Date(year,0,1).getDay()===-1?1:0),rightDay=right.day+365;
+ const year=date.getFullYear(),daysInYear=(new Date(year+1,0,1)-new Date(year,0,1))/86400000,current=(date-new Date(year,0,1))/86400000;
+ const anchors=GUMI_SOLAR_MONTHS.map((v,i)=>({day:(new Date(year,i,15)-new Date(year,0,1))/86400000,light:v[0],dark:v[1]}));
+ let left,right,leftDay,rightDay;
  for(let i=0;i<anchors.length-1;i++){if(current>=anchors[i].day&&current<anchors[i+1].day){left=anchors[i];right=anchors[i+1];leftDay=left.day;rightDay=right.day;break;}}
- if(current>=anchors[11].day){left=anchors[11];right=anchors[0];leftDay=left.day;rightDay=anchors[0].day+365;}
- else if(current<anchors[0].day){left=anchors[11];right=anchors[0];leftDay=anchors[11].day-365;rightDay=anchors[0].day;}
- const ratio=(current-leftDay)/(rightDay-leftDay);
- const fmt=n=>{n=Math.round(n);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
+ if(!left){if(current<anchors[0].day){left=anchors[11];right=anchors[0];leftDay=left.day-daysInYear;rightDay=right.day;}else{left=anchors[11];right=anchors[0];leftDay=left.day;rightDay=right.day+daysInYear;}}
+ const ratio=(current-leftDay)/(rightDay-leftDay),fmt=n=>{n=Math.round(n);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
  return {lightStart:fmt(left.light+(right.light-left.light)*ratio),darkStart:fmt(left.dark+(right.dark-left.dark)*ratio)};
 }
 function isScheduledDark(settings){if(!settings.autoTheme)return !!settings.darkMode;const now=new Date(),current=now.getHours()*60+now.getMinutes(),solar=settings.seasonalSchedule===false?{lightStart:settings.lightStart||"07:00",darkStart:settings.darkStart||"19:00"}:getSeasonalSolarTimes(now),toMinutes=value=>{const [hour,minute]=String(value||"00:00").split(":").map(Number);return hour*60+(minute||0)},light=toMinutes(solar.lightStart),dark=toMinutes(solar.darkStart);return light===dark?false:light<dark?current<light||current>=dark:current>=dark&&current<light}
