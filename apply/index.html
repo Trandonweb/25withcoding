@@ -152,6 +152,9 @@
       onAuthStateChanged, setPersistence, browserLocalPersistence, signOut,
       updateProfile
     } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBgOAO72ArbW8dO7OSYsTVEQtRHT049U20",
@@ -165,11 +168,13 @@
     // 기존 동아리 로그인 세션과 분리된 이름의 Firebase 앱 인스턴스를 사용합니다.
     const app = initializeApp(firebaseConfig, "apply-portal");
     const auth = getAuth(app);
+    const db = getFirestore(app);
     const DOMAIN = "@apply.25withcoding.kr";
 
     const $ = id => document.getElementById(id);
     let mode = "signup";
-    let busy = false;\n    let activeStudentId = "";
+    let busy = false;
+    let activeStudentId = "";
 
     try {
       const settings = JSON.parse(localStorage.getItem("coding_with_ramen_settings") || "{}");
@@ -226,7 +231,10 @@
         if (mode === "signup") {
           const credential = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(credential.user, { displayName: studentId });
-          showMessage("신청자 인증이 완료되었습니다. 신청서 입력 화면은 다음 단계에서 연결됩니다.", "ok");
+          activeStudentId = studentId;
+          $("authView").hidden = true;
+          $("applicationView").hidden = false;
+          $("applicantName").focus();
         } else {
           const credential = await signInWithEmailAndPassword(auth, email, password);
           activeStudentId = studentId;
@@ -268,7 +276,7 @@
     }
     $("motivation").addEventListener("input", updateMotivationCounter);
     $("applicantPhone").addEventListener("input", () => {
-      const digits = $("applicantPhone").value.replace(/\\D/g, "").slice(0, 11);
+      const digits = $("applicantPhone").value.replace(/\D/g, "").slice(0, 11);
       $("applicantPhone").value = digits.length <= 3 ? digits : digits.length <= 7
         ? digits.slice(0,3) + "-" + digits.slice(3)
         : digits.slice(0,3) + "-" + digits.slice(3,7) + "-" + digits.slice(7);
@@ -280,7 +288,7 @@
       const phone = $("applicantPhone").value.trim();
       const motivation = $("motivation").value.trim();
       if (!name) { $("applicationMessage").textContent = "이름을 입력해 주세요."; $("applicationMessage").className = "message show error"; return; }
-      if (!/^01[016789]-?\\d{3,4}-?\\d{4}$/.test(phone)) {
+      if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) {
         $("applicationMessage").textContent = "전화번호를 올바르게 입력해 주세요.";
         $("applicationMessage").className = "message show error";
         return;
@@ -294,14 +302,16 @@
       $("applicationSubmit").disabled = true;
       $("applicationSubmit").textContent = "제출 중...";
       try {
-        await setDoc(doc(db, "apply", activeStudentId), {
+        const applicationRef = doc(db, "apply", activeStudentId);
+        const previous = await getDoc(applicationRef);
+        await setDoc(applicationRef, {
           studentId: activeStudentId,
           name,
           phone,
           motivation,
-          status: "접수",
-          privacyConsent: true,
-          privacyNotice: true,
+          status: previous.exists() ? (previous.data().status || "접수") : "접수",
+          privacyConsent: previous.exists() ? previous.data().privacyConsent === true : $("privacyConsent").checked,
+          privacyNotice: previous.exists() ? previous.data().privacyNotice === true : $("privacyNotice").checked,
           consentedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         }, { merge: true });
