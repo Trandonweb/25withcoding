@@ -322,14 +322,30 @@
       try { await signOut(auth); } catch (error) { showMessage("로그아웃에 실패했습니다."); console.error(error); }
     });
 
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, async user => {
       const isApplicant = user && new RegExp("^\\d{5}@apply\\.25withcoding\\.kr$", "i").test(user.email || "");
       if (isApplicant) {
         activeStudentId = user.email.split("@")[0];
         $("authView").hidden = true;
         $("signedView").classList.remove("show");
         $("applicationView").hidden = false;
+        try {
+          const saved = await getDoc(doc(db, "apply", activeStudentId));
+          if (saved.exists()) {
+            const data = saved.data();
+            $("applicantName").value = data.name || "";
+            $("applicantPhone").value = data.phone || "";
+            $("motivation").value = data.motivation || "";
+            updateMotivationCounter();
+            $("applicationSubmit").textContent = "지원서 수정하기";
+          }
+        } catch (error) {
+          $("applicationMessage").textContent = "저장된 신청서를 불러오지 못했습니다. (" + (error.code || "unknown") + ")";
+          $("applicationMessage").className = "message show error";
+          console.error("[APPLY LOAD]", error);
+        }
       } else {
+        activeStudentId = "";
         $("authView").hidden = false;
         $("applicationView").hidden = true;
         $("signedView").classList.remove("show");
