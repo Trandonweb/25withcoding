@@ -31,6 +31,12 @@
     input{width:100%;height:48px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;outline:none;transition:.18s}
     input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent)}
     .hint{font-size:11px;color:var(--muted);margin:6px 2px 0}
+    .consents{display:grid;gap:10px;margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+    .consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.6;color:var(--text);margin:0;cursor:pointer}
+    .consent input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:var(--primary)}
+    .consent strong{color:var(--primary)}
+    .consent-details{margin:5px 0 3px 26px;color:var(--muted);font-size:11px;line-height:1.7}
+    .consent-details summary{cursor:pointer;color:var(--muted);font-weight:700}
     .primary{width:100%;height:49px;border:0;border-radius:13px;background:var(--primary);color:white;font-size:15px;font-weight:800;margin-top:21px;cursor:pointer}
     .primary:disabled{opacity:.6;cursor:wait}
     .message{display:none;margin-top:15px;padding:12px 13px;border-radius:12px;font-size:13px;line-height:1.55}
@@ -69,6 +75,33 @@
         <h2 id="formTitle">지원자 계정 만들기</h2>
         <p class="desc" id="formDesc">학번과 사용할 비밀번호를 입력해 주세요.</p>
         <form id="authForm">
+          <div class="consents" aria-label="개인정보 동의">
+            <label class="consent">
+              <input id="privacyConsent" type="checkbox" required>
+              <span><strong>[필수] 개인정보 수집·이용 동의</strong><br>지원자 확인과 모집 운영을 위해 개인정보를 수집·이용합니다.</span>
+            </label>
+            <div class="consent-details">
+              <details>
+                <summary>수집 항목 및 이용 내용 보기</summary>
+                수집 항목: 학번, 이름, 지원서에 직접 입력한 정보 및 지원·면접·선발 진행 정보<br>
+                이용 목적: 본인 확인, 지원서 접수 및 관리, 면접 진행, 합격 여부 안내<br>
+                보유 기간: 합격자 발표 후 2주 이내 파기<br>
+                동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 지원할 수 없습니다.
+              </details>
+            </div>
+            <label class="consent">
+              <input id="privacyNotice" type="checkbox" required>
+              <span><strong>[필수] 개인정보 처리 및 파기 안내 확인</strong><br>관리자 접근, 전자적 보관 및 파기 절차에 관한 안내를 확인했습니다.</span>
+            </label>
+            <div class="consent-details">
+              <details>
+                <summary>처리 및 파기 안내 보기</summary>
+                지원 정보는 지원자 관리 시스템에서 전자적으로 처리되며, 모집 업무를 담당하는 관리자만 접근할 수 있도록 관리합니다.
+                보유 기간이 끝나면 지원자 개인정보를 복구할 수 없는 방법으로 파기하는 것을 원칙으로 합니다.
+                법령에 따라 별도 보존 의무가 발생하는 정보는 해당 법령에서 정한 기간 동안 분리 보관할 수 있습니다.
+              </details>
+            </div>
+          </div>
           <label for="studentId">학번</label>
           <input id="studentId" inputmode="numeric" autocomplete="username" maxlength="5" pattern="[0-9]{5}" placeholder="예: 20501" required>
           <p class="hint">5자리 학번을 입력해 주세요.</p>
