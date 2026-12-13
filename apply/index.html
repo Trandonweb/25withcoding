@@ -8,21 +8,23 @@
   <style>
     :root{--primary:#3867e8;--bg:#f5f7fb;--card:#fff;--text:#182033;--muted:#6b7280;--line:#e5eaf2;--soft:#f1f5ff;--shadow:0 18px 55px rgba(26,44,83,.10)}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;display:flex;flex-direction:column}
+    body{margin:0;min-height:100svh;height:100svh;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;display:flex;flex-direction:column}
     body.dark{--bg:#101522;--card:#192233;--text:#f3f6fc;--muted:#aab5c7;--line:#2b3850;--soft:#202e49;--shadow:0 18px 55px rgba(0,0,0,.25)}
     a{color:inherit}
-    .top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1080px)/2));border-bottom:1px solid var(--line);background:var(--card)}
-    .brand{font-weight:850;letter-spacing:-.5px;text-decoration:none}.brand span{color:var(--primary)}
+    .top{height:66px;flex:0 0 66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,64px);border-bottom:1px solid var(--line);background:var(--card)}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.5px;text-decoration:none;font-size:17px}
+    .brand img{width:42px;height:42px;object-fit:contain;display:block}
+    .brand span{color:var(--primary)}
     .top small{color:var(--muted)}
-    main{width:min(100% - 32px,980px);margin:54px auto 70px;display:grid;grid-template-columns:1fr 410px;gap:48px;align-items:center;flex:1}
+    main{width:min(100% - 48px,1080px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(28px,5vw,72px);align-items:center;flex:1;min-height:0;padding:18px 0}
     .intro .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--primary);font-size:13px;font-weight:750;background:var(--soft);padding:8px 12px;border-radius:999px}
-    h1{font-size:clamp(32px,5vw,48px);line-height:1.18;letter-spacing:-1.8px;margin:20px 0 14px}
+    h1{font-size:clamp(32px,4.2vw,46px);line-height:1.18;letter-spacing:-1.8px;margin:18px 0 12px}
     .intro p{font-size:16px;line-height:1.8;color:var(--muted);margin:0;max-width:470px}
-    .steps{display:grid;gap:13px;margin-top:32px}
+    .steps{display:grid;gap:11px;margin-top:26px}
     .step{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:14px}
     .step b{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--primary);font-size:13px}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:var(--bg);border-radius:13px;margin-bottom:24px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,2.2vw,28px);box-shadow:var(--shadow);max-height:100%;overflow:auto}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:var(--bg);border-radius:13px;margin-bottom:20px}
     .tab{border:0;background:transparent;color:var(--muted);padding:11px;border-radius:10px;font-weight:750;cursor:pointer;font-size:14px}
     .tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.07)}
     h2{font-size:22px;letter-spacing:-.6px;margin:0 0 7px}
@@ -47,12 +49,13 @@
     .secondary{height:43px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:11px;padding:0 16px;font-weight:700;cursor:pointer;margin-top:12px}
     .notice{font-size:11px;color:var(--muted);line-height:1.65;margin:17px 0 0}
     footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;border-top:1px solid var(--line)}
-    @media(max-width:760px){main{grid-template-columns:1fr;gap:28px;margin:32px auto 45px}.intro{text-align:center}.intro p{margin:auto}.steps{display:none}.panel{width:min(100%,460px);margin:auto}.top{height:60px}.top small{font-size:11px}}
+    @media(max-width:760px){body{height:100svh;overflow:auto}.top{height:58px;flex-basis:58px;padding:0 16px}.brand img{width:36px;height:36px}.top small{font-size:10px}main{width:min(100% - 28px,480px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:16px 0}.intro{text-align:center}.intro .eyebrow{font-size:11px;padding:6px 10px}.intro h1{font-size:clamp(27px,7vw,36px);margin:10px 0 7px}.intro p{font-size:13px;line-height:1.55;margin:auto}.steps{display:none}.panel{width:100%;padding:19px;border-radius:19px}.desc{margin-bottom:14px}.consents{padding:10px;margin-bottom:12px}.primary{margin-top:14px}footer{padding:10px;font-size:10px}} 
+    @media(max-height:760px) and (min-width:761px){.top{height:56px;flex-basis:56px}.intro h1{font-size:36px;margin:12px 0 9px}.intro p{font-size:14px}.steps{gap:8px;margin-top:18px}.panel{padding:18px}.tabs{margin-bottom:14px}.desc{margin-bottom:12px}label{margin:10px 0 5px}.consents{gap:7px;padding:10px;margin-bottom:10px}.primary{height:44px;margin-top:13px}.notice{margin-top:10px}}
   </style>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/">25with<span>coding</span></a>
+    <a class="brand" href="/" aria-label="코딩과함께라면 홈"><img src="/logo1.png" alt=""><span>코딩과 함께라면</span></a>
     <small>신규 부원 모집 시스템</small>
   </header>
   <main>
@@ -66,16 +69,16 @@
         <div class="step"><b>03</b> 면접 및 결과 안내 확인하기</div>
       </div>
     </section>
-    <section class="panel" aria-label="지원자 계정">
+    <section class="panel" aria-label="지원 신청 및 조회">
       <div id="authView">
         <div class="tabs" role="tablist">
-          <button class="tab active" id="signupTab" type="button" role="tab" aria-selected="true">회원가입</button>
-          <button class="tab" id="loginTab" type="button" role="tab" aria-selected="false">로그인</button>
+          <button class="tab active" id="signupTab" type="button" role="tab" aria-selected="true">신청하기</button>
+          <button class="tab" id="loginTab" type="button" role="tab" aria-selected="false">신청 조회하기</button>
         </div>
-        <h2 id="formTitle">지원자 계정 만들기</h2>
-        <p class="desc" id="formDesc">학번과 사용할 비밀번호를 입력해 주세요.</p>
+        <h2 id="formTitle">신청하기</h2>
+        <p class="desc" id="formDesc">학번과 신청 조회용 비밀번호를 입력해 주세요.</p>
         <form id="authForm">
-          <div class="consents" aria-label="개인정보 동의">
+          <div class="consents" id="consentWrap" aria-label="개인정보 동의">
             <label class="consent">
               <input id="privacyConsent" type="checkbox" required>
               <span><strong>[필수] 개인정보 수집·이용 동의</strong><br>지원자 확인과 모집 운영을 위해 개인정보를 수집·이용합니다.</span>
@@ -105,23 +108,20 @@
           <label for="studentId">학번</label>
           <input id="studentId" inputmode="numeric" autocomplete="username" maxlength="5" pattern="[0-9]{5}" placeholder="예: 20501" required>
           <p class="hint">5자리 학번을 입력해 주세요.</p>
-          <label for="password">비밀번호</label>
-          <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상" required>
-          <div id="confirmWrap">
-            <label for="passwordConfirm">비밀번호 확인</label>
-            <input id="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="비밀번호 다시 입력">
-          </div>
-          <button class="primary" id="submitBtn" type="submit">계정 만들기</button>
+          <label for="password">신청 조회용 비밀번호</label>
+          <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="비밀번호 입력" required>
+          <div id="confirmWrap" hidden></div>
+          <button class="primary" id="submitBtn" type="submit">신청하기</button>
         </form>
         <div class="message" id="message" role="status" aria-live="polite"></div>
-        <p class="notice">※ 계정 주소는 학번@apply.25withcoding.kr 형식으로 생성됩니다. 이 주소는 로그인용 식별자이며 실제 이메일 수신 주소가 아닙니다. 비밀번호 분실 시 이메일 재설정은 지원되지 않으며, 추후 관리자 확인을 통한 초기화 절차를 제공합니다.</p>
+        <p class="notice">※ 신청 조회용 비밀번호는 신청 내역을 확인할 때 사용합니다. 다른 사람과 공유하지 마세요.</p>
       </div>
       <div class="signed" id="signedView">
         <div class="mark">✓</div>
-        <h2>계정 준비 완료</h2>
-        <p>현재 로그인된 지원자 계정</p>
+        <h2>신청 내역 조회</h2>
+        <p>조회 중인 신청자</p>
         <div class="email" id="signedEmail"></div>
-        <p>지원서 작성 기능은 다음 단계에서 연결됩니다.</p>
+        <p>신청 내역 조회 화면은 다음 단계에서 연결됩니다.</p>
         <button class="secondary" id="logoutBtn" type="button">로그아웃</button>
       </div>
     </section>
@@ -177,12 +177,14 @@
       $("loginTab").classList.toggle("active", !signup);
       $("signupTab").setAttribute("aria-selected", String(signup));
       $("loginTab").setAttribute("aria-selected", String(!signup));
-      $("formTitle").textContent = signup ? "지원자 계정 만들기" : "지원자 로그인";
-      $("formDesc").textContent = signup ? "학번과 사용할 비밀번호를 입력해 주세요." : "가입할 때 사용한 학번과 비밀번호를 입력해 주세요.";
-      $("confirmWrap").hidden = !signup;
+      $("formTitle").textContent = signup ? "신청하기" : "신청 조회하기";
+      $("formDesc").textContent = signup ? "학번과 신청 조회용 비밀번호를 입력해 주세요." : "신청할 때 입력한 학번과 비밀번호를 입력해 주세요.";
+      $("confirmWrap").hidden = true;
+      $("consentWrap").hidden = !signup;
+      $("privacyConsent").required = signup;
+      $("privacyNotice").required = signup;
       $("password").autocomplete = signup ? "new-password" : "current-password";
-      $("passwordConfirm").required = signup;
-      $("submitBtn").textContent = signup ? "계정 만들기" : "로그인";
+      $("submitBtn").textContent = signup ? "신청하기" : "신청 조회하기";
       clearMessage();
     }
 
@@ -194,14 +196,12 @@
       if (busy) return;
       const studentId = $("studentId").value.trim();
       const password = $("password").value;
-      const confirm = $("passwordConfirm").value;
       if (!/^\d{5}$/.test(studentId)) return showMessage("학번은 숫자 5자리로 입력해 주세요.");
       if (password.length < 8) return showMessage("비밀번호는 8자 이상이어야 합니다.");
-      if (mode === "signup" && password !== confirm) return showMessage("비밀번호가 서로 일치하지 않습니다.");
 
       busy = true;
       $("submitBtn").disabled = true;
-      $("submitBtn").textContent = mode === "signup" ? "계정 생성 중..." : "로그인 중...";
+      $("submitBtn").textContent = mode === "signup" ? "신청 처리 중..." : "신청 내역 확인 중...";
       clearMessage();
       try {
         await setPersistence(auth, browserLocalPersistence);
@@ -209,16 +209,16 @@
         if (mode === "signup") {
           const credential = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(credential.user, { displayName: studentId });
-          showMessage("계정이 생성되었습니다. 현재는 계정 생성 단계이며 신청서 작성은 추후 열립니다.", "ok");
+          showMessage("신청자 인증이 완료되었습니다. 신청서 입력 화면은 다음 단계에서 연결됩니다.", "ok");
         } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
       } catch (error) {
         const messages = {
-          "auth/email-already-in-use": "이미 해당 학번으로 만들어진 계정이 있습니다. 로그인 탭을 이용해 주세요.",
+          "auth/email-already-in-use": "이미 해당 학번으로 신청한 내역이 있습니다. 신청 조회하기를 이용해 주세요.",
           "auth/invalid-email": "학번 계정 주소 형식이 올바르지 않습니다.",
           "auth/weak-password": "비밀번호가 너무 단순합니다. 8자 이상의 비밀번호를 사용해 주세요.",
-          "auth/invalid-credential": "학번 또는 비밀번호를 확인해 주세요.",
+          "auth/invalid-credential": "학번 또는 조회용 비밀번호를 확인해 주세요.",
           "auth/user-disabled": "사용이 중지된 계정입니다. 관리자에게 문의해 주세요.",
           "auth/too-many-requests": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
           "auth/network-request-failed": "네트워크 연결을 확인해 주세요.",
@@ -230,7 +230,7 @@
       } finally {
         busy = false;
         $("submitBtn").disabled = false;
-        $("submitBtn").textContent = mode === "signup" ? "계정 만들기" : "로그인";
+        $("submitBtn").textContent = mode === "signup" ? "신청하기" : "신청 조회하기";
       }
     });
 
