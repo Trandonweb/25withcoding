@@ -128,6 +128,79 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    function isApplyAdmin() {
+      return signedIn() && (
+        request.auth.token.admin == true
+        || isPresident()
+      );
+    }
+
+    function isApplyOwner(applicantId) {
+      return signedIn()
+        && applicantId.matches('^[0-9]{5}
+  }
+})
+        && request.auth.token.email == applicantId + '@apply.25withcoding.kr';
+    }
+
+    match /apply/{applicantId} {
+      allow get: if isApplyAdmin() || isApplyOwner(applicantId);
+      allow list: if isApplyAdmin();
+
+      allow create: if isApplyAdmin() || (
+        isApplyOwner(applicantId)
+        && request.resource.data.keys().hasAll([
+          'studentId', 'name', 'phone', 'motivation', 'status',
+          'privacyConsent', 'privacyNotice', 'consentedAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'studentId', 'name', 'phone', 'motivation', 'status',
+          'privacyConsent', 'privacyNotice', 'consentedAt', 'updatedAt'
+        ])
+        && request.resource.data.studentId == applicantId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^01[016789]-[0-9]{3,4}-[0-9]{4}
+  }
+})
+        && request.resource.data.motivation is string
+        && request.resource.data.motivation.size() > 0
+        && request.resource.data.motivation.size() <= 200
+        && request.resource.data.status == '접수'
+        && request.resource.data.privacyConsent == true
+        && request.resource.data.privacyNotice == true
+        && request.resource.data.consentedAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+      );
+
+      allow update: if isApplyAdmin() || (
+        isApplyOwner(applicantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phone', 'motivation', 'privacyConsent',
+          'privacyNotice', 'consentedAt', 'updatedAt'
+        ])
+        && request.resource.data.studentId == applicantId
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^01[016789]-[0-9]{3,4}-[0-9]{4}
+  }
+})
+        && request.resource.data.motivation is string
+        && request.resource.data.motivation.size() > 0
+        && request.resource.data.motivation.size() <= 200
+        && request.resource.data.privacyConsent == true
+        && request.resource.data.privacyNotice == true
+        && request.resource.data.updatedAt is timestamp
+      );
+
+      allow delete: if isApplyAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
