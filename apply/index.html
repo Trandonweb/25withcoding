@@ -151,7 +151,6 @@
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
       onAuthStateChanged, setPersistence, browserLocalPersistence, signOut,
-      updateProfile
     } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp
@@ -231,7 +230,6 @@
         const email = studentId + DOMAIN;
         if (mode === "signup") {
           const credential = await createUserWithEmailAndPassword(auth, email, password);
-          await updateProfile(credential.user, { displayName: studentId });
           activeStudentId = studentId;
           $("authView").hidden = true;
           $("applicationView").hidden = false;
