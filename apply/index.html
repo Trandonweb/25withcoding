@@ -33,6 +33,9 @@
     input{width:100%;height:48px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;outline:none;transition:.18s}
     input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent)}
     textarea{width:100%;min-height:126px;resize:vertical;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;font-size:14px;line-height:1.65;outline:none}
+    .application-actions{display:flex;gap:10px;margin-top:16px}
+    .application-actions button{flex:1;width:auto;margin-top:0}
+    @media(max-width:480px){.application-actions{flex-direction:column}}
     .counter{text-align:right;color:var(--muted);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
     .hint{font-size:11px;color:var(--muted);margin:6px 2px 0}
     .consents{display:grid;gap:10px;margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
@@ -130,7 +133,10 @@
           <label for="motivation">지원 계기</label>
           <textarea id="motivation" maxlength="200" placeholder="코딩과함께라면에 지원하게 된 계기를 작성해 주세요." required></textarea>
           <div class="counter" id="motivationCounter">0/200</div>
-          <button class="primary" id="applicationSubmit" type="submit">지원서 제출하기</button>
+          <div class="application-actions">
+            <button class="primary" id="applicationSubmit" type="submit">지원서 제출하기</button>
+            <button class="secondary" id="addApplicationBtn" type="button">추가 지원하기</button>
+          </div>
         </form>
         <div class="message" id="applicationMessage" role="status" aria-live="polite"></div>
       </div>
@@ -338,6 +344,36 @@
       } finally {
         busy = false;
         $("applicationSubmit").disabled = false;
+      }
+    });
+
+    $("addApplicationBtn").addEventListener("click", async () => {
+      if (busy) return;
+      busy = true;
+      $("addApplicationBtn").disabled = true;
+      $("addApplicationBtn").textContent = "로그아웃 중...";
+      try {
+        await signOut(auth);
+        $("applicationForm").reset();
+        $("applicationMessage").textContent = "";
+        $("applicationMessage").className = "message";
+        $("applicationStatus").style.display = "none";
+        $("applicationSubmit").textContent = "지원서 제출하기";
+        updateMotivationCounter();
+        $("studentId").value = "";
+        $("password").value = "";
+        $("authView").hidden = false;
+        $("applicationView").hidden = true;
+        setMode("signup");
+        $("studentId").focus();
+      } catch (error) {
+        $("applicationMessage").textContent = "로그아웃하지 못했습니다. 다시 시도해 주세요.";
+        $("applicationMessage").className = "message show error";
+        console.error("[ADD APPLICATION]", error);
+      } finally {
+        busy = false;
+        $("addApplicationBtn").disabled = false;
+        $("addApplicationBtn").textContent = "추가 지원하기";
       }
     });
 
