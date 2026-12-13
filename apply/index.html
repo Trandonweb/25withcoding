@@ -279,7 +279,7 @@
       const name = $("applicantName").value.trim();
       const phone = $("applicantPhone").value.trim();
       const motivation = $("motivation").value.trim();
-      if (!name) return showMessage("이름을 입력해 주세요.");
+      if (!name) { $("applicationMessage").textContent = "이름을 입력해 주세요."; $("applicationMessage").className = "message show error"; return; }
       if (!/^01[016789]-?\\d{3,4}-?\\d{4}$/.test(phone)) {
         $("applicationMessage").textContent = "전화번호를 올바르게 입력해 주세요.";
         $("applicationMessage").className = "message show error";
@@ -324,9 +324,16 @@
 
     onAuthStateChanged(auth, user => {
       const isApplicant = user && new RegExp("^\\d{5}@apply\\.25withcoding\\.kr$", "i").test(user.email || "");
-      $("authView").hidden = Boolean(isApplicant);
-      $("signedView").classList.toggle("show", Boolean(isApplicant));
-      if (isApplicant) $("signedEmail").textContent = user.email;
+      if (isApplicant) {
+        activeStudentId = user.email.split("@")[0];
+        $("authView").hidden = true;
+        $("signedView").classList.remove("show");
+        $("applicationView").hidden = false;
+      } else {
+        $("authView").hidden = false;
+        $("applicationView").hidden = true;
+        $("signedView").classList.remove("show");
+      }
     });
   </script>
 </body>
