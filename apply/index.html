@@ -31,7 +31,9 @@
     .desc{font-size:13px;color:var(--muted);margin:0 0 22px;line-height:1.6}
     label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
     input{width:100%;height:48px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;outline:none;transition:.18s}
-    input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent)}
+    input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent)}
+    textarea{width:100%;min-height:126px;resize:vertical;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;font-size:14px;line-height:1.65;outline:none}
+    .counter{text-align:right;color:var(--muted);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
     .hint{font-size:11px;color:var(--muted);margin:6px 2px 0}
     .consents{display:grid;gap:10px;margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
     .consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.6;color:var(--text);margin:0;cursor:pointer}
@@ -106,7 +108,7 @@
             </div>
           </div>
           <label for="studentId">학번</label>
-          <input id="studentId" inputmode="numeric" autocomplete="username" maxlength="5" pattern="[0-9]{5}" placeholder="예: 20501" required>
+          <input id="studentId" inputmode="numeric" autocomplete="username" maxlength="5" pattern="[0-9]{5}" placeholder="예: 10101" required>
           <p class="hint">5자리 학번을 입력해 주세요.</p>
           <label for="password">신청 조회용 비밀번호</label>
           <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="비밀번호 입력" required>
@@ -115,6 +117,21 @@
         </form>
         <div class="message" id="message" role="status" aria-live="polite"></div>
         <p class="notice">※ 신청 조회용 비밀번호는 신청 내역을 확인할 때 사용합니다. 다른 사람과 공유하지 마세요.</p>
+      </div>
+      <div id="applicationView" hidden>
+        <h2>지원서 작성</h2>
+        <p class="desc">기본 정보를 입력해 주세요. 작성한 내용은 신청 내역에 저장됩니다.</p>
+        <form id="applicationForm">
+          <label for="applicantName">이름</label>
+          <input id="applicantName" type="text" maxlength="20" autocomplete="name" placeholder="이름 입력" required>
+          <label for="applicantPhone">전화번호</label>
+          <input id="applicantPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" required>
+          <label for="motivation">지원 계기</label>
+          <textarea id="motivation" maxlength="200" placeholder="코딩과함께라면에 지원하게 된 계기를 작성해 주세요." required></textarea>
+          <div class="counter" id="motivationCounter">0/200</div>
+          <button class="primary" id="applicationSubmit" type="submit">지원서 제출하기</button>
+        </form>
+        <div class="message" id="applicationMessage" role="status" aria-live="polite"></div>
       </div>
       <div class="signed" id="signedView">
         <div class="mark">✓</div>
@@ -152,7 +169,7 @@
 
     const $ = id => document.getElementById(id);
     let mode = "signup";
-    let busy = false;
+    let busy = false;\n    let activeStudentId = "";
 
     try {
       const settings = JSON.parse(localStorage.getItem("coding_with_ramen_settings") || "{}");
@@ -211,7 +228,19 @@
           await updateProfile(credential.user, { displayName: studentId });
           showMessage("신청자 인증이 완료되었습니다. 신청서 입력 화면은 다음 단계에서 연결됩니다.", "ok");
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
+          const credential = await signInWithEmailAndPassword(auth, email, password);
+          activeStudentId = studentId;
+          const saved = await getDoc(doc(db, "apply", studentId));
+          $("authView").hidden = true;
+          $("applicationView").hidden = false;
+          if (saved.exists()) {
+            const data = saved.data();
+            $("applicantName").value = data.name || "";
+            $("applicantPhone").value = data.phone || "";
+            $("motivation").value = data.motivation || "";
+            updateMotivationCounter();
+            $("applicationSubmit").textContent = "지원서 수정하기";
+          }
         }
       } catch (error) {
         const messages = {
@@ -231,6 +260,61 @@
         busy = false;
         $("submitBtn").disabled = false;
         $("submitBtn").textContent = mode === "signup" ? "신청하기" : "신청 조회하기";
+      }
+    });
+
+    function updateMotivationCounter() {
+      $("motivationCounter").textContent = $("motivation").value.length + "/200";
+    }
+    $("motivation").addEventListener("input", updateMotivationCounter);
+    $("applicantPhone").addEventListener("input", () => {
+      const digits = $("applicantPhone").value.replace(/\\D/g, "").slice(0, 11);
+      $("applicantPhone").value = digits.length <= 3 ? digits : digits.length <= 7
+        ? digits.slice(0,3) + "-" + digits.slice(3)
+        : digits.slice(0,3) + "-" + digits.slice(3,7) + "-" + digits.slice(7);
+    });
+    $("applicationForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy || !auth.currentUser || !activeStudentId) return;
+      const name = $("applicantName").value.trim();
+      const phone = $("applicantPhone").value.trim();
+      const motivation = $("motivation").value.trim();
+      if (!name) return showMessage("이름을 입력해 주세요.");
+      if (!/^01[016789]-?\\d{3,4}-?\\d{4}$/.test(phone)) {
+        $("applicationMessage").textContent = "전화번호를 올바르게 입력해 주세요.";
+        $("applicationMessage").className = "message show error";
+        return;
+      }
+      if (!motivation || motivation.length > 200) {
+        $("applicationMessage").textContent = "지원 계기를 1~200자 사이로 입력해 주세요.";
+        $("applicationMessage").className = "message show error";
+        return;
+      }
+      busy = true;
+      $("applicationSubmit").disabled = true;
+      $("applicationSubmit").textContent = "제출 중...";
+      try {
+        await setDoc(doc(db, "apply", activeStudentId), {
+          studentId: activeStudentId,
+          name,
+          phone,
+          motivation,
+          status: "접수",
+          privacyConsent: true,
+          privacyNotice: true,
+          consentedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        $("applicationMessage").textContent = "지원서가 저장되었습니다. 신청 조회하기에서 내용을 확인할 수 있습니다.";
+        $("applicationMessage").className = "message show ok";
+        $("applicationSubmit").textContent = "지원서 수정하기";
+      } catch (error) {
+        $("applicationMessage").textContent = "저장하지 못했습니다. Firestore 보안 규칙에서 본인 신청서 쓰기를 허용하는지 확인해 주세요. (" + (error.code || "unknown") + ")";
+        $("applicationMessage").className = "message show error";
+        console.error("[APPLY SAVE]", error);
+      } finally {
+        busy = false;
+        $("applicationSubmit").disabled = false;
       }
     });
 
