@@ -245,17 +245,22 @@
           $("applicationView").hidden = false;
           $("applicationStatus").style.display = "block";
           $("applicationStatus").textContent = "신청 내역을 확인하고 있습니다...";
-          const saved = await getDoc(doc(db, "apply", studentId));
-          if (saved.exists()) {
-            const data = saved.data();
-            $("applicantName").value = data.name || "";
-            $("applicantPhone").value = data.phone || "";
-            $("motivation").value = data.motivation || "";
-            updateMotivationCounter();
-            $("applicationSubmit").textContent = "지원서 수정하기";
-            $("applicationStatus").textContent = "현재 신청 상태: " + (data.status || "접수");
-          } else {
-            $("applicationStatus").textContent = "아직 제출한 지원서가 없습니다. 아래 양식을 작성해 제출해 주세요.";
+          try {
+            const saved = await getDoc(doc(db, "apply", studentId));
+            if (saved.exists()) {
+              const data = saved.data();
+              $("applicantName").value = data.name || "";
+              $("applicantPhone").value = data.phone || "";
+              $("motivation").value = data.motivation || "";
+              updateMotivationCounter();
+              $("applicationSubmit").textContent = "지원서 수정하기";
+              $("applicationStatus").textContent = "현재 신청 상태: " + (data.status || "접수");
+            } else {
+              $("applicationStatus").textContent = "아직 제출한 지원서가 없습니다. 아래 양식을 작성해 제출해 주세요.";
+            }
+          } catch (readError) {
+            $("applicationStatus").textContent = "신청 계정에는 로그인했지만 신청 내역을 읽지 못했습니다. Firestore 규칙 게시 여부를 확인해 주세요. (" + (readError.code || "unknown") + ")";
+            console.error("[APPLY LOOKUP]", readError);
           }
         }
       } catch (error) {
