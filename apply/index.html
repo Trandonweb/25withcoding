@@ -121,6 +121,7 @@
       <div id="applicationView" hidden>
         <h2>지원서 작성</h2>
         <p class="desc">기본 정보를 입력해 주세요. 작성한 내용은 신청 내역에 저장됩니다.</p>
+        <p id="applicationStatus" class="desc" style="padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--primary);display:none"></p>
         <form id="applicationForm">
           <label for="applicantName">이름</label>
           <input id="applicantName" type="text" maxlength="20" autocomplete="name" placeholder="이름 입력" required>
@@ -138,7 +139,7 @@
         <h2>신청 내역 조회</h2>
         <p>조회 중인 신청자</p>
         <div class="email" id="signedEmail"></div>
-        <p>신청 내역 조회 화면은 다음 단계에서 연결됩니다.</p>
+        <p id="signedStatus">신청 내역을 불러오는 중입니다.</p>
         <button class="secondary" id="logoutBtn" type="button">로그아웃</button>
       </div>
     </section>
@@ -234,13 +235,17 @@
           activeStudentId = studentId;
           $("authView").hidden = true;
           $("applicationView").hidden = false;
+          $("applicationStatus").style.display = "block";
+          $("applicationStatus").textContent = "신청자 계정이 생성되었습니다. 지원서를 작성해 주세요.";
           $("applicantName").focus();
         } else {
-          const credential = await signInWithEmailAndPassword(auth, email, password);
+          await signInWithEmailAndPassword(auth, email, password);
           activeStudentId = studentId;
-          const saved = await getDoc(doc(db, "apply", studentId));
           $("authView").hidden = true;
           $("applicationView").hidden = false;
+          $("applicationStatus").style.display = "block";
+          $("applicationStatus").textContent = "신청 내역을 확인하고 있습니다...";
+          const saved = await getDoc(doc(db, "apply", studentId));
           if (saved.exists()) {
             const data = saved.data();
             $("applicantName").value = data.name || "";
@@ -248,6 +253,9 @@
             $("motivation").value = data.motivation || "";
             updateMotivationCounter();
             $("applicationSubmit").textContent = "지원서 수정하기";
+            $("applicationStatus").textContent = "현재 신청 상태: " + (data.status || "접수");
+          } else {
+            $("applicationStatus").textContent = "아직 제출한 지원서가 없습니다. 아래 양식을 작성해 제출해 주세요.";
           }
         }
       } catch (error) {
@@ -315,7 +323,9 @@
           consentedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         }, { merge: true });
-        $("applicationMessage").textContent = "지원서가 저장되었습니다. 신청 조회하기에서 내용을 확인할 수 있습니다.";
+        $("applicationMessage").textContent = "지원서가 저장되었습니다.";
+        $("applicationStatus").style.display = "block";
+        $("applicationStatus").textContent = "현재 신청 상태: " + (previous.exists() ? (previous.data().status || "접수") : "접수");
         $("applicationMessage").className = "message show ok";
         $("applicationSubmit").textContent = "지원서 수정하기";
       } catch (error) {
