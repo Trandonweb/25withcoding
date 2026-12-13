@@ -26,7 +26,7 @@ service cloud.firestore {
 
     function isChatAdmin() {
       return signedIn() && studentId() != ''
-        && (myUser().data.role in ['president', 'admin'] || request.auth.token.admin == true);
+        && (myUser().data.role in ['president', 'admin'] || request.auth.token.get('admin', false) == true);
     }
 
     function isChatMember(roomId) {
