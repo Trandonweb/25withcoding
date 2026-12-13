@@ -209,8 +209,12 @@
       $("formDesc").textContent = signup ? "학번과 신청 조회용 비밀번호를 입력해 주세요." : "신청할 때 입력한 학번과 비밀번호를 입력해 주세요.";
       $("confirmWrap").hidden = true;
       $("consentWrap").hidden = !signup;
+      $("consentWrap").setAttribute("aria-hidden", String(!signup));
+      // 조회 모드에서는 동의 항목을 검증 대상에서도 완전히 제외합니다.
       $("privacyConsent").required = signup;
       $("privacyNotice").required = signup;
+      $("privacyConsent").disabled = !signup;
+      $("privacyNotice").disabled = !signup;
       $("password").autocomplete = signup ? "new-password" : "current-password";
       $("submitBtn").textContent = signup ? "신청하기" : "신청 조회하기";
       clearMessage();
