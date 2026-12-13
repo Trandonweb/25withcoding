@@ -120,17 +120,23 @@ body.logged-in-home #loggedInShortcuts{display:grid}
 .logged-shortcut::before{content:"";position:absolute;inset:0;border-radius:16px;background:color-mix(in srgb,var(--card-bg) 76%,transparent);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);z-index:-1;pointer-events:none}
 .logged-shortcut:hover::before{background:color-mix(in srgb,var(--card-hover-bg) 82%,transparent)}
 
-/* 바로가기 버튼의 글자 타이포그래피만 개선 */
+/* 바로가기 버튼: 글자 타이포그래피만 디자인 */
 .logged-shortcut-label{
-  font-family:"Pretendard","SUIT","Noto Sans KR",Arial,sans-serif;
+  display:inline-block;
+  font-family:"SUIT","Pretendard Variable","Pretendard","Noto Sans KR",sans-serif;
   font-size:clamp(17px,1.65vw,21px);
-  font-weight:900;
-  letter-spacing:-.055em;
-  line-height:1.15;
-  background:linear-gradient(105deg,var(--text-color) 8%,var(--primary-color) 100%);
+  font-weight:850;
+  letter-spacing:-.045em;
+  line-height:1.2;
+  font-kerning:normal;
+  font-feature-settings:"kern","ss01";
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  background:linear-gradient(110deg,var(--text-color) 12%,color-mix(in srgb,var(--primary-color) 88%,var(--text-color)) 100%);
   -webkit-background-clip:text;
   background-clip:text;
-  color:transparent;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.2px color-mix(in srgb,var(--primary-color) 28%,transparent);
 }
 
 </style>
