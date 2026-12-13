@@ -119,6 +119,20 @@ body.logged-in-home #loggedInShortcuts{display:grid}
 .logged-shortcut{isolation:isolate;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .logged-shortcut::before{content:"";position:absolute;inset:0;border-radius:16px;background:color-mix(in srgb,var(--card-bg) 76%,transparent);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);z-index:-1;pointer-events:none}
 .logged-shortcut:hover::before{background:color-mix(in srgb,var(--card-hover-bg) 82%,transparent)}
+
+/* 바로가기 버튼의 글자 타이포그래피만 개선 */
+.logged-shortcut-label{
+  font-family:"Pretendard","SUIT","Noto Sans KR",Arial,sans-serif;
+  font-size:clamp(17px,1.65vw,21px);
+  font-weight:900;
+  letter-spacing:-.055em;
+  line-height:1.15;
+  background:linear-gradient(105deg,var(--text-color) 8%,var(--primary-color) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
 </style>
 </head>
 <body>
