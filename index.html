@@ -71,6 +71,35 @@ body.logged-in-home .hero{display:none!important}body.logged-in-home .page-conte
 .site-toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:560px){.site-toast{right:16px;bottom:16px;font-size:13px}}
 
+/* 메인 화면을 현재 기기 화면 높이에 맞춤 */
+html,body{min-height:100%;min-height:100svh}
+body{min-height:100vh;min-height:100dvh}
+.page-content{flex:1 1 auto;min-height:0}
+.hero{flex:1 1 auto;min-height:0}
+.logged-in-shortcuts{flex:1 1 auto;display:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(76px,1fr));align-content:center;align-items:stretch;gap:clamp(10px,2vh,22px);width:min(1100px,92%);margin:auto;padding:clamp(12px,3vh,32px) 0}
+body.logged-in-home #loggedInShortcuts{display:grid}
+.logged-shortcut{min-height:0;height:100%;margin:0;padding:clamp(12px,2vh,24px);font-size:clamp(14px,1.4vw,18px)}
+.footer{padding:12px 4.5%;font-size:12px}
+@media(max-width:560px){
+ .logged-in-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(64px,1fr));gap:10px;width:92%;padding:12px 0}
+ .logged-shortcut{padding:10px;font-size:14px;border-radius:14px}
+ .logged-shortcut-label{font-size:14px}
+ .coby-home-logo{width:min(100%,145px);flex-basis:min(100%,145px);height:36px}
+ .footer{padding:9px 4%;font-size:11px}
+}
+@media(max-height:620px){
+ header{min-height:58px;padding-top:5px;padding-bottom:5px}
+ .hero{padding:clamp(18px,4vh,44px)}
+ .hero h1{margin:10px 0;font-size:clamp(28px,5vh,54px)}
+ .hero p{font-size:clamp(13px,2.2vh,17px);line-height:1.5}
+ .hero-cta{margin-top:14px;min-height:38px}
+ .hero-dots{margin-top:14px}
+ .logged-in-shortcuts{gap:8px;padding:8px 0}
+ .logged-shortcut{padding:8px}
+ .footer{padding:7px 4%;font-size:10px}
+}
+
+
 
 /* 관리자 메인페이지 설계 콘텐츠 */
 .hero[hidden],#managedMainSections[hidden]{display:none!important}
