@@ -4,6 +4,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
+import iconv from "iconv-lite";
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
@@ -249,6 +250,179 @@ app.delete("/admin/users/:studentId", async (req, res) => {
     return res.status(status).json({ error: error.message || "계정을 삭제하지 못했습니다." });
   }
 }
+
+
+
+function encodeEucKrForm(fields) {
+  const encodeValue = value => [...iconv.encode(String(value), "euc-kr")]
+    .map(byte => (
+      (byte >= 0x41 && byte <= 0x5a) ||
+      (byte >= 0x61 && byte <= 0x7a) ||
+      (byte >= 0x30 && byte <= 0x39) ||
+      [0x2a, 0x2d, 0x2e, 0x5f].includes(byte)
+        ? String.fromCharCode(byte)
+        : "%" + byte.toString(16).toUpperCase().padStart(2, "0")
+    )).join("");
+  return Object.entries(fields)
+    .map(([key, value]) => \`\${encodeURIComponent(key)}=\${encodeValue(value)}\`)
+    .join("&");
+}
+
+async function requireApplyApplicant(req) {
+  const authorization = req.get("Authorization") || "";
+  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  if (!match) throw Object.assign(new Error("지원자 로그인이 필요합니다."), { status: 401 });
+
+  const { payload } = await jwtVerify(match[1], firebaseKeys, {
+    issuer: \`https://securetoken.google.com/\${PROJECT_ID}\`,
+    audience: PROJECT_ID,
+    algorithms: ["RS256"],
+    clockTolerance: 60
+  });
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    typeof payload.sub !== "string" || !payload.sub ||
+    typeof payload.exp !== "number" || payload.exp <= now ||
+    typeof payload.iat !== "number" || payload.iat > now + 60 ||
+    typeof payload.auth_time !== "number" || payload.auth_time > now + 60
+  ) {
+    throw Object.assign(new Error("지원자 로그인 정보가 유효하지 않습니다."), { status: 401 });
+  }
+
+  const studentId = String(payload.email || "").match(
+    /^(\\d{5})@apply\\.25withcoding\\.kr$/i
+  )?.[1];
+  if (!studentId) {
+    throw Object.assign(new Error("신규 부원 신청 계정으로 로그인해 주세요."), { status: 403 });
+  }
+  return { studentId, uid: payload.sub };
+}
+
+app.post("/apply/notifications/application-submitted", async (req, res) => {
+  try {
+    const { studentId } = await requireApplyApplicant(req);
+
+    if (process.env.ALIGO_ENABLED !== "true") {
+      return res.json({ enabled: false, skipped: true, reason: "disabled" });
+    }
+
+    const apiKey = process.env.ALIGO_API_KEY;
+    const userId = process.env.ALIGO_USER_ID;
+    const sender = String(process.env.ALIGO_SENDER || "").replace(/\\D/g, "");
+    if (!apiKey || !userId || !/^0\\d{8,10}$/.test(sender)) {
+      return res.status(503).json({ enabled: false, error: "알리고 서버 설정이 완료되지 않았습니다." });
+    }
+
+    const firebaseAdmin = getFirebaseAdmin();
+    const db = getAdminFirestore(firebaseAdmin);
+    const applicationRef = db.collection("apply").doc(studentId);
+    const applicationSnap = await applicationRef.get();
+    if (!applicationSnap.exists) {
+      return res.status(404).json({ error: "저장된 지원서를 찾을 수 없습니다." });
+    }
+
+    const application = applicationSnap.data() || {};
+    const receiver = String(application.phone || "").replace(/\\D/g, "");
+    const name = String(application.name || "").trim().slice(0, 20);
+    if (!name || !/^01[016789]\\d{7,8}$/.test(receiver)) {
+      return res.status(400).json({ error: "지원서의 이름 또는 전화번호를 확인해 주세요." });
+    }
+
+    const liveSend = process.env.ALIGO_LIVE_SEND === "true";
+    const notificationRef = db.collection("smsNotifications")
+      .doc(\`apply_\${studentId}_submitted\`);
+
+    const claim = await db.runTransaction(async transaction => {
+      const existing = await transaction.get(notificationRef);
+      if (existing.exists) {
+        return { send: false, status: existing.data()?.status || "processed" };
+      }
+      transaction.create(notificationRef, {
+        studentId,
+        event: "application_submitted",
+        status: "sending",
+        mode: liveSend ? "live" : "test",
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      return { send: true, status: "sending" };
+    });
+
+    if (!claim.send) {
+      return res.json({ enabled: true, alreadyProcessed: true, status: claim.status });
+    }
+
+    const message = \`[코딩과 함께라면] \${name}님, 코딩과 함께라면 가입 신청이 완료되었습니다. 감사합니다.\`;
+    const formBody = encodeEucKrForm({
+      key: apiKey,
+      user_id: userId,
+      sender,
+      receiver,
+      msg: message,
+      msg_type: "SMS",
+      testmode_yn: liveSend ? "N" : "Y"
+    });
+
+    let responseText = "";
+    try {
+      const upstream = await fetch("https://apis.aligo.in/send/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=EUC-KR" },
+        body: Buffer.from(formBody, "ascii"),
+        signal: AbortSignal.timeout(15000)
+      });
+      const responseBytes = Buffer.from(await upstream.arrayBuffer());
+      responseText = iconv.decode(responseBytes, "euc-kr");
+      if (!upstream.ok) throw new Error(\`알리고 HTTP \${upstream.status}\`);
+    } catch (error) {
+      await notificationRef.set({
+        status: "unknown",
+        error: String(error?.message || "알리고 연결 오류").slice(0, 180),
+        updatedAt: new Date()
+      }, { merge: true });
+      return res.status(502).json({ enabled: true, error: "문자 발송 결과를 확인할 수 없습니다." });
+    }
+
+    let result;
+    try { result = JSON.parse(responseText); }
+    catch {
+      await notificationRef.set({
+        status: "unknown",
+        error: "알리고 응답을 해석할 수 없습니다.",
+        updatedAt: new Date()
+      }, { merge: true });
+      return res.status(502).json({ enabled: true, error: "문자 발송 응답을 확인할 수 없습니다." });
+    }
+
+    const accepted = Number(result.result_code) > 0 && Number(result.success_cnt) > 0;
+    await notificationRef.set({
+      status: accepted ? "accepted" : "failed",
+      providerMessageId: result.msg_id ? String(result.msg_id) : null,
+      resultCode: String(result.result_code ?? ""),
+      successCount: Number(result.success_cnt || 0),
+      errorCount: Number(result.error_cnt || 0),
+      providerMessage: String(result.message || "").slice(0, 180),
+      updatedAt: new Date()
+    }, { merge: true });
+
+    if (!accepted) {
+      return res.status(502).json({ enabled: true, accepted: false, error: "알리고가 발송 요청을 접수하지 않았습니다." });
+    }
+
+    return res.json({
+      enabled: true,
+      accepted: true,
+      testMode: !liveSend,
+      providerMessageId: result.msg_id ? String(result.msg_id) : null
+    });
+  } catch (error) {
+    console.error("Application notification failed", error);
+    return res.status(error.status || 500).json({
+      error: error.message || "신청 완료 문자 처리에 실패했습니다."
+    });
+  }
+});
+
 
 function getRepositoryPath(req) {
   const prefix = "/github/contents/";
