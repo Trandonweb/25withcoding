@@ -351,14 +351,13 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
       return res.json({ enabled: true, alreadyProcessed: true, status: claim.status });
     }
 
-    const message = "[코딩과 함께라면] " + name + "님, 코딩과 함께라면 가입 신청이 완료되었습니다. 감사합니다.";
+    const message = "[코딩과 함께라면] " + name + "님 코딩과 함께라면 가입 신청이 완료되었습니다. 감사합니다.";
     const formBody = encodeEucKrForm({
       key: apiKey,
       user_id: userId,
       sender,
       receiver,
       msg: message,
-      msg_type: "SMS",
       testmode_yn: liveSend ? "N" : "Y"
     });
 
