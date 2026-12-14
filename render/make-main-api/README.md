@@ -31,3 +31,24 @@ After deployment, open `/health`. It should return:
 ```
 
 The browser editor still points to the Cloudflare Worker until its API endpoint is deliberately switched after Render is tested. Do not disable the Worker before that verification.
+
+## Application SMS (Aligo)
+
+The /apply application-complete notification is implemented through this Render API.
+It is **disabled by default**: if ALIGO_ENABLED is unset or is not exactly true,
+the API returns a skipped result and sends no message.
+
+After the Aligo account and sender number are ready, add these values as Render environment
+variables (never put them in browser code or GitHub):
+
+- ALIGO_API_KEY: Aligo API key
+- ALIGO_USER_ID: Aligo user ID
+- ALIGO_SENDER: registered sender number
+- ALIGO_ENABLED: set to true to enable the integration
+- ALIGO_LIVE_SEND: leave unset or set to false for Aligo test mode; set to true
+  only after a deliberate live-send approval
+
+The server encodes form values as EUC-KR, validates the Firebase applicant token, reads the
+phone number from the saved Firestore application, and records a deterministic notification
+event in smsNotifications to prevent duplicate sends. A provider-accepted response is not
+proof of final handset delivery; delivery status must be checked separately with Aligo.
