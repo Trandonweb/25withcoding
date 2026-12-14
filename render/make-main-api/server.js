@@ -264,17 +264,17 @@ function encodeEucKrForm(fields) {
         : "%" + byte.toString(16).toUpperCase().padStart(2, "0")
     )).join("");
   return Object.entries(fields)
-    .map(([key, value]) => \`\${encodeURIComponent(key)}=\${encodeValue(value)}\`)
+    .map(([key, value]) => encodeURIComponent(key) + "=" + encodeValue(value))
     .join("&");
 }
 
 async function requireApplyApplicant(req) {
   const authorization = req.get("Authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) throw Object.assign(new Error("지원자 로그인이 필요합니다."), { status: 401 });
 
   const { payload } = await jwtVerify(match[1], firebaseKeys, {
-    issuer: \`https://securetoken.google.com/\${PROJECT_ID}\`,
+    issuer: "https://securetoken.google.com/" + PROJECT_ID,
     audience: PROJECT_ID,
     algorithms: ["RS256"],
     clockTolerance: 60
@@ -290,7 +290,7 @@ async function requireApplyApplicant(req) {
   }
 
   const studentId = String(payload.email || "").match(
-    /^(\\d{5})@apply\\.25withcoding\\.kr$/i
+    /^(\d{5})@apply\.25withcoding\.kr$/i
   )?.[1];
   if (!studentId) {
     throw Object.assign(new Error("신규 부원 신청 계정으로 로그인해 주세요."), { status: 403 });
@@ -302,14 +302,15 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
   try {
     const { studentId } = await requireApplyApplicant(req);
 
+    // 알리고 계정/발신번호가 준비되기 전에는 어떤 외부 발송도 하지 않습니다.
     if (process.env.ALIGO_ENABLED !== "true") {
       return res.json({ enabled: false, skipped: true, reason: "disabled" });
     }
 
     const apiKey = process.env.ALIGO_API_KEY;
     const userId = process.env.ALIGO_USER_ID;
-    const sender = String(process.env.ALIGO_SENDER || "").replace(/\\D/g, "");
-    if (!apiKey || !userId || !/^0\\d{8,10}$/.test(sender)) {
+    const sender = String(process.env.ALIGO_SENDER || "").replace(/\D/g, "");
+    if (!apiKey || !userId || !/^0\d{8,10}$/.test(sender)) {
       return res.status(503).json({ enabled: false, error: "알리고 서버 설정이 완료되지 않았습니다." });
     }
 
@@ -322,15 +323,15 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
     }
 
     const application = applicationSnap.data() || {};
-    const receiver = String(application.phone || "").replace(/\\D/g, "");
+    const receiver = String(application.phone || "").replace(/\D/g, "");
     const name = String(application.name || "").trim().slice(0, 20);
-    if (!name || !/^01[016789]\\d{7,8}$/.test(receiver)) {
+    if (!name || !/^01[016789]\d{7,8}$/.test(receiver)) {
       return res.status(400).json({ error: "지원서의 이름 또는 전화번호를 확인해 주세요." });
     }
 
     const liveSend = process.env.ALIGO_LIVE_SEND === "true";
     const notificationRef = db.collection("smsNotifications")
-      .doc(\`apply_\${studentId}_submitted\`);
+      .doc("apply_" + studentId + "_submitted");
 
     const claim = await db.runTransaction(async transaction => {
       const existing = await transaction.get(notificationRef);
@@ -352,7 +353,7 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
       return res.json({ enabled: true, alreadyProcessed: true, status: claim.status });
     }
 
-    const message = \`[코딩과 함께라면] \${name}님, 코딩과 함께라면 가입 신청이 완료되었습니다. 감사합니다.\`;
+    const message = "[코딩과 함께라면] " + name + "님, 코딩과 함께라면 가입 신청이 완료되었습니다. 감사합니다.";
     const formBody = encodeEucKrForm({
       key: apiKey,
       user_id: userId,
@@ -363,7 +364,7 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
       testmode_yn: liveSend ? "N" : "Y"
     });
 
-    let responseText = "";
+    let responseBytes;
     try {
       const upstream = await fetch("https://apis.aligo.in/send/", {
         method: "POST",
@@ -371,9 +372,8 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
         body: Buffer.from(formBody, "ascii"),
         signal: AbortSignal.timeout(15000)
       });
-      const responseBytes = Buffer.from(await upstream.arrayBuffer());
-      responseText = iconv.decode(responseBytes, "euc-kr");
-      if (!upstream.ok) throw new Error(\`알리고 HTTP \${upstream.status}\`);
+      responseBytes = Buffer.from(await upstream.arrayBuffer());
+      if (!upstream.ok) throw new Error("알리고 HTTP " + upstream.status);
     } catch (error) {
       await notificationRef.set({
         status: "unknown",
@@ -384,8 +384,11 @@ app.post("/apply/notifications/application-submitted", async (req, res) => {
     }
 
     let result;
-    try { result = JSON.parse(responseText); }
-    catch {
+    try {
+      const utf8Text = responseBytes.toString("utf8");
+      try { result = JSON.parse(utf8Text); }
+      catch { result = JSON.parse(iconv.decode(responseBytes, "euc-kr")); }
+    } catch {
       await notificationRef.set({
         status: "unknown",
         error: "알리고 응답을 해석할 수 없습니다.",
