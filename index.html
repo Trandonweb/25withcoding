@@ -141,6 +141,37 @@ body.logged-in-home #loggedInShortcuts{display:grid}
 
 
 
+/* 2026 메인 화면: 동아리 로고 + 한 화면 바로가기 */
+.brand{gap:0;width:170px;min-width:170px;height:72px;overflow:hidden}
+.brand-logo{width:170px;height:72px;object-fit:cover;object-position:center 28%;mix-blend-mode:multiply;flex:0 0 170px}
+.brand span{display:none}
+body.logged-in-home{height:100vh;height:100svh;min-height:0;overflow:hidden}
+body.logged-in-home header.nav-hidden{transform:translateY(0);opacity:1;pointer-events:auto}
+body.logged-in-home .page-content{flex:1;min-height:0;overflow:hidden}
+body.logged-in-home #loggedInShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:16px;width:min(1120px,94vw);height:100%;min-height:0;margin:0 auto;padding:18px 0}
+body.logged-in-home .logged-shortcut{min-width:0;min-height:0;height:100%;max-height:none;margin:0;padding:14px;border:2px solid var(--border-color);border-radius:18px;background:var(--card-bg)!important;color:var(--text-color);box-shadow:0 4px 12px rgba(0,0,0,.08);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.logged-in-home .logged-shortcut::before{display:none}
+body.logged-in-home .logged-shortcut:hover{transform:scale(1.02);background:var(--card-hover-bg)!important}
+body.logged-in-home .logged-shortcut-logo{width:min(100%,360px);height:100%;max-height:116px;object-fit:contain;mix-blend-mode:normal;filter:none}
+body.logged-in-home .coby-home-card{min-height:0;height:100%;max-height:none}
+body.logged-in-home .coby-home-logo{width:220px;height:120px;flex:0 1 220px}
+body.logged-in-home .footer{flex:0 0 auto}
+@media(max-width:760px){
+  .brand{width:132px;min-width:132px;height:62px}
+  .brand-logo{width:132px;height:62px;flex-basis:132px}
+  body.logged-in-home #loggedInShortcuts{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:9px;width:94vw;padding:8px 0}
+  body.logged-in-home .logged-shortcut{min-height:0;max-height:none;padding:6px}
+  body.logged-in-home .logged-shortcut-logo{height:100%;max-height:76px;width:min(100%,280px)}
+  body.logged-in-home .coby-home-card{min-height:0;max-height:none}
+  body.logged-in-home .coby-home-logo{width:150px;height:88px;flex-basis:150px}
+  body.logged-in-home .coby-home-card .coby-beta{font-size:9px;padding:3px 6px}
+}
+@media(max-height:620px){
+  body.logged-in-home #loggedInShortcuts{gap:7px;padding:5px 0}
+  body.logged-in-home .logged-shortcut,body.logged-in-home .coby-home-card{min-height:0;max-height:none}
+  body.logged-in-home .logged-shortcut-logo{max-height:58px}
+  body.logged-in-home .coby-home-logo{height:72px}
+}
 /* index2.html 스타일의 가로형 바로가기 카드 */
 body.logged-in-home #loggedInShortcuts{
   display:grid;
@@ -222,37 +253,7 @@ body.logged-in-home .coby-home-logo img{
   body.logged-in-home .coby-home-logo{height:52px}
 }
 
-/* 2026 메인 화면: 동아리 로고 + 한 화면 바로가기 */
-.brand{gap:0;width:170px;min-width:170px;height:72px;overflow:hidden}
-.brand-logo{width:170px;height:72px;object-fit:cover;object-position:center 28%;mix-blend-mode:multiply;flex:0 0 170px}
-.brand span{display:none}
-body.logged-in-home{height:100vh;height:100svh;min-height:0;overflow:hidden}
-body.logged-in-home header.nav-hidden{transform:translateY(0);opacity:1;pointer-events:auto}
-body.logged-in-home .page-content{flex:1;min-height:0;overflow:hidden}
-body.logged-in-home #loggedInShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:16px;width:min(1120px,94vw);height:100%;min-height:0;margin:0 auto;padding:18px 0}
-body.logged-in-home .logged-shortcut{min-width:0;min-height:0;height:100%;max-height:none;margin:0;padding:14px;border:2px solid var(--border-color);border-radius:18px;background:var(--card-bg)!important;color:var(--text-color);box-shadow:0 4px 12px rgba(0,0,0,.08);backdrop-filter:none;-webkit-backdrop-filter:none}
-body.logged-in-home .logged-shortcut::before{display:none}
-body.logged-in-home .logged-shortcut:hover{transform:scale(1.02);background:var(--card-hover-bg)!important}
-body.logged-in-home .logged-shortcut-logo{width:min(100%,360px);height:100%;max-height:116px;object-fit:contain;mix-blend-mode:normal;filter:none}
-body.logged-in-home .coby-home-card{min-height:0;height:100%;max-height:none}
-body.logged-in-home .coby-home-logo{width:220px;height:120px;flex:0 1 220px}
-body.logged-in-home .footer{flex:0 0 auto}
-@media(max-width:760px){
-  .brand{width:132px;min-width:132px;height:62px}
-  .brand-logo{width:132px;height:62px;flex-basis:132px}
-  body.logged-in-home #loggedInShortcuts{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:9px;width:94vw;padding:8px 0}
-  body.logged-in-home .logged-shortcut{min-height:0;max-height:none;padding:6px}
-  body.logged-in-home .logged-shortcut-logo{height:100%;max-height:76px;width:min(100%,280px)}
-  body.logged-in-home .coby-home-card{min-height:0;max-height:none}
-  body.logged-in-home .coby-home-logo{width:150px;height:88px;flex-basis:150px}
-  body.logged-in-home .coby-home-card .coby-beta{font-size:9px;padding:3px 6px}
-}
-@media(max-height:620px){
-  body.logged-in-home #loggedInShortcuts{gap:7px;padding:5px 0}
-  body.logged-in-home .logged-shortcut,body.logged-in-home .coby-home-card{min-height:0;max-height:none}
-  body.logged-in-home .logged-shortcut-logo{max-height:58px}
-  body.logged-in-home .coby-home-logo{height:72px}
-}
+
 </style>
 </head>
 <body>
