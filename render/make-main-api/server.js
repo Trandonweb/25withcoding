@@ -249,9 +249,7 @@ app.delete("/admin/users/:studentId", async (req, res) => {
     const status = error.status || (error.code === "auth/user-not-found" ? 404 : (/로그인|토큰|인증/.test(error.message) ? 401 : 500));
     return res.status(status).json({ error: error.message || "계정을 삭제하지 못했습니다." });
   }
-}
-
-
+});
 
 function encodeEucKrForm(fields) {
   const encodeValue = value => [...iconv.encode(String(value), "euc-kr")]
