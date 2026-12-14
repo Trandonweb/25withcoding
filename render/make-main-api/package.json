@@ -12,6 +12,7 @@
   "dependencies": {
     "express": "4.21.2",
     "jose": "5.9.6",
-    "firebase-admin": "^13.0.2"
+    "firebase-admin": "^13.0.2",
+    "iconv-lite": "^0.6.3"
   }
 }
