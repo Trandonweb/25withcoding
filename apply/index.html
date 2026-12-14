@@ -177,6 +177,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const DOMAIN = "@apply.25withcoding.kr";
+    const APPLY_API_URL = "https://two5withcoding-make-main.onrender.com";
 
     const $ = id => document.getElementById(id);
     let mode = "signup";
@@ -337,7 +338,41 @@
           consentedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         }, { merge: true });
-        $("applicationMessage").textContent = "지원서가 저장되었습니다.";
+
+        let notificationMessage = "";
+        if (!previous.exists()) {
+          try {
+            const idToken = await auth.currentUser.getIdToken();
+            const notificationResponse = await fetch(
+              APPLY_API_URL + "/apply/notifications/application-submitted",
+              {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + idToken,
+                  "Content-Type": "application/json"
+                },
+                body: "{}"
+              }
+            );
+            const notificationData = await notificationResponse.json().catch(() => ({}));
+            if (notificationResponse.ok && notificationData.accepted && notificationData.testMode) {
+              notificationMessage = " 문자 발송 테스트 요청이 처리되었습니다. 실제 문자는 전송되지 않았습니다.";
+            } else if (notificationResponse.ok && notificationData.accepted) {
+              notificationMessage = " 신청 완료 문자 발송 요청이 접수되었습니다.";
+            } else if (notificationResponse.ok && notificationData.skipped) {
+              notificationMessage = " 문자 발송 기능은 현재 비활성화되어 있습니다.";
+            } else if (notificationData.alreadyProcessed) {
+              notificationMessage = " 문자 발송 요청은 이미 처리된 신청입니다.";
+            } else {
+              notificationMessage = " 문자는 아직 발송되지 않았습니다. 관리자에게 문의해 주세요.";
+            }
+          } catch (notificationError) {
+            console.warn("[APPLY SMS] 지원서는 저장되었으나 문자 연동 상태를 확인하지 못했습니다.", notificationError);
+            notificationMessage = " 문자 발송 기능은 아직 연결되지 않았습니다.";
+          }
+        }
+
+        $("applicationMessage").textContent = "지원서가 저장되었습니다." + notificationMessage;
         $("applicationStatus").style.display = "block";
         $("applicationStatus").textContent = "현재 신청 상태: " + (previous.exists() ? (previous.data().status || "접수") : "접수");
         $("applicationMessage").className = "message show ok";
