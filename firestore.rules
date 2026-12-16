@@ -184,10 +184,57 @@ service cloud.firestore {
       allow delete: if isApplyAdmin();
     }
 
-    // 실시간 의견 워드 클라우드: 로그인한 학생만 읽고 등록할 수 있다.
+    // 의견 게시판의 서버 시간 기준 분당 등록 제한.
+    function opinionLimit() {
+      return exists(/databases/$(database)/documents/opinion_board_meta/rate_limit)
+        ? get(/databases/$(database)/documents/opinion_board_meta/rate_limit).data.limit
+        : 6;
+    }
+
+    function validOpinionRateTicket(opinionId) {
+      return studentId() != ''
+        && getAfter(/databases/$(database)/documents/opinion_rate/$(studentId())).data.lastOpinionId == opinionId
+        && getAfter(/databases/$(database)/documents/opinion_rate/$(studentId())).data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/opinion_rate/$(studentId())).data.count <= opinionLimit();
+    }
+
+    match /opinion_rate/{rateId} {
+      allow get: if studentId() != '' && rateId == studentId();
+      allow list: if false;
+      allow create: if studentId() != ''
+        && rateId == studentId()
+        && request.resource.data.keys().hasOnly(['count', 'windowStart', 'updatedAt', 'lastOpinionId'])
+        && request.resource.data.count == 1
+        && request.resource.data.windowStart == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastOpinionId is string;
+      allow update: if studentId() != ''
+        && rateId == studentId()
+        && request.resource.data.keys().hasOnly(['count', 'windowStart', 'updatedAt', 'lastOpinionId'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastOpinionId is string
+        && (
+          (
+            request.time - resource.data.windowStart >= duration.value(1, 'm')
+            && request.resource.data.count == 1
+            && request.resource.data.windowStart == request.time
+          )
+          ||
+          (
+            request.time - resource.data.windowStart < duration.value(1, 'm')
+            && request.resource.data.count == resource.data.count + 1
+            && request.resource.data.windowStart == resource.data.windowStart
+            && request.resource.data.count <= opinionLimit()
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 실시간 의견 워드 클라우드: 등록은 분당 제한 티켓과 함께 원자적으로 처리한다.
     match /opinion_board/{opinionId} {
       allow get, list: if studentId() != '';
       allow create: if studentId() != ''
+        && validOpinionRateTicket(opinionId)
         && request.resource.data.keys().hasOnly(['text', 'count', 'createdAt', 'updatedAt'])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
@@ -196,6 +243,7 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
       allow update: if studentId() != ''
+        && validOpinionRateTicket(opinionId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
         && request.resource.data.text == resource.data.text
         && request.resource.data.count == resource.data.count + 1
@@ -204,16 +252,26 @@ service cloud.firestore {
       allow delete: if isApplyAdmin();
     }
 
-    // 최초 접속 브라우저의 리더 임대(lease) 상태. 실제 의견 데이터의 저장소는 아니다.
+    // 리더 상태 및 관리자 설정.
     match /opinion_board_meta/{metaId} {
       allow get: if studentId() != '';
-      allow create, update: if studentId() != ''
-        && metaId == 'leader'
+      allow create, update: if (
+        metaId == 'leader'
+        && studentId() != ''
         && request.resource.data.keys().hasOnly(['ownerId', 'leaseUntil', 'updatedAt'])
         && request.resource.data.ownerId is string
         && request.resource.data.ownerId.size() <= 80
         && request.resource.data.leaseUntil is timestamp
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.updatedAt is timestamp
+      ) || (
+        metaId == 'rate_limit'
+        && isApplyAdmin()
+        && request.resource.data.keys().hasOnly(['limit', 'updatedAt'])
+        && request.resource.data.limit is int
+        && request.resource.data.limit >= 1
+        && request.resource.data.limit <= 60
+        && request.resource.data.updatedAt == request.time
+      );
       allow delete: if false;
     }
 
