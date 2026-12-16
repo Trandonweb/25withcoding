@@ -296,6 +296,107 @@ async function requireApplyApplicant(req) {
   return { studentId, uid: payload.sub };
 }
 
+
+// 지원자 본인의 신청용 계정과 지원서를 함께 삭제합니다.
+app.delete("/apply/application", async (req, res) => {
+  let applicationRef;
+  let savedApplication;
+  try {
+    const { studentId, uid } = await requireApplyApplicant(req);
+    const firebaseAdmin = getFirebaseAdmin();
+    const auth = getAuth(firebaseAdmin);
+    const db = getAdminFirestore(firebaseAdmin);
+    const authUser = await auth.getUser(uid);
+    if (String(authUser.email || "").toLowerCase() !== studentId + "@apply.25withcoding.kr") {
+      return res.status(403).json({ error: "지원자 계정 정보가 일치하지 않습니다." });
+    }
+
+    applicationRef = db.collection("apply").doc(studentId);
+    const applicationSnap = await applicationRef.get();
+    if (!applicationSnap.exists) {
+      return res.status(404).json({ error: "삭제할 지원서가 없습니다." });
+    }
+    savedApplication = applicationSnap.data();
+
+    await applicationRef.delete();
+    try {
+      await auth.deleteUser(uid);
+    } catch (deleteError) {
+      // 계정 삭제가 실패하면 지원서를 복구해 신청 내역이 유실되지 않게 합니다.
+      await applicationRef.set(savedApplication);
+      throw deleteError;
+    }
+
+    await db.collection("smsNotifications").doc("apply_" + studentId + "_submitted")
+      .delete().catch(() => {});
+    return res.json({ success: true, deleted: true });
+  } catch (error) {
+    console.error("Applicant self-deletion failed", error);
+    return res.status(error.status || 500).json({
+      error: error.message || "지원 내역을 삭제하지 못했습니다."
+    });
+  }
+});
+
+// 관리자 지원자 목록
+app.get("/admin/applications", async (req, res) => {
+  try {
+    await requireAdmin(req);
+    const db = getAdminFirestore(getFirebaseAdmin());
+    const snapshot = await db.collection("apply").get();
+    const applications = snapshot.docs.map(item => {
+      const data = item.data() || {};
+      return {
+        studentId: item.id,
+        name: String(data.name || ""),
+        phone: String(data.phone || ""),
+        motivation: String(data.motivation || ""),
+        status: String(data.status || "접수"),
+        updatedAt: data.updatedAt?.toDate?.()?.toISOString?.() || null,
+        resultUpdatedAt: data.resultUpdatedAt?.toDate?.()?.toISOString?.() || null
+      };
+    }).sort((a, b) => a.studentId.localeCompare(b.studentId));
+    return res.json({ success: true, applications });
+  } catch (error) {
+    console.error("Admin application list failed", error);
+    return res.status(error.status || (/로그인|토큰|인증|관리자/.test(error.message) ? 401 : 500))
+      .json({ error: error.message || "지원자 목록을 불러오지 못했습니다." });
+  }
+});
+
+// 관리자 결과 등록
+app.patch("/admin/applications/:studentId/result", async (req, res) => {
+  try {
+    const admin = await requireAdmin(req);
+    const studentId = String(req.params.studentId || "");
+    const status = String(req.body?.status || "");
+    const allowedStatuses = new Set(["접수", "면접 대상", "최종 합격", "불합격", "예비"]);
+    if (!/^\d{5}$/.test(studentId) || !allowedStatuses.has(status)) {
+      return res.status(400).json({ error: "학번 또는 결과 상태가 올바르지 않습니다." });
+    }
+
+    const db = getAdminFirestore(getFirebaseAdmin());
+    const applicationRef = db.collection("apply").doc(studentId);
+    const applicationSnap = await applicationRef.get();
+    if (!applicationSnap.exists) {
+      return res.status(404).json({ error: "해당 지원서를 찾을 수 없습니다." });
+    }
+
+    await applicationRef.set({
+      status,
+      resultUpdatedAt: new Date(),
+      resultUpdatedBy: admin.studentId,
+      updatedAt: new Date()
+    }, { merge: true });
+
+    return res.json({ success: true, studentId, status });
+  } catch (error) {
+    console.error("Admin application result update failed", error);
+    return res.status(error.status || (/로그인|토큰|인증|관리자/.test(error.message) ? 401 : 500))
+      .json({ error: error.message || "결과를 등록하지 못했습니다." });
+  }
+});
+
 app.post("/apply/notifications/application-submitted", async (req, res) => {
   try {
     const { studentId } = await requireApplyApplicant(req);
