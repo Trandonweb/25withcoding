@@ -141,9 +141,10 @@ async function submit(){
 $("submitBtn").addEventListener("click",submit);
 $("opinionInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});
 try{
- student=await waitForStudentSession(auth);
- if(!student){location.replace("/signin/?redirect="+encodeURIComponent(location.pathname));throw new Error("로그인 필요")}
- studentNumber=(student.email||"").match(/^([0-9]{5})@auth\.25withcoding\.kr$/)?.[1]||"";
+ const session=await waitForStudentSession(auth);
+ if(!session){location.replace("/signin/?redirect="+encodeURIComponent(location.pathname));throw new Error("로그인 필요")}
+ student=session.user;
+ studentNumber=session.studentId;
  const token=await student.getIdTokenResult();
  let canClear=token.claims.admin===true;
  if(studentNumber){
