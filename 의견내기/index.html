@@ -16,7 +16,7 @@ main{width:min(1050px,calc(100% - 32px));margin:36px auto 60px}
 .status{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:999px;white-space:nowrap;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#b7bfce}.dot.online{background:#20bfa9;box-shadow:0 0 0 4px #20bfa91c}
 .composer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,24px);box-shadow:0 12px 35px #1c2c4b08;margin-bottom:18px}
 .composer label{display:block;font-size:13px;font-weight:850;margin-bottom:11px}.input-row{display:flex;gap:10px}.input-row input{flex:1;min-width:0;height:52px;border:1px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;font-size:15px;outline:none;background:#fbfcff;color:var(--text)}.input-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3867e818}.submit{height:52px;padding:0 23px;border:0;border-radius:14px;background:var(--blue);color:white;font:inherit;font-weight:850;cursor:pointer;white-space:nowrap}.submit:disabled{opacity:.55;cursor:wait}.hint{font-size:11px;color:var(--muted);margin:10px 2px 0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:20px 23px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:16px;letter-spacing:-.035em}.panel-head span{font-size:11px;color:var(--muted);font-weight:700}.panel-actions{display:flex;align-items:center;gap:12px}.clear-btn{border:1px solid #f0d5d5;background:#fff7f7;color:#c04444;border-radius:10px;padding:8px 11px;font:inherit;font-size:11px;font-weight:850;cursor:pointer}.clear-btn:hover{background:#ffeded}.clear-btn:disabled{opacity:.55;cursor:wait}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:20px 23px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:16px;letter-spacing:-.035em}.panel-head span{font-size:11px;color:var(--muted);font-weight:700}.panel-actions{display:flex;align-items:center;gap:12px}
 .cloud{min-height:330px;padding:30px 24px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:12px 17px;position:relative}.empty{width:100%;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}.word{border:0;background:transparent;padding:5px 8px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:850;letter-spacing:-.055em;line-height:1.25;transition:transform .16s,background .16s;overflow-wrap:anywhere;max-width:100%}.word:hover{transform:translateY(-3px);background:#f1f5ff}.word small{font-size:.48em;letter-spacing:0;opacity:.65;margin-left:5px;vertical-align:middle}
 .list{border-top:1px solid var(--line);padding:16px 22px 20px}.list summary{font-size:12px;font-weight:850;cursor:pointer;color:var(--muted)}.opinion-list{display:grid;gap:8px;margin-top:12px}.opinion-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:12px;background:#f8faff;font-size:13px}.opinion-item strong{font-size:12px;color:var(--blue);white-space:nowrap}
 footer{text-align:center;color:#9aa3b3;font-size:11px;padding:24px}
@@ -28,7 +28,7 @@ footer{text-align:center;color:#9aa3b3;font-size:11px;padding:24px}
 <main>
 <section class="intro"><div><div class="eyebrow">IDEA BOARD · LIVE</div><h1>생각을 모아, 변화를 만들다.</h1><p>떠오르는 의견을 짧게 남겨 주세요.<br>같은 의견이 많아질수록 글씨가 커집니다.</p></div><div class="status"><i class="dot" id="statusDot"></i><span id="statusText">연결 확인 중</span></div></section>
 <section class="composer"><label for="opinionInput">어떤 의견이 있나요?</label><div class="input-row"><input id="opinionInput" maxlength="80" placeholder="예: 동아리 활동 시간을 늘려 주세요" autocomplete="off"><button class="submit" id="submitBtn">의견 등록</button></div><p class="hint">최대 80자 · 이미 있는 의견을 입력하면 새로운 글 대신 해당 의견의 크기가 커져요.</p></section>
-<section class="panel"><div class="panel-head"><h2>우리의 의견</h2><div class="panel-actions"><span id="countLabel">0개의 의견</span><button class="clear-btn" id="clearBtn" hidden>전체 삭제</button></div></div><div class="cloud" id="cloud"><div class="empty">의견을 불러오는 중입니다.</div></div><details class="list"><summary>의견 전체 보기</summary><div class="opinion-list" id="opinionList"></div></details></section>
+<section class="panel"><div class="panel-head"><h2>우리의 의견</h2><div class="panel-actions"><span id="countLabel">0개의 의견</span></div></div><div class="cloud" id="cloud"><div class="empty">의견을 불러오는 중입니다.</div></div><details class="list"><summary>의견 전체 보기</summary><div class="opinion-list" id="opinionList"></div></details></section>
 </main><footer>2026 코딩과 함께라면 · 모든 의견은 실시간으로 공유됩니다.</footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
@@ -104,16 +104,6 @@ async function deleteOpinions(mode,count=0,sort=0){
  }
  return docs.length;
 }
-async function clearAll(){
- if(!student||$("clearBtn").disabled)return;
- if(!confirm("게시판에 등록된 모든 의견을 삭제할까요?\n삭제한 의견은 복구할 수 없습니다."))return;
- const btn=$("clearBtn");btn.disabled=true;btn.textContent="삭제 중…";
- try{
-  const deleted=await deleteOpinions("all");
-  alert(deleted+"개의 의견을 삭제했습니다.");
- }catch(e){console.error(e);alert("전체 삭제에 실패했습니다. Firestore 보안 규칙이 적용되었는지 확인해 주세요.")}
- finally{btn.disabled=false;btn.textContent="전체 삭제"}
-}
 async function submit(){
  const input=$("opinionInput"),text=input.value.trim().replace(/\s+/g," ");
  if(!text)return input.focus();
@@ -152,7 +142,6 @@ try{
  }
  canManageBoard=canClear;
  if(canClear){
-  $("clearBtn").hidden=false;$("clearBtn").addEventListener("click",clearAll);
   window.l={
    c:async n=>{
     const value=Number(n);
