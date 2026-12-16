@@ -184,6 +184,39 @@ service cloud.firestore {
       allow delete: if isApplyAdmin();
     }
 
+    // 실시간 의견 워드 클라우드: 로그인한 학생만 읽고 등록할 수 있다.
+    match /opinion_board/{opinionId} {
+      allow get, list: if studentId() != '';
+      allow create: if studentId() != ''
+        && request.resource.data.keys().hasOnly(['text', 'count', 'createdAt', 'updatedAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 80
+        && request.resource.data.count == 1
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if studentId() != ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.text == resource.data.text
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 100000
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
+    // 최초 접속 브라우저의 리더 임대(lease) 상태. 실제 의견 데이터의 저장소는 아니다.
+    match /opinion_board_meta/{metaId} {
+      allow get: if studentId() != '';
+      allow create, update: if studentId() != ''
+        && metaId == 'leader'
+        && request.resource.data.keys().hasOnly(['ownerId', 'leaseUntil', 'updatedAt'])
+        && request.resource.data.ownerId is string
+        && request.resource.data.ownerId.size() <= 80
+        && request.resource.data.leaseUntil is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
