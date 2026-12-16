@@ -42,7 +42,7 @@ let student=null,leaderId=sessionStorage.getItem("opinionLeaderId");
 if(!leaderId){leaderId=crypto.randomUUID();sessionStorage.setItem("opinionLeaderId",leaderId)}
 let isLeader=false,heartbeatTimer=null,unsubscribeIdeas=null;
 const normalize=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("ko-KR");
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+async function hash(s){const bytes=new TextEncoder().encode(s);const digest=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,"0")).join("")}
 function setStatus(leader){$("statusDot").classList.toggle("online",leader);$("statusText").textContent=leader?"서버 역할 수행 중":"실시간 연결됨"}
 async function electLeader(){
  const now=Date.now();
@@ -83,7 +83,7 @@ async function submit(){
  if(text.length>80){alert("의견은 80자 이내로 입력해 주세요.");return}
  const btn=$("submitBtn");btn.disabled=true;btn.textContent="등록 중…";
  try{
-  const id=hash(normalize(text)),ref=doc(db,"opinion_board",id);
+  const id=await hash(normalize(text)),ref=doc(db,"opinion_board",id);
   await runTransaction(db,async tx=>{
    const snap=await tx.get(ref);
    if(snap.exists())tx.update(ref,{count:(snap.data().count||1)+1,updatedAt:serverTimestamp()});
