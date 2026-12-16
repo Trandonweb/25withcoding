@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3867e8">
+<title>의견 내기 | 코딩과 함께라면</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#778198;--line:#e7ebf3;--blue:#3867e8;--mint:#20bfa9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:SUIT,Pretendard,"Noto Sans KR",Arial,sans-serif;min-height:100vh}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:850;letter-spacing:-.04em}.brand img{width:34px;height:34px;object-fit:contain}
+.header-right{font-size:12px;color:var(--muted);font-weight:700}
+main{width:min(1050px,calc(100% - 32px));margin:36px auto 60px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--blue);font-weight:900}.intro h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.065em;margin:9px 0 8px}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.status{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:999px;white-space:nowrap;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#b7bfce}.dot.online{background:#20bfa9;box-shadow:0 0 0 4px #20bfa91c}
+.composer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,24px);box-shadow:0 12px 35px #1c2c4b08;margin-bottom:18px}
+.composer label{display:block;font-size:13px;font-weight:850;margin-bottom:11px}.input-row{display:flex;gap:10px}.input-row input{flex:1;min-width:0;height:52px;border:1px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;font-size:15px;outline:none;background:#fbfcff;color:var(--text)}.input-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3867e818}.submit{height:52px;padding:0 23px;border:0;border-radius:14px;background:var(--blue);color:white;font:inherit;font-weight:850;cursor:pointer;white-space:nowrap}.submit:disabled{opacity:.55;cursor:wait}.hint{font-size:11px;color:var(--muted);margin:10px 2px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;padding:20px 23px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:16px;letter-spacing:-.035em}.panel-head span{font-size:11px;color:var(--muted);font-weight:700}
+.cloud{min-height:330px;padding:30px 24px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:12px 17px;position:relative}.empty{width:100%;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}.word{border:0;background:transparent;padding:5px 8px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:850;letter-spacing:-.055em;line-height:1.25;transition:transform .16s,background .16s;overflow-wrap:anywhere;max-width:100%}.word:hover{transform:translateY(-3px);background:#f1f5ff}.word small{font-size:.48em;letter-spacing:0;opacity:.65;margin-left:5px;vertical-align:middle}
+.list{border-top:1px solid var(--line);padding:16px 22px 20px}.list summary{font-size:12px;font-weight:850;cursor:pointer;color:var(--muted)}.opinion-list{display:grid;gap:8px;margin-top:12px}.opinion-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:12px;background:#f8faff;font-size:13px}.opinion-item strong{font-size:12px;color:var(--blue);white-space:nowrap}
+footer{text-align:center;color:#9aa3b3;font-size:11px;padding:24px}
+@media(max-width:600px){header{height:60px}.intro{align-items:flex-start;flex-direction:column}.status{align-self:flex-start}.input-row{flex-direction:column}.submit{width:100%}.cloud{min-height:270px;padding:24px 13px;gap:10px 12px}.panel-head{padding:17px}.list{padding:14px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/logo1.png" alt=""><span>코딩과 함께라면</span></a><div class="header-right">MEMBER IDEAS</div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">IDEA BOARD · LIVE</div><h1>생각을 모아, 변화를 만들다.</h1><p>떠오르는 의견을 짧게 남겨 주세요.<br>같은 의견이 많아질수록 글씨가 커집니다.</p></div><div class="status"><i class="dot" id="statusDot"></i><span id="statusText">연결 확인 중</span></div></section>
+<section class="composer"><label for="opinionInput">어떤 의견이 있나요?</label><div class="input-row"><input id="opinionInput" maxlength="80" placeholder="예: 동아리 활동 시간을 늘려 주세요" autocomplete="off"><button class="submit" id="submitBtn">의견 등록</button></div><p class="hint">최대 80자 · 이미 있는 의견을 입력하면 새로운 글 대신 해당 의견의 크기가 커져요.</p></section>
+<section class="panel"><div class="panel-head"><h2>우리의 의견</h2><span id="countLabel">0개의 의견</span></div><div class="cloud" id="cloud"><div class="empty">의견을 불러오는 중입니다.</div></div><details class="list"><summary>의견 전체 보기</summary><div class="opinion-list" id="opinionList"></div></details></section>
+</main><footer>2026 코딩과 함께라면 · 모든 의견은 실시간으로 공유됩니다.</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {getFirestore,collection,doc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import {waitForStudentSession} from "/firebase-session.js";
+const firebaseConfig={apiKey:"AIzaSyBgOAO72Arb8W7O7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50",storageBucket:"points2026-f5e50.firebasestorage.app",messagingSenderId:"248724251417",appId:"1:248724251417:web:02d85cdc4addac98069b88"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),ideasRef=collection(db,"opinion_board"),leaderRef=doc(db,"opinion_board_meta","leader");
+let student=null,leaderId=sessionStorage.getItem("opinionLeaderId");
+if(!leaderId){leaderId=crypto.randomUUID();sessionStorage.setItem("opinionLeaderId",leaderId)}
+let isLeader=false,heartbeatTimer=null,unsubscribeIdeas=null;
+const normalize=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("ko-KR");
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function setStatus(leader){$("statusDot").classList.toggle("online",leader);$("statusText").textContent=leader?"서버 역할 수행 중":"실시간 연결됨"}
+async function electLeader(){
+ const now=Date.now();
+ await runTransaction(db,async tx=>{
+  const snap=await tx.get(leaderRef),data=snap.exists()?snap.data():{};
+  if(!data.ownerId||!data.leaseUntil||data.leaseUntil.toMillis()<now||data.ownerId===leaderId){
+   tx.set(leaderRef,{ownerId:leaderId,leaseUntil:new Date(now+18000),updatedAt:serverTimestamp()},{merge:true});
+   isLeader=true;
+  }else isLeader=false;
+ });
+ setStatus(isLeader);
+}
+async function heartbeat(){
+ try{await electLeader()}catch(e){console.warn("서버 역할 확인 실패",e);$("statusText").textContent="연결 재시도 중"}
+}
+function render(snapshot){
+ const items=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.text).sort((a,b)=>(b.count||1)-(a.count||1));
+ $("countLabel").textContent=items.length+"개의 의견";
+ const cloud=$("cloud"),list=$("opinionList");
+ if(!items.length){cloud.innerHTML='<div class="empty">아직 등록된 의견이 없어요.<br>첫 번째 의견을 남겨 보세요!</div>';list.innerHTML="";return}
+ const max=Math.max(...items.map(x=>x.count||1)),min=Math.min(...items.map(x=>x.count||1));
+ const colors=["#3867e8","#20a997","#7057d9","#d17b35","#287aaf","#b34f83"];
+ cloud.replaceChildren();
+ items.forEach((item,i)=>{
+  const size=17+(max===min?0:((item.count-min)/(max-min))*29);
+  const btn=document.createElement("button");btn.className="word";btn.style.fontSize=size+"px";btn.style.color=colors[i%colors.length];btn.title="등록 "+(item.count||1)+"회";
+  btn.append(document.createTextNode(item.text));
+  if((item.count||1)>1){const small=document.createElement("small");small.textContent="×"+item.count;btn.append(small)}
+  btn.addEventListener("click",()=>{$("opinionInput").value=item.text;$("opinionInput").focus()});
+  cloud.append(btn);
+ });
+ list.replaceChildren();
+ items.forEach(item=>{const row=document.createElement("div");row.className="opinion-item";const text=document.createElement("span");text.textContent=item.text;const count=document.createElement("strong");count.textContent=(item.count||1)+"회";row.append(text,count);list.append(row)});
+}
+async function submit(){
+ const input=$("opinionInput"),text=input.value.trim().replace(/\s+/g," ");
+ if(!text)return input.focus();
+ if(text.length>80){alert("의견은 80자 이내로 입력해 주세요.");return}
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="등록 중…";
+ try{
+  const id=hash(normalize(text)),ref=doc(db,"opinion_board",id);
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);
+   if(snap.exists())tx.update(ref,{count:(snap.data().count||1)+1,updatedAt:serverTimestamp()});
+   else tx.set(ref,{text,count:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  });
+  input.value="";input.focus();
+ }catch(e){console.error(e);alert("의견을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.")}
+ finally{btn.disabled=false;btn.textContent="의견 등록"}
+}
+$("submitBtn").addEventListener("click",submit);
+$("opinionInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});
+try{
+ student=await waitForStudentSession(auth);
+ if(!student){location.replace("/signin/?redirect="+encodeURIComponent(location.pathname));throw new Error("로그인 필요")}
+ unsubscribeIdeas=onSnapshot(ideasRef,render,error=>{console.error(error);$("cloud").innerHTML='<div class="empty">의견을 불러오지 못했습니다. 연결 상태를 확인해 주세요.</div>'});
+ await heartbeat();
+ heartbeatTimer=setInterval(heartbeat,6000);
+ window.addEventListener("pagehide",()=>{if(heartbeatTimer)clearInterval(heartbeatTimer);if(unsubscribeIdeas)unsubscribeIdeas()});
+}catch(e){console.error("의견 게시판 초기화 실패",e);if(e.message!=="로그인 필요"){$("statusText").textContent="연결 오류"}}
+</script>
+</body>
+</html>
