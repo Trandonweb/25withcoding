@@ -297,43 +297,28 @@ async function requireApplyApplicant(req) {
 }
 
 
-// 지원자 본인의 신청용 계정과 지원서를 함께 삭제합니다.
+// 동아리 계정으로 본인 인증 후 지원서만 삭제합니다. 동아리 계정은 유지합니다.
 app.delete("/apply/application", async (req, res) => {
-  let applicationRef;
-  let savedApplication;
   try {
-    const { studentId, uid } = await requireApplyApplicant(req);
-    const firebaseAdmin = getFirebaseAdmin();
-    const auth = getAuth(firebaseAdmin);
-    const db = getAdminFirestore(firebaseAdmin);
-    const authUser = await auth.getUser(uid);
-    if (String(authUser.email || "").toLowerCase() !== studentId + "@apply.25withcoding.kr") {
-      return res.status(403).json({ error: "지원자 계정 정보가 일치하지 않습니다." });
-    }
-
-    applicationRef = db.collection("apply").doc(studentId);
+    const authorization = req.get("Authorization") || "";
+    const match = authorization.match(/^Bearer\\s+(.+)$/i);
+    if (!match) throw Object.assign(new Error("동아리 계정 로그인이 필요합니다."), { status: 401 });
+    const identity = await verifyFirebaseToken(match[1]);
+    const studentId = identity.studentId;
+    const db = getAdminFirestore(getFirebaseAdmin());
+    const applicationRef = db.collection("apply").doc(studentId);
     const applicationSnap = await applicationRef.get();
     if (!applicationSnap.exists) {
       return res.status(404).json({ error: "삭제할 지원서가 없습니다." });
     }
-    savedApplication = applicationSnap.data();
-
     await applicationRef.delete();
-    try {
-      await auth.deleteUser(uid);
-    } catch (deleteError) {
-      // 계정 삭제가 실패하면 지원서를 복구해 신청 내역이 유실되지 않게 합니다.
-      await applicationRef.set(savedApplication);
-      throw deleteError;
-    }
-
     await db.collection("smsNotifications").doc("apply_" + studentId + "_submitted")
       .delete().catch(() => {});
-    return res.json({ success: true, deleted: true });
+    return res.json({ success: true, deleted: true, studentId });
   } catch (error) {
     console.error("Applicant self-deletion failed", error);
     return res.status(error.status || 500).json({
-      error: error.message || "지원 내역을 삭제하지 못했습니다."
+      error: error.message || "지원서를 삭제하지 못했습니다."
     });
   }
 });
