@@ -201,7 +201,7 @@ service cloud.firestore {
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.count <= 100000
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if false;
+      allow delete: if isApplyAdmin();
     }
 
     // 최초 접속 브라우저의 리더 임대(lease) 상태. 실제 의견 데이터의 저장소는 아니다.
