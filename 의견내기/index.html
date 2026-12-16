@@ -79,6 +79,15 @@ function render(snapshot){
 }
 async function deleteOpinions(mode,count=0,sort=0){
  if(!canManageBoard)throw new Error("관리자 권한이 없습니다.");
+ if(mode==="text"){
+  const normalized=normalize(String(count||""));
+  if(!normalized)throw new Error("삭제할 의견 내용을 입력해 주세요.");
+  const target=doc(ideasRef,await hash(normalized));
+  const found=await getDoc(target);
+  if(!found.exists())return 0;
+  const batch=writeBatch(db);batch.delete(target);await batch.commit();
+  return 1;
+ }
  let snap;
  if(mode==="all")snap=await getDocs(ideasRef);
  else{
@@ -152,13 +161,19 @@ try{
     return value;
    },
    delete:async (amount,sort=0)=>{
+    if(typeof amount==="string"&&amount!=="all"){
+     if(!confirm("다음 의견을 삭제할까요?\n\n"+amount))return 0;
+     const removed=await deleteOpinions("text",amount);
+     console.info(removed?"의견 삭제 완료":"일치하는 의견을 찾지 못했습니다.");
+     return removed;
+    }
     if(amount==="all"){
      if(!confirm("의견을 전부 삭제할까요? 복구할 수 없습니다."))return 0;
      const removed=await deleteOpinions("all");console.info(removed+"개 의견 삭제 완료");return removed;
     }
     const n=Number(amount),direction=Number(sort);
     const label=direction===0?"최신순":"오래된순";
-    if(!Number.isInteger(n)||n<1||n>450||![0,1].includes(direction))throw new Error('사용법: l.delete("all") 또는 l.delete(개수, 0|1)');
+    if(!Number.isInteger(n)||n<1||n>450||![0,1].includes(direction))throw new Error('사용법: l.delete("all"), l.delete(10,0), l.delete(10,1), l.delete("의견 내용")');
     if(!confirm(label+" 의견 "+n+"개를 삭제할까요?"))return 0;
     const removed=await deleteOpinions("range",n,direction);
     console.info(removed+"개 의견 삭제 완료 ("+label+")");return removed;
@@ -166,11 +181,21 @@ try{
   };
   console.info("관리자 명령어: l.c(6), l.delete('all'), l.delete(10,0), l.delete(10,1)");
  }
- unsubscribeIdeas=onSnapshot(ideasRef,render,error=>{console.error(error);$("cloud").innerHTML='<div class="empty">의견을 불러오지 못했습니다. 연결 상태를 확인해 주세요.</div>'});
+ unsubscribeIdeas=onSnapshot(ideasRef,render,error=>{console.error("의견 실시간 구독 실패",error);$("statusText").textContent="데이터 접근 오류 · "+(error.code||error.message||"unknown");$("cloud").textContent="의견을 불러오지 못했습니다. Firebase 보안 규칙과 로그인 상태를 확인해 주세요."});
  await heartbeat();
  heartbeatTimer=setInterval(heartbeat,6000);
  window.addEventListener("pagehide",()=>{if(heartbeatTimer)clearInterval(heartbeatTimer);if(unsubscribeIdeas)unsubscribeIdeas()});
-}catch(e){console.error("의견 게시판 초기화 실패",e);if(e.message!=="로그인 필요"){$("statusText").textContent="연결 오류"}}
+}catch(e){
+ console.error("의견 게시판 초기화 실패",e);
+ if(e.message!=="로그인 필요"){
+  const reason=e.code||e.message||"원인 불명";
+  $("statusText").textContent="연결 오류 · "+reason;
+  $("cloud").replaceChildren();
+  const message=document.createElement("div");message.className="empty";
+  message.textContent="게시판 연결 실패. 오류 코드: "+reason+" · Console의 상세 오류를 확인해 주세요.";
+  $("cloud").append(message);
+ }
+}
 </script>
 </body>
 </html>
