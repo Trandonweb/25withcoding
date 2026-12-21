@@ -710,9 +710,9 @@ app.patch("/wcp/admin/orders/:orderId", async (req, res) => {
     const db = admin.db, orderRef = db.collection("wcp_orders").doc(id), orderSnap = await orderRef.get();
     if (!orderSnap.exists) return res.status(404).json({ error: "주문을 찾을 수 없습니다." });
     if (["completed", "rejected"].includes(orderSnap.data().status)) return res.status(409).json({ error: "이미 최종 처리된 주문입니다." });
-    const order = orderSnap.data(), memberRef = db.collection("users").doc(order.studentId), noticeRef = wcpNotifyRef(db), refundHistoryRef = wcpHistoryRef(db);
+    const order = orderSnap.data(), memberRef = db.collection("users").doc(order.studentId), productRef = db.collection("wcp_products").doc(order.productId), noticeRef = wcpNotifyRef(db), refundHistoryRef = wcpHistoryRef(db);
     await db.runTransaction(async tx => {
-      const [freshOrder, memberSnap] = await Promise.all([tx.get(orderRef), tx.get(memberRef)]);
+      const [freshOrder, memberSnap, productSnap] = await Promise.all([tx.get(orderRef), tx.get(memberRef), tx.get(productRef)]);
       if (!freshOrder.exists || !memberSnap.exists) throw Object.assign(new Error("주문 또는 회원 정보를 찾을 수 없습니다."), { status: 404 });
       const current = freshOrder.data();
       if (["completed", "rejected"].includes(current.status)) throw Object.assign(new Error("이미 최종 처리된 주문입니다."), { status: 409 });
@@ -720,6 +720,9 @@ app.patch("/wcp/admin/orders/:orderId", async (req, res) => {
       if (status === "rejected") {
         const after = Number(memberSnap.data().wcp || 0) + Number(current.total || 0);
         tx.update(memberRef, { wcp: after });
+        if (productSnap.exists && productSnap.data().stock !== null && productSnap.data().stock !== undefined) {
+          tx.update(productRef, { stock: Number(productSnap.data().stock || 0) + Number(current.quantity || 0), updatedAt: now });
+        }
         tx.create(refundHistoryRef, { studentId: current.studentId, amount: Number(current.total || 0), type: "earn", reason: "구매 취소 환불: " + String(current.productName || ""), balanceAfter: after, orderId: id, actorStudentId: admin.studentId, createdAt: now });
       }
       tx.update(orderRef, { status, updatedAt: now, processedBy: admin.studentId });
