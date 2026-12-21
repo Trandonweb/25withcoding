@@ -52,3 +52,25 @@ The server encodes form values as EUC-KR, validates the Firebase applicant token
 phone number from the saved Firestore application, and records a deterministic notification
 event in smsNotifications to prevent duplicate sends. A provider-accepted response is not
 proof of final handset delivery; delivery status must be checked separately with Aligo.
+## WC CHIP wallet and in-app notifications
+
+The same Render API also provides the authenticated `/wcp/` wallet backend.
+The browser never writes `users/{studentId}.wcp`, purchase orders, ledger entries, or
+notifications directly. The API verifies the Firebase ID token, reads the member role
+using Firebase Admin SDK, and performs balance/order changes in Firestore transactions.
+
+Collections used:
+- `users/{studentId}.wcp`: current balance (integer).
+- `wcp_products`: administrator-managed store catalog.
+- `wcp_orders`: member purchase requests and processing status.
+- `wcp_history`: append-only issuance/spending/refund ledger.
+- `wcp_notifications`: in-app notifications for the affected member and club administrators.
+
+A member purchase deducts the balance and reserves stock immediately, creates a pending
+order, and notifies administrators. Administrators can mark it processing/completed or
+reject it; rejection refunds the chips and restores reserved stock. Every administrator
+balance adjustment creates a history record and notifies the member.
+
+The `/wcp/` page uses the existing Render service and Firebase service account. No additional
+secrets are required. Keep production Firestore rules closed: all WCP reads/writes are
+performed by the trusted API using the Admin SDK.
