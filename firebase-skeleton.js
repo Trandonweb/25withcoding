@@ -13,7 +13,8 @@
     .firebase-skeleton__line:nth-child(1){width:88%}
     .firebase-skeleton__line:nth-child(2){width:66%}
     .firebase-skeleton__line:nth-child(3){width:78%}
-    .firebase-skeleton--rows{display:grid;grid-template-columns:1fr;gap:12px;padding:8px 0}\n    #loading>.firebase-skeleton{width:min(100%,280px);margin-inline:auto}
+    .firebase-skeleton--rows{display:grid;grid-template-columns:1fr;gap:12px;padding:8px 0}
+    #loading>.firebase-skeleton{width:min(100%,280px);margin-inline:auto}
     .firebase-skeleton__row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:13px;border:1px solid color-mix(in srgb,currentColor 10%,transparent);border-radius:12px}
     .firebase-skeleton__avatar{width:36px;height:36px;border-radius:50%;background:rgba(127,127,127,.15);animation:firebaseSkeletonPulse 1.25s ease-in-out infinite}
     .firebase-skeleton__body{display:grid;gap:8px}
@@ -86,6 +87,12 @@
   const observer = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === "characterData") process(record.target);
+      if (record.type === "childList" && record.target?.nodeType === Node.ELEMENT_NODE &&
+          record.target.dataset?.firebaseSkeleton === "true" &&
+          !record.target.querySelector(".firebase-skeleton")) {
+        record.target.removeAttribute("aria-busy");
+        delete record.target.dataset.firebaseSkeleton;
+      }
       for (const added of record.addedNodes) scan(added);
     }
   });
