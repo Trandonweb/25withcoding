@@ -35,7 +35,14 @@
     .score-tab.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
     .score-panel{display:none}.score-panel.active{display:block}
     .lookup-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:start}
-    #personalView{margin:0;min-width:0}
+    #personalView{margin:0;min-width:0}\n    .ranking-mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;min-width:0;box-shadow:var(--shadow)}
+    .ranking-mini h2{font-size:13px;margin:0 0 7px}
+    .ranking-mini .rank-row{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px}
+    .ranking-mini .rank-row:last-child{border-bottom:0}
+    .ranking-mini .rank-num{font-weight:900;color:var(--primary);min-width:22px}
+    .ranking-mini .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .ranking-mini .rank-score{font-weight:800;white-space:nowrap}
+
     #personalView h2{font-size:14px;margin-bottom:7px}
     #personalView .notice{font-size:11px;padding:7px 9px;margin-top:5px!important}
     #personalView .rank-row{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px}
@@ -57,11 +64,11 @@
   </nav>
   <section class="score-panel active" id="lookupPanel">
   <div class="lookup-layout">
-  <section id="personalView" class="card hidden">
-    <h2 id="myInfo">내 상벌점</h2>
-    <div id="overallRanking"></div>
-    <div id="gradeRanking" style="margin-top:16px"></div>
-  </section>
+    <section id="personalView" class="card hidden"><h2 id="myInfo">내 상벌점</h2></section>
+    <aside class="ranking-mini">
+      <div id="overallRanking"></div>
+      <div id="gradeRanking" style="margin-top:10px"></div>
+    </aside>
   </div>
   </section>
   <section class="score-panel" id="managePanel">
