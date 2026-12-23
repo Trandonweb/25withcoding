@@ -24,7 +24,7 @@
   `;
   (document.head || document.documentElement).appendChild(style);
 
-  const loadingText = /^(?:.*?)(?:불러오는 중(?:입니다)?|로딩\s*중|확인\s*중)[.…\s]*$/i;
+  const loadingText = /^(?:.*?)(?:불러오는 중(?:입니다)?|로딩\s*중|확인(?:하는)?\s*중)[.…\s]*$/i;
   const listTargets = new Set(["userList","selectedUserList","products","adminList","cloud","detailList","closedList","excludedUsers","ideasList","memoList","messageList","chatList"]);
 
   function makeSkeleton(rows, inline) {
@@ -69,7 +69,8 @@
       !parent.classList.contains("empty");
     const rows = listTargets.has(parent.id) || parent.classList.contains("empty") ? 3 : 1;
     parent.replaceChildren(makeSkeleton(rows, inline));
-    parent.dataset.firebaseSkeleton = "true";\n    parent.setAttribute("aria-busy", "true");
+    parent.dataset.firebaseSkeleton = "true";
+    parent.setAttribute("aria-busy", "true");
   }
 
   function scan(root) {
