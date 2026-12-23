@@ -287,6 +287,32 @@
       display: none;
       line-height: 1.5;
     }
+  
+    /* 2027 UI refresh: score home */
+    :root{--bg-color:#f5f7fb;--card-bg:#fff;--text-color:#172033;--input-bg:#f8fafc;--input-border:#e5eaf2;--btn-bg:#eef2f7;--btn-text:#25324a;--btn-hover:#e3eaf3;--primary-color:#3867e8;--h3-color:#172033;--user-item-bg:#fbfcff;--user-item-border:#e9eef6;--user-item-hover:#f2f6ff;--user-item-selected-bg:#edf3ff;--user-item-selected-border:#9bb7ff;--footer-color:#8490a3;--role-badge-bg:#eef2f7;--role-badge-text:#536176}
+    body.dark-mode{--bg-color:#0d1422;--card-bg:#151f31;--text-color:#edf3ff;--input-bg:#101a2b;--input-border:#29364b;--btn-bg:#202d42;--btn-text:#eaf0fb;--btn-hover:#2b3a52;--primary-color:#6b91ff;--h3-color:#edf3ff;--user-item-bg:#172338;--user-item-border:#29364b;--user-item-hover:#1c2b43;--user-item-selected-bg:#20375f;--user-item-selected-border:#5279cf;--footer-color:#91a0b8;--role-badge-bg:#26344a;--role-badge-text:#c4d0e2}
+    body{max-width:1160px;margin:0 auto;padding:24px clamp(14px,3vw,32px) 52px;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.55}
+    .top-bar{margin:0 0 20px;padding:4px 0 16px;border-bottom:1px solid var(--input-border)}
+    button{min-height:40px;padding:9px 15px;border:1px solid var(--input-border);border-radius:11px;font-size:14px;box-shadow:none}
+    button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--primary-color) 30%,transparent);outline-offset:2px}
+    .home-icon{transform:scale(.9)}
+    .card{padding:20px 22px;margin-bottom:14px;border-radius:18px;box-shadow:0 5px 20px rgba(22,34,58,.045);border:1px solid var(--input-border)}
+    body.dark-mode .card{box-shadow:0 6px 22px rgba(0,0,0,.14)}
+    h3{font-size:16px;letter-spacing:-.02em;margin-bottom:12px}
+    #myInfo{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #rewardBox{line-height:1.9;background:linear-gradient(120deg,color-mix(in srgb,var(--primary-color) 8%,var(--card-bg)),var(--card-bg))}
+    .action-row{gap:8px}
+    .user-item{padding:12px 14px;margin-top:8px;border-radius:13px;min-height:54px}
+    .user-info{gap:11px;font-size:14px;flex-wrap:wrap}
+    .user-info b{font-variant-numeric:tabular-nums;color:var(--primary-color)}
+    .role-badge{border-radius:7px;padding:4px 9px}
+    input[type="text"]{min-height:42px;width:min(100%,260px);margin:0;padding:10px 13px;border-radius:11px}
+    #applyBtn{background:var(--primary-color)!important;color:#fff!important;border-color:var(--primary-color)}
+    #warning{right:18px;top:76px;bottom:auto;width:min(420px,calc(100vw - 36px));max-width:none}
+    .footer{position:static;text-align:right;margin:20px 2px 0}
+    @media(min-width:760px){#userList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}}
+    @media(max-width:600px){body{padding:14px 12px 38px}.top-bar{margin-bottom:12px}.card{padding:16px;margin-bottom:11px;border-radius:15px}.user-item{padding:11px 12px}.user-info{gap:8px}#myInfo{font-size:14px}.action-row>*{flex:1 1 auto}input[type="text"]{width:100%;flex:1 1 100%}.footer{text-align:center;font-size:10px}}
+
   </style>
   <script src="/firebase-skeleton.js" defer></script>
 </head>
