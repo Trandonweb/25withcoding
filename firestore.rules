@@ -43,6 +43,11 @@ service cloud.firestore {
 
     match /users/{targetId} {
       allow get, list: if studentId() != '';
+      function canManageWcp() {
+        return signedIn() && studentId() != ''
+          && (myUser().data.role in ['admin', 'president', 'vice', 'committee_chair']
+            || request.auth.token.get('admin', false) == true);
+      }
       allow update: if (
           signedIn()
           && targetId == studentId()
@@ -52,6 +57,20 @@ service cloud.firestore {
           canManageScore(targetId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score'])
           && request.resource.data.score is number
+        )
+        || (
+          canManageWcp()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wcp'])
+          && request.resource.data.wcp is int
+          && request.resource.data.wcp >= 0
+        )
+        || (
+          signedIn()
+          && targetId == studentId()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wcp'])
+          && request.resource.data.wcp is int
+          && request.resource.data.wcp >= 0
+          && request.resource.data.wcp <= resource.data.get('wcp', 0)
         );
       allow create, delete: if false;
 
@@ -272,6 +291,68 @@ service cloud.firestore {
         && request.resource.data.limit <= 60
         && request.resource.data.updatedAt == request.time
       );
+      allow delete: if false;
+    }
+
+    // WC칩: 모든 잔액 증액은 관리자만 가능하며, 회원은 본인 잔액을 감소시킬 수만 있다.
+    match /wcp_products/{productId} {
+      allow read: if studentId() != '';
+      allow create: if canManageWcp()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.price is int
+        && request.resource.data.price > 0
+        && request.resource.data.price <= 100000
+        && request.resource.data.active == true
+        && (request.resource.data.stock == null
+          || (request.resource.data.stock is int && request.resource.data.stock >= 0));
+      allow update: if canManageWcp()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','price','stock','active'])
+        && request.resource.data.price is int
+        && request.resource.data.price > 0
+        && request.resource.data.price <= 100000;
+      allow delete: if false;
+    }
+
+    match /wcp_history/{historyId} {
+      allow read: if studentId() != ''
+        && (resource.data.studentId == studentId() || canManageWcp());
+      allow create: if canManageWcp()
+        && request.resource.data.studentId is string
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.amount <= 100000
+        && request.resource.data.type in ['earn','deduct','refund','spend'];
+      allow update, delete: if false;
+    }
+
+    match /wcp_notifications/{notificationId} {
+      allow read: if studentId() != ''
+        && (resource.data.recipientId == studentId()
+          || resource.data.audience == 'admins' && canManageWcp());
+      allow create: if canManageWcp()
+        || (signedIn() && request.resource.data.audience == 'admins'
+          && request.resource.data.studentId == studentId());
+      allow update: if signedIn()
+        && resource.data.recipientId == studentId()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','readAt'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+
+    match /wcp_orders/{orderId} {
+      allow read: if studentId() != ''
+        && (resource.data.studentId == studentId() || canManageWcp());
+      allow create: if signedIn()
+        && request.resource.data.studentId == studentId()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.quantity == 1
+        && request.resource.data.total is int
+        && request.resource.data.total > 0;
+      allow update: if canManageWcp()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','processedBy'])
+        && request.resource.data.status in ['processing','completed','rejected'];
       allow delete: if false;
     }
 
