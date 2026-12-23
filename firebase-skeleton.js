@@ -80,9 +80,12 @@
     } else if(id.startsWith("stat")){
       const n=document.createElement("span"); n.className="wc-skeleton-stat"; el.replaceChildren(n);
     } else if(el.matches(".empty,.empty-rooms")){
-      if(el.closest("#products")) productGrid(el.parentElement,4);
-      else if(el.closest("#roomList,#messages")) itemList(el.parentElement,3);
-      else historyList(el,2);
+      const host=el.parentElement;
+      if(host?.id==="products" || host?.id==="adminProducts") productGrid(host,host.id==="products"?4:3);
+      else if(host?.id==="roomList" || host?.id==="messages") itemList(host,3);
+      else historyList(host||el,3);
+      markBusy(host||el);
+      return;
     } else {
       textPlaceholder(el,"medium");
     }
@@ -93,7 +96,8 @@
       "#products>.empty,#adminProducts>.empty,#notices>.empty,#history>.empty,#users>.empty,#orders>.empty,#adminNotices>.empty,#adminList>.empty,#roomList>.empty-rooms,#messages>.empty-rooms,#userList,#selectedUserList,#balance,#member,#signedStatus,#userLabel,#welcome,#loading,[id^=stat],#products,#adminProducts,#notices,#history,#users,#orders,#adminNotices"
     ) : [];
     targets.forEach(el=>{
-      if(el.matches("#userList,#selectedUserList") && el.children.length && !/로딩|불러오는|확인/.test(el.textContent)) return;\n      if(["products","adminProducts","notices","history","users","orders","adminNotices"].includes(el.id) && el.children.length) return;
+      if(el.matches("#userList,#selectedUserList") && el.children.length && !/로딩|불러오는|확인/.test(el.textContent)) return;
+      if(["products","adminProducts","notices","history","users","orders","adminNotices"].includes(el.id) && el.children.length) return;
       if(el.matches("#balance") && el.textContent.trim()!=="—" && el.textContent.trim()!=="") return;
       if(el.matches("#member,#signedStatus,#userLabel,#welcome,#loading") && !/불러오는|확인|회원 확인|인증 확인/.test(el.textContent)) return;
       if(el.matches("[id^=stat]") && el.textContent.trim()!=="—" && el.textContent.trim()!=="") return;
