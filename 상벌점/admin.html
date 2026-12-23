@@ -22,6 +22,37 @@
     .role-president { background:#fef3c7; color:#d97706; }
     .role-vice { background:#e0e7ff; color:#4f46e5; }
     .action-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  
+    /* 2027 UI refresh: score user administration */
+    :root{--bg:#f5f7fb;--surface:#fff;--ink:#172033;--muted:#718096;--line:#e5eaf2;--accent:#3867e8;--soft:#edf3ff}
+    *{box-sizing:border-box}
+    body{max-width:1120px;margin:0 auto;padding:26px clamp(14px,3vw,32px) 50px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.55}
+    .top-bar{gap:14px;margin-bottom:20px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+    h2{font-size:24px;letter-spacing:-.04em;color:var(--ink)}
+    .card{padding:22px;margin-bottom:15px;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 20px rgba(22,34,58,.045)}
+    h3{font-size:16px;letter-spacing:-.02em;color:var(--ink);margin-bottom:13px}
+    input,select{min-height:43px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;color:var(--ink);font:inherit;margin:3px}
+    input:focus,select:focus{border-color:var(--accent);outline:3px solid rgba(56,103,232,.12)}
+    button{min-height:41px;padding:9px 15px;border-radius:11px;background:var(--accent);font-size:14px;margin:3px}
+    button:hover{background:#2855cb}
+    button.danger{background:#d94848}
+    button.danger:hover{background:#bd3535}
+    .user{gap:12px;padding:13px 15px;margin-top:8px;border:1px solid var(--line);border-radius:13px;background:#fbfcff}
+    .user-info{gap:12px;min-width:0;flex-wrap:wrap}
+    .user-info b{font-variant-numeric:tabular-nums;color:var(--accent)}
+    .role-badge{border-radius:8px}
+    #searchInput{width:100%;margin:0}
+    #selectedUserList{padding:10px 12px;border-radius:10px;background:#f7f9fd;max-height:130px}
+    #selectedCountText{display:flex;align-items:center;justify-content:space-between}
+    @media(min-width:760px){#userList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}}
+    @media(max-width:600px){body{padding:14px 12px 36px}.top-bar{align-items:flex-start;flex-wrap:wrap}.top-bar h2{font-size:21px}.card{padding:16px;border-radius:15px}.action-row{align-items:stretch}.action-row input,.action-row select{flex:1 1 100%;width:100%}.user{align-items:flex-start}.user-info{gap:8px}}
+    body.dark-mode{--bg:#0d1422;--surface:#151f31;--ink:#edf3ff;--muted:#91a0b8;--line:#29364b;--soft:#20375f}
+    body.dark-mode{background:var(--bg);color:var(--ink)}
+    body.dark-mode .card{background:var(--surface);border-color:var(--line);box-shadow:0 6px 22px rgba(0,0,0,.14)}
+    body.dark-mode h2,body.dark-mode h3{color:var(--ink)}
+    body.dark-mode input,body.dark-mode select,body.dark-mode #selectedUserList{background:#101a2b;color:var(--ink);border-color:var(--line)}
+    body.dark-mode .user{background:#172338;border-color:var(--line)}
+
   </style>
   <script src="/firebase-skeleton.js" defer></script>
 </head>
