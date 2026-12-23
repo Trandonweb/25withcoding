@@ -133,7 +133,7 @@ function renderPersonalView(users) {
   $("overallRanking").innerHTML="<h2>전체 TOP 3</h2>"+top3(users);
   const grade=mine.grade;
   const sameGrade=grade==null?[]:users.filter(u=>String(u.grade??"")===String(grade));
-  $("gradeRanking").innerHTML="<h2>"+(grade==null?"학년 정보 없음":escapeHtml(String(grade).includes("학년")?grade:grade+"학년"))+" 순위 TOP 3</h3>"+(grade==null?"<p>계정에 학년 정보가 등록되어 있지 않습니다.</p>":top3(sameGrade));
+  $("gradeRanking").innerHTML="<h2>"+(grade==null?"학년 정보 없음":escapeHtml(String(grade).includes("학년")?grade:grade+"학년"))+" 순위 TOP 3</h2>"+(grade==null?"<p>계정에 학년 정보가 등록되어 있지 않습니다.</p>":top3(sameGrade));
 }
 
 async function loadUsers() {
