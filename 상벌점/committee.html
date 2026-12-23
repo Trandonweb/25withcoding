@@ -30,6 +30,20 @@
     .hidden { display:none; }
     .row { display:flex; gap:10px; align-items:center; }
     @media(max-width:600px){ body{padding:14px}.card{padding:17px}.top{align-items:flex-start;flex-direction:column}.row{flex-direction:column;align-items:stretch} }
+    .score-tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);padding-bottom:8px;margin:18px 0}
+    .score-tab{background:transparent;color:var(--muted);border:0}
+    .score-tab.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
+    .score-panel{display:none}.score-panel.active{display:block}
+    .lookup-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:start}
+    #personalView{margin:0;min-width:0}
+    #personalView h2{font-size:14px;margin-bottom:7px}
+    #personalView .notice{font-size:11px;padding:7px 9px;margin-top:5px!important}
+    #personalView .rank-row{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px}
+    #personalView .rank-row:last-child{border-bottom:0}
+    #personalView .rank-num{font-weight:900;color:var(--primary);min-width:22px}
+    #personalView .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    #personalView .rank-score{font-weight:800;white-space:nowrap}
+    @media(max-width:650px){.lookup-layout{grid-template-columns:1fr}}
   </style>
   <script src="/firebase-skeleton.js" defer></script>
 </head>
@@ -37,11 +51,20 @@
 <div class="wrap">
   <div class="top"><h1>상벌관리위원회</h1><span id="roleBadge" class="badge">확인 중...</span></div>
   <div id="loading" class="card">사용자 정보를 확인하는 중...</div>
+  <nav class="score-tabs">
+    <button class="score-tab active" data-tab="lookupPanel">내 상벌점</button>
+    <button class="score-tab" data-tab="managePanel" id="manageTab">관리</button>
+  </nav>
+  <section class="score-panel active" id="lookupPanel">
+  <div class="lookup-layout">
   <section id="personalView" class="card hidden">
     <h2 id="myInfo">내 상벌점</h2>
     <div id="overallRanking"></div>
     <div id="gradeRanking" style="margin-top:16px"></div>
   </section>
+  </div>
+  </section>
+  <section class="score-panel" id="managePanel">
 
   <section id="assignCard" class="card hidden">
     <h2>상벌관리위원회장 지정</h2>
@@ -73,6 +96,7 @@
     </div>
     <div id="applyResult" class="result"></div>
   </section>
+  </section>
 </div>
 
 <script type="module">
@@ -98,12 +122,11 @@ function renderPersonalView(users) {
   if(!mine)return;
   $("personalView").classList.remove("hidden");
   $("myInfo").textContent="내 상벌점 · "+(mine.name||myId)+" · "+Number(mine.score||0)+"점";
-  const top3=list=>[...list].sort((a,b)=>Number(b.score||0)-Number(a.score||0)||a.id.localeCompare(b.id)).slice(0,3)
-    .map((u,i)=>'<div class="notice" style="margin-top:7px">'+(i+1)+'위 · '+escapeHtml(u.name||u.id)+' · '+Number(u.score||0)+'점</div>').join("")||'<p>순위 데이터가 없습니다.</p>';
-  $("overallRanking").innerHTML="<h3>전체 순위 TOP 3</h3>"+top3(users);
+  const top3=list=>{const sorted=[...list].sort((a,b)=>Number(b.score||0)-Number(a.score||0)||a.id.localeCompare(b.id));let previous=null,rank=0;return sorted.map((u,i)=>{const score=Number(u.score||0);if(previous===null||score!==previous)rank=i+1;previous=score;return {...u,rank,score};}).filter(u=>u.rank<=3).map(u=>'<div class="rank-row"><span class="rank-num">'+u.rank+'위</span><span class="rank-name">'+escapeHtml(u.name||u.id)+'</span><span class="rank-score">'+u.score+'점</span></div>').join("")||'<p>순위 데이터가 없습니다.</p>';};
+  $("overallRanking").innerHTML="<h2>전체 TOP 3</h2>"+top3(users);
   const grade=mine.grade;
   const sameGrade=grade==null?[]:users.filter(u=>String(u.grade??"")===String(grade));
-  $("gradeRanking").innerHTML="<h3>"+(grade==null?"학년 정보 없음":escapeHtml(String(grade).includes("학년")?grade:grade+"학년"))+" 순위 TOP 3</h3>"+(grade==null?"<p>계정에 학년 정보가 등록되어 있지 않습니다.</p>":top3(sameGrade));
+  $("gradeRanking").innerHTML="<h2>"+(grade==null?"학년 정보 없음":escapeHtml(String(grade).includes("학년")?grade:grade+"학년"))+" 순위 TOP 3</h3>"+(grade==null?"<p>계정에 학년 정보가 등록되어 있지 않습니다.</p>":top3(sameGrade));
 }
 
 async function loadUsers() {
@@ -131,7 +154,12 @@ async function init() {
   await loadUsers();
 }
 
-for(const button of document.querySelectorAll(".point")) button.addEventListener("click",()=>{ selectedPoints=Number(button.dataset.point); document.querySelectorAll(".point").forEach(b=>b.classList.remove("active")); button.classList.add("active"); });
+document.querySelectorAll(".score-tab").forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.tab;
+  document.querySelectorAll(".score-tab").forEach(tab=>tab.classList.toggle("active",tab===button));
+  document.querySelectorAll(".score-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+}));
+\nfor(const button of document.querySelectorAll(".point")) button.addEventListener("click",()=>{ selectedPoints=Number(button.dataset.point); document.querySelectorAll(".point").forEach(b=>b.classList.remove("active")); button.classList.add("active"); });
 
 $("assignBtn").addEventListener("click",async()=>{
   const targetId=$("chairSelect").value, btn=$("assignBtn"); if(!targetId)return; btn.disabled=true;
