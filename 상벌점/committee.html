@@ -106,7 +106,7 @@ async function init() {
   $("roleBadge").textContent=data.role==="president"?"회장":data.role==="committee_chair"?"상벌관리위원회장":"권한 없음";
   if(data.role==="president") $("assignCard").classList.remove("hidden");
   else if(data.role==="committee_chair") $("applyCard").classList.remove("hidden");
-  else { $("loading").textContent="이 페이지에 접근할 권한이 없습니다."; $("loading").classList.remove("hidden"); }
+  else { $("loading").textContent="이 페이지에 접근할 권한이 없습니다."; $("loading").classList.remove("hidden"); return; }
   await loadUsers();
 }
 
