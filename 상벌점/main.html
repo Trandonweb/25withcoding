@@ -346,6 +346,12 @@
 </div>
 
 <!-- 공동 목표 카드 -->
+<div class="card" id="rankingBox" style="display:none;">
+  <h3>상벌점 순위 TOP 3</h3>
+  <div id="overallRanking"></div>
+  <div id="gradeRanking" style="margin-top:16px;"></div>
+</div>
+
 <div class="card" id="rewardBox" style="padding: 10px 18px; margin-bottom: 8px;">
   로딩중...
 </div>
@@ -558,16 +564,18 @@ async function init() {
 
   myData = mySnap.data();
 
+  if (myData.role === "committee_chair") { location.replace("committee.html"); return; }
+
   if (myData.role === "president" || myData.role === "vice") {
     document.getElementById("adminBtn").style.display = "inline-block";
   }
 
-  /* 학생 권한인 경우 입력 및 선택 컨트롤 비활성화 */
-  if (myData.role === "student") {
-    document.getElementById("selectAllBtn").disabled = true;
-    document.getElementById("clearAllBtn").disabled = true;
-    document.getElementById("scoreInput").disabled = true;
-    document.getElementById("applyBtn").disabled = true;
+  /* 일반 회원은 본인 점수와 순위만 조회 */
+  if (myData.role !== "president" && myData.role !== "vice") {
+    document.getElementById("selectAllBtn").closest(".card").style.display = "none";
+    document.getElementById("userList").closest(".card").style.display = "none";
+    document.getElementById("scoreInput").closest(".card").style.display = "none";
+    document.getElementById("rankingBox").style.display = "block";
   }
 
   /* 상벌관리위원회장도 기존 화면을 그대로 사용하되 벌점 전용으로 제한 */
@@ -626,6 +634,21 @@ async function init() {
 
   document.getElementById("rewardBox").innerHTML = rewardHtml;
 
+  /* 개인 화면: 전체 및 학년별 상위 3명 순위 */
+  if (myData.role !== "president" && myData.role !== "vice") {
+    const rankingUsers = [];
+    usersSnap.forEach(userDoc => rankingUsers.push({ id:userDoc.id, ...userDoc.data(), score:Number(userDoc.data().score || 0) }));
+    const renderTop3 = (items) => {
+      const sorted = [...items].sort((a,b) => b.score-a.score || a.id.localeCompare(b.id));
+      if (!sorted.length) return "<p>순위 데이터가 없습니다.</p>";
+      return sorted.slice(0,3).map((u,i) => `<div class="user-item"><div class="user-info"><b>${i+1}위</b><span>${String(u.name||"이름 없음").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span><span>${formatScore(u.score)}</span></div></div>`).join("");
+    };
+    document.getElementById("overallRanking").innerHTML = "<strong>전체 순위</strong>" + renderTop3(rankingUsers);
+    const myGrade = myData.grade ?? myData.gradeLevel ?? myData.schoolGrade ?? null;
+    const gradeUsers = myGrade == null ? [] : rankingUsers.filter(u => String(u.grade ?? u.gradeLevel ?? u.schoolGrade ?? "") === String(myGrade));
+    document.getElementById("gradeRanking").innerHTML = `<strong>${myGrade == null ? "학년별 순위" : String(myGrade).includes("학년") ? myGrade : myGrade+"학년"} 순위</strong>` + (myGrade == null ? "<p>계정에 학년 정보가 없어 학년별 순위를 표시할 수 없습니다.</p>" : renderTop3(gradeUsers));
+  }
+
   /* 유저 목록 렌더링 */
   const listDiv = document.getElementById("userList");
   listDiv.innerHTML = "";
@@ -635,13 +658,8 @@ async function init() {
     const isMe = docu.id === myId;
     let disabled = false;
 
-    if (myData.role === "student") {
-      disabled = true;
-    }
-
     if (myData.role === "vice") {
-      if (isMe) disabled = true;
-      if (d.role === "president") disabled = true;
+      if (isMe || d.role === "president" || d.role === "vice") disabled = true;
     }
 
     const div = document.createElement("div");
@@ -765,7 +783,7 @@ window.claimBonus = async () => {
 
 /* 모두 선택 */
 window.selectAll = () => {
-  if (myData.role === "student") return;
+  if (myData.role !== "president" && myData.role !== "vice") return;
   selectedUsers.clear();
 
   document.querySelectorAll(".user-item").forEach((el) => {
@@ -790,7 +808,7 @@ window.clearAll = () => {
 
 /* 점수 적용 */
 window.apply = async () => {
-  if (myData.role === "student") {
+  if (myData.role !== "president" && myData.role !== "vice" && myData.role !== "committee_chair") {
     alert("권한이 없습니다.");
     return;
   }
@@ -817,7 +835,7 @@ window.apply = async () => {
     return;
   }
 
-  /* 상벌관리위원회장은 기존 UI에서 벌점만 부여 */
+  /* 위원장은 전용 페이지로 이동 */
   if (myData.role === "committee_chair") {
     if (selectedUsers.size !== 1) {
       alert("상벌관리위원회장은 한 번에 한 명에게만 벌점을 부여할 수 있습니다.");
