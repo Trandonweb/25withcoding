@@ -31,7 +31,8 @@ function setTab(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classLis
 async function load(){
  const us=await getDoc(doc(db,"users",session.studentId));if(!us.exists())throw Error("회원 정보를 찾을 수 없습니다.");me={studentId:session.studentId,...us.data()};
  const [ps,hs,ns]=await Promise.all([getDocs(query(collection(db,"wcp_products"),where("active","==",true))),getDocs(query(collection(db,"wcp_history"),where("studentId","==",session.studentId))),getDocs(query(collection(db,"wcp_notifications"),where("recipientId","==",session.studentId)))]);
- const newestFirst=(a,b)=>{const time=v=>v?.toMillis?v.toMillis():(v?.seconds||0)*1000;return time(b.createdAt)-time(a.createdAt)};\n data={me,products:arr(ps),history:arr(hs).sort(newestFirst).slice(0,50),notifications:arr(ns).sort(newestFirst).slice(0,50)};
+ const newestFirst=(a,b)=>{const time=v=>v?.toMillis?v.toMillis():(v?.seconds||0)*1000;return time(b.createdAt)-time(a.createdAt)};
+ data={me,products:arr(ps),history:arr(hs).sort(newestFirst).slice(0,50),notifications:arr(ns).sort(newestFirst).slice(0,50)};
  if(admin()){const [us2,os,ans,aps]=await Promise.all([getDocs(collection(db,"users")),getDocs(query(collection(db,"wcp_orders"),orderBy("createdAt","desc"),limit(100))),getDocs(query(collection(db,"wcp_notifications"),where("audience","==","admins"))),getDocs(collection(db,"wcp_products"))]);adminData={users:arr(us2).filter(u=>/^\d{5}$/.test(u.id)),orders:arr(os),notifications:arr(ans).sort(newestFirst).slice(0,100),products:arr(aps)};$("manageTab").style.display="inline-block"}else{adminData=null;$("manageTab").style.display="none";if(tab==="manage")setTab("wallet")}
  render();
 }
