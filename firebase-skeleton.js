@@ -104,12 +104,12 @@
     if(root?.nodeType===Node.ELEMENT_NODE) nodes.push(root);
     if(root?.querySelectorAll) nodes.push(...root.querySelectorAll("*"));
     for(const el of nodes) {
-      if(!el || el.dataset?.wcSkeleton==="1" || el.closest?.('[data-wc-skeleton="1"]')) continue;
+      if(!el || el.id==="mgOnlineStatus" || el.dataset?.wcSkeleton==="1" || el.closest?.('[data-wc-skeleton="1"]')) continue;
       if(el.children.length || !loadingText.test((el.textContent||"").trim())) continue;
       let target=el;
       const parent=el.parentElement;
       if(parent && ["userList","selectedUserList","products","adminProducts","notices","history","users","orders","adminNotices","adminList","roomList","messages","chatList","memoList","ideasList"].includes(parent.id)) target=parent;
-      else if(parent && /(?:^|\\s)(?:list|grid|items|records|messages|rooms)(?:\\s|$)/i.test(parent.className||"") && parent.children.length<=3) target=parent;
+      else if(parent && /(?:^|\s)(?:list|grid|items|records|messages|rooms)(?:\s|$)/i.test(parent.className||"") && parent.children.length<=3) target=parent;
       apply(target);
     }
   }
