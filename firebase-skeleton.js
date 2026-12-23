@@ -99,7 +99,7 @@
       "#products>.empty,#adminProducts>.empty,#notices>.empty,#history>.empty,#users>.empty,#orders>.empty,#adminNotices>.empty,#adminList>.empty,#roomList>.empty-rooms,#messages>.empty-rooms,#userList,#selectedUserList,#balance,#member,#signedStatus,#userLabel,#welcome,#loading,#authLabel,#profileStudentName,[id^=stat],#products,#adminProducts,#notices,#history,#users,#orders,#adminNotices"
     ) : [];
     targets.forEach(el=>{
-      if(el.matches("#userList,#selectedUserList") && el.children.length && !/로딩|불러오는|확인/.test(el.textContent)) return;
+      if(el.matches("#userList,#selectedUserList") && (el.children.length || !/로딩|불러오는|확인/.test(el.textContent))) return;
       if(["products","adminProducts","notices","history","users","orders","adminNotices"].includes(el.id) && el.children.length) return;
       if(el.matches("#balance") && el.textContent.trim()!=="—" && el.textContent.trim()!=="") return;
       if(el.matches("#member,#signedStatus,#userLabel,#welcome,#loading,#authLabel,#profileStudentName") && !/불러오는|확인|회원 확인|인증 확인/.test(el.textContent)) return;
