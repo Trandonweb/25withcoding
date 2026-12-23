@@ -57,6 +57,13 @@
   <script src="/firebase-skeleton.js" defer></script>
 </head>
 <body>
+<script>
+  try {
+    const saved = JSON.parse(localStorage.getItem("coding_with_ramen_settings") || "{}");
+    if (saved.darkMode) document.body.classList.add("dark-mode");
+    if (saved.primaryColor) document.documentElement.style.setProperty("--primary-color", saved.primaryColor);
+  } catch (error) { console.warn("화면 설정 적용 실패", error); }
+</script>
 <div class="top-bar"><button onclick="goBack()">← 뒤로가기</button><h2>사용자 관리</h2></div>
 <div class="card"><h3>학생 추가</h3><div class="action-row"><input id="newId" placeholder="학번 (예: 10101)"><input id="newName" placeholder="이름"><select id="newRole"><option value="student">학생</option></select><button onclick="createUser()">추가하기</button></div></div>
 <div class="card"><h3>사용자 검색</h3><input id="searchInput" placeholder="학번 또는 이름 검색" oninput="filterUsers()" style="width:100%;box-sizing:border-box;"></div>
