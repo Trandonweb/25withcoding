@@ -62,8 +62,9 @@ service cloud.firestore {
         )
         || (
           isPresident()
+          && targetId != studentId()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
-          && request.resource.data.role in ['student', 'vice', 'president', 'committee_chair']
+          && request.resource.data.role in ['student', 'vice', 'president']
         )
         || (
           canManageWcp()
