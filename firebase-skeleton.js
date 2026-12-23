@@ -68,20 +68,23 @@
   function apply(el) {
     if(!el || el.dataset.wcSkeleton==="1") return;
     const id=el.id, cls=el.classList;
-    if(id==="products" || id==="adminProducts"){
-      productGrid(el,id==="products"?4:3);
+    if(id==="products"){
+      productGrid(el,4);
+    } else if(id==="adminProducts"){
+      historyList(el,3);
     } else if(["notices","history","users","orders","adminNotices","adminList","roomList","messages","userList","selectedUserList","chatList","memoList","ideasList"].includes(id) || cls.contains("app-list") || cls.contains("list") || cls.contains("room-list")){
       if(id==="messages" || id==="roomList" || id==="chatList") itemList(el,3);
       else historyList(el,3);
     } else if(id==="balance"){
       const n=document.createElement("span"); n.className="wc-skeleton-balance"; el.replaceChildren(n);
-    } else if(id==="member" || id==="signedStatus" || id==="userLabel" || id==="welcome" || id==="loading"){
+    } else if(id==="member" || id==="signedStatus" || id==="userLabel" || id==="welcome" || id==="loading" || id==="authLabel" || id==="profileStudentName"){
       textPlaceholder(el,id==="loading"?"medium":"long");
     } else if(id.startsWith("stat")){
       const n=document.createElement("span"); n.className="wc-skeleton-stat"; el.replaceChildren(n);
     } else if(el.matches(".empty,.empty-rooms")){
       const host=el.parentElement;
-      if(host?.id==="products" || host?.id==="adminProducts") productGrid(host,host.id==="products"?4:3);
+      if(host?.id==="products") productGrid(host,4);
+      else if(host?.id==="adminProducts") historyList(host,3);
       else if(host?.id==="roomList" || host?.id==="messages") itemList(host,3);
       else historyList(host||el,3);
       markBusy(host||el);
@@ -93,13 +96,13 @@
   }
   function initialScan(root=document) {
     const targets=root.querySelectorAll ? root.querySelectorAll(
-      "#products>.empty,#adminProducts>.empty,#notices>.empty,#history>.empty,#users>.empty,#orders>.empty,#adminNotices>.empty,#adminList>.empty,#roomList>.empty-rooms,#messages>.empty-rooms,#userList,#selectedUserList,#balance,#member,#signedStatus,#userLabel,#welcome,#loading,[id^=stat],#products,#adminProducts,#notices,#history,#users,#orders,#adminNotices"
+      "#products>.empty,#adminProducts>.empty,#notices>.empty,#history>.empty,#users>.empty,#orders>.empty,#adminNotices>.empty,#adminList>.empty,#roomList>.empty-rooms,#messages>.empty-rooms,#userList,#selectedUserList,#balance,#member,#signedStatus,#userLabel,#welcome,#loading,#authLabel,#profileStudentName,[id^=stat],#products,#adminProducts,#notices,#history,#users,#orders,#adminNotices"
     ) : [];
     targets.forEach(el=>{
       if(el.matches("#userList,#selectedUserList") && el.children.length && !/로딩|불러오는|확인/.test(el.textContent)) return;
       if(["products","adminProducts","notices","history","users","orders","adminNotices"].includes(el.id) && el.children.length) return;
       if(el.matches("#balance") && el.textContent.trim()!=="—" && el.textContent.trim()!=="") return;
-      if(el.matches("#member,#signedStatus,#userLabel,#welcome,#loading") && !/불러오는|확인|회원 확인|인증 확인/.test(el.textContent)) return;
+      if(el.matches("#member,#signedStatus,#userLabel,#welcome,#loading,#authLabel,#profileStudentName") && !/불러오는|확인|회원 확인|인증 확인/.test(el.textContent)) return;
       if(el.matches("[id^=stat]") && el.textContent.trim()!=="—" && el.textContent.trim()!=="") return;
       apply(el);
     });
