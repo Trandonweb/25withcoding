@@ -313,6 +313,20 @@
     @media(min-width:760px){#userList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}}
     @media(max-width:600px){body{padding:14px 12px 38px}.top-bar{margin-bottom:12px}.card{padding:16px;margin-bottom:11px;border-radius:15px}.user-item{padding:11px 12px}.user-info{gap:8px}#myInfo{font-size:14px}.action-row>*{flex:1 1 auto}input[type="text"]{width:100%;flex:1 1 100%}.footer{text-align:center;font-size:10px}}
 
+    .score-tabs{display:flex;gap:7px;border-bottom:1px solid var(--input-border);padding-bottom:8px;margin:18px 0}
+    .score-tab{background:transparent;color:var(--footer-color);border:0;box-shadow:none}
+    .score-tab.active{background:var(--card-bg);color:var(--primary-color);box-shadow:0 3px 12px rgba(20,30,50,.08)}
+    .score-panel{display:none}.score-panel.active{display:block}
+    .lookup-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:start}
+    #myInfo{margin:0!important;min-height:78px}
+    .ranking-mini{background:var(--card-bg);border:1px solid var(--input-border);border-radius:14px;padding:12px;font-size:12px;min-width:0}
+    .ranking-mini h3{font-size:13px;margin:0 0 8px}
+    .ranking-mini .rank-row{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid var(--input-border);font-size:11px}
+    .ranking-mini .rank-row:last-child{border-bottom:0}
+    .ranking-mini .rank-num{font-weight:900;color:var(--primary-color);min-width:22px}
+    .ranking-mini .rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .ranking-mini .rank-score{font-weight:800;white-space:nowrap}
+    @media(max-width:650px){.lookup-layout{grid-template-columns:1fr}.ranking-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ranking-mini h3{grid-column:1/-1}.ranking-mini>div{min-width:0}}
   </style>
   <script src="/firebase-skeleton.js" defer></script>
 </head>
@@ -341,20 +355,18 @@
   <button onclick="logout()">로그아웃</button>
 </div>
 
-<div class="card" id="myInfo" style="padding: 10px 18px; margin-bottom: 8px;">
-  로딩중...
-</div>
-
-<!-- 공동 목표 카드 -->
-<div class="card" id="rankingBox" style="display:none;">
-  <h3>상벌점 순위 TOP 3</h3>
-  <div id="overallRanking"></div>
-  <div id="gradeRanking" style="margin-top:16px;"></div>
-</div>
-
-<div class="card" id="rewardBox" style="padding: 10px 18px; margin-bottom: 8px;">
-  로딩중...
-</div>
+<nav class="score-tabs">
+  <button class="score-tab active" data-tab="lookupPanel">내 상벌점</button>
+  <button class="score-tab" data-tab="managePanel" id="manageTab" style="display:none">관리</button>
+</nav>
+<section class="score-panel active" id="lookupPanel">
+  <div class="lookup-layout">
+    <div class="card" id="myInfo">로딩중...</div>
+    <aside class="ranking-mini" id="rankingBox"><h3>상벌점 순위</h3><div id="overallRanking"></div><div id="gradeRanking" style="margin-top:10px"></div></aside>
+  </div>
+</section>
+<section class="score-panel" id="managePanel">
+  <div class="card" id="rewardBox">로딩중...</div>
 
 <!-- 학생인 경우 컨트롤 버튼들 비활성화 처리 -->
 <div class="card" style="padding: 10px 18px; margin-bottom: 8px;">
@@ -382,6 +394,7 @@
     </div>
   </div>
 </div>
+</section>
 
 <div class="footer">
   *이 시스템은 학교 내 그린마일리지와는 무관합니다.*
@@ -572,6 +585,7 @@ async function init() {
 
   /* 조회 영역은 모든 역할에 공통 제공. 관리 영역만 권한별 분리 */
   document.getElementById("rankingBox").style.display = "block";
+  if (myData.role === "president" || myData.role === "vice") document.getElementById("manageTab").style.display = "inline-block";
   if (myData.role !== "president" && myData.role !== "vice") {
     document.getElementById("selectAllBtn").closest(".card").style.display = "none";
     document.getElementById("userList").closest(".card").style.display = "none";
@@ -641,7 +655,8 @@ async function init() {
     const renderTop3 = (items) => {
       const sorted = [...items].sort((a,b) => b.score-a.score || a.id.localeCompare(b.id));
       if (!sorted.length) return "<p>순위 데이터가 없습니다.</p>";
-      return sorted.slice(0,3).map((u,i) => `<div class="user-item"><div class="user-info"><b>${i+1}위</b><span>${String(u.name||"이름 없음").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span><span>${formatScore(u.score)}</span></div></div>`).join("");
+      let previousScore=null, rank=0;
+      return sorted.map((u,i)=>{if(previousScore===null||u.score!==previousScore)rank=i+1;previousScore=u.score;return {...u,rank};}).filter(u=>u.rank<=3).map(u=>`<div class="rank-row"><span class="rank-num">${u.rank}위</span><span class="rank-name">${String(u.name||"이름 없음").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span><span class="rank-score">${formatScore(u.score)}</span></div>`).join("")||"<p>순위 데이터가 없습니다.</p>";
     };
     document.getElementById("overallRanking").innerHTML = "<strong>전체 순위</strong>" + renderTop3(rankingUsers);
     const myGrade = myData.grade ?? null;
@@ -732,6 +747,11 @@ try {
   alert("상벌점 정보를 불러오지 못했습니다.\n" + (error.message || error));
 }
 
+document.querySelectorAll(".score-tab").forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.tab;
+  document.querySelectorAll(".score-tab").forEach(tab=>tab.classList.toggle("active",tab===button));
+  document.querySelectorAll(".score-panel").forEach(panel=>panel.classList.toggle("active",panel.id===target));
+}));
 /* 트랜잭션 및 보너스 지급 함수 */
 window.claimBonus = async () => {
   if (myData.role !== "president" && myData.role !== "vice") {
