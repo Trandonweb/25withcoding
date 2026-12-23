@@ -38,7 +38,8 @@ service cloud.firestore {
       return isPresident()
         || (isVice()
           && targetId != studentId()
-          && get(/databases/$(database)/documents/users/$(targetId)).data.role != 'president');
+          && get(/databases/$(database)/documents/users/$(targetId)).data.role != 'president'
+          && get(/databases/$(database)/documents/users/$(targetId)).data.role != 'vice');
     }
 
     function canManageWcp() {
@@ -58,6 +59,11 @@ service cloud.firestore {
           canManageScore(targetId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score'])
           && request.resource.data.score is number
+        )
+        || (
+          isPresident()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['student', 'vice', 'president', 'committee_chair']
         )
         || (
           canManageWcp()
