@@ -32,14 +32,20 @@ print("안녕,", name)
 <section class="view" id="profile"><div class="card"><h2>나의 성장 기록</h2><div class="stats"><div class="stat"><b id="profileXp">0</b><small>누적 경험치</small></div><div class="stat"><b id="profileDone">0</b><small>완료한 미션</small></div><div class="stat"><b id="profileRuns">0</b><small>코드 실행 횟수</small></div></div><h3 style="margin-top:22px">습득한 능력</h3><div id="skillList" class="notice">아직 완료한 미션이 없어. 첫 번째 미션을 시작해 봐!</div><p class="muted" style="margin-top:16px">경험치는 실력의 절대적인 순위가 아니라, 내가 얼마나 꾸준히 시도했는지 보여주는 기록이야.</p></div></section>
 </main>
 <script type="module">
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 import { waitForStudentSession } from "/firebase-session.js";
 const firebaseConfig={apiKey:"AIzaSyBgOAO72ArWb8dO7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50",storageBucket:"points2026-f5e50.firebasestorage.app",messagingSenderId:"248724251417",appId:"1:248724251417:web:02d85cdc4addac98069b88"};
-const app=getApps().some(x=>x.name==="[DEFAULT]")?getApp():initializeApp(firebaseConfig);const auth=getAuth(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
 const $=id=>document.getElementById(id);
-let authSession;try{authSession=await waitForStudentSession(auth)}catch(e){$("authLoading").textContent="로그인 상태 확인 실패: "+String(e?.message||e);throw e}
-if(!authSession){location.replace("/signin?redirect=%2Fpython_learning");await new Promise(()=>{})}
+// 다른 정상 작동 페이지와 동일하게 로그인 유지 설정을 먼저 적용한다.
+let preferredPersistence=browserLocalPersistence;
+try{const savedSettings=JSON.parse(localStorage.getItem("coding_with_ramen_settings")||"{}");if(savedSettings.keepLogin===false)preferredPersistence=browserSessionPersistence}catch{}
+try{await setPersistence(auth,preferredPersistence)}catch(persistenceError){console.warn("로그인 유지 설정 적용 실패, 현재 탭 로그인으로 전환합니다.",persistenceError);await setPersistence(auth,browserSessionPersistence)}
+let authSession;
+try{authSession=await waitForStudentSession(auth)}catch(e){$("authLoading").textContent="로그인 상태 확인 실패: "+String(e?.message||e);console.error("Python Lab 인증 확인 실패",e);throw e}
+if(!authSession){location.replace("/signin/?redirect="+encodeURIComponent(location.pathname+location.search));throw new Error("유효한 Firebase 로그인 세션이 없습니다.")}
 const {studentId}=authSession;
 $("studentLabel").textContent=studentId+" 학생";$("authLoading").hidden=true;$("app").hidden=false;
 const KEY="pythonLabV3:"+studentId;
