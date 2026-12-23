@@ -131,7 +131,8 @@ input{background:#fff!important;color:var(--mg-ink)!important;border:1px solid #
 #modeScreen #modeNext:disabled{background:#b9c8bd!important;border-color:#b9c8bd!important;color:#fff!important;opacity:1!important}
 @media(max-width:560px){#modeScreen .mode-cards{gap:9px}#modeScreen .mode-card{min-height:190px;padding:15px 9px!important;border-radius:15px!important}#modeScreen .mode-card .title{font-size:17px!important}#modeScreen .mode-card .desc{font-size:12px!important}#modeScreen .mode-card .mode-detail{font-size:10px;padding:7px 8px}#modeScreen .mode-card:not(.selected)::after,#modeScreen .mode-card.selected::after{padding:7px 12px;margin-top:12px;font-size:11px}}
 @media(max-width:360px){#modeScreen .mode-cards{grid-template-columns:1fr}#modeScreen .mode-card{min-height:145px}}
-</style></head><body><div class="wrap">
+</style>  <script src="/firebase-skeleton.js" defer></script>
+</head><body><div class="wrap">
 <section id="modeScreen" class="screen"><div class="logo"> MINI GAME</div><div class="sub" id="projectShortDescription">친구 또는 컴퓨터와 다양한 미니게임 대결을 즐겨 보세요.</div><div class="cards mode-cards"><button class="card mode-card" onclick="chooseMode(this,'cpu','컴퓨터와 대전')"><span class="mode-kicker">1 PLAYER</span><div class="title">컴퓨터와 대전</div><div class="desc">AI 상대와 실력을 겨뤄 보세요.</div><span class="mode-detail">난이도 설정 가능</span></button><button class="card mode-card" onclick="chooseMode(this,'local','한 컴퓨터로 1대1')"><span class="mode-kicker">2 PLAYERS</span><div class="title">한 컴퓨터로 1대1</div><div class="desc">한 기기에서 친구와 대결하세요.</div><span class="mode-detail">키보드로 함께 플레이</span></button></div><button id="modeNext" class="next" disabled onclick="showSettings()">다음 →</button></section>
 <script>
 /* Fail-safe for the first mode-selection screen: keep its buttons usable even if a later script fails. */
