@@ -96,7 +96,7 @@ const remoteKeepLogin=myData.settings?.keepLogin;
 if(typeof remoteKeepLogin==="boolean"){
  await setPersistence(auth,remoteKeepLogin?browserLocalPersistence:browserSessionPersistence);
 }
-if(myData.role==="student"){alert("접근 권한이 없습니다.");location.replace("/admin");throw new Error("권한 없음");}
+if(myData.role!=="president"&&myData.role!=="vice"){alert("회장 또는 부회장만 접근할 수 있습니다.");location.replace("/상벌점/");throw new Error("권한 없음");}
 let allUsers=[];let selectedUsers=[];
 if(myData.role==="president"){
  document.getElementById("newRole").innerHTML=`<option value="student">학생</option><option value="vice">부회장</option><option value="president">회장</option>`;
