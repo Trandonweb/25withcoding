@@ -570,12 +570,12 @@ async function init() {
     document.getElementById("adminBtn").style.display = "inline-block";
   }
 
-  /* 일반 회원은 본인 점수와 순위만 조회 */
+  /* 조회 영역은 모든 역할에 공통 제공. 관리 영역만 권한별 분리 */
+  document.getElementById("rankingBox").style.display = "block";
   if (myData.role !== "president" && myData.role !== "vice") {
     document.getElementById("selectAllBtn").closest(".card").style.display = "none";
     document.getElementById("userList").closest(".card").style.display = "none";
     document.getElementById("scoreInput").closest(".card").style.display = "none";
-    document.getElementById("rankingBox").style.display = "block";
   }
 
   /* 상벌관리위원회장도 기존 화면을 그대로 사용하되 벌점 전용으로 제한 */
@@ -635,7 +635,7 @@ async function init() {
   document.getElementById("rewardBox").innerHTML = rewardHtml;
 
   /* 개인 화면: 전체 및 학년별 상위 3명 순위 */
-  if (myData.role !== "president" && myData.role !== "vice") {
+  {
     const rankingUsers = [];
     usersSnap.forEach(userDoc => rankingUsers.push({ id:userDoc.id, ...userDoc.data(), score:Number(userDoc.data().score || 0) }));
     const renderTop3 = (items) => {
@@ -644,7 +644,7 @@ async function init() {
       return sorted.slice(0,3).map((u,i) => `<div class="user-item"><div class="user-info"><b>${i+1}위</b><span>${String(u.name||"이름 없음").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span><span>${formatScore(u.score)}</span></div></div>`).join("");
     };
     document.getElementById("overallRanking").innerHTML = "<strong>전체 순위</strong>" + renderTop3(rankingUsers);
-    const myGrade = myData.grade ?? myData.gradeLevel ?? myData.schoolGrade ?? null;
+    const myGrade = myData.grade ?? null;
     const gradeUsers = myGrade == null ? [] : rankingUsers.filter(u => String(u.grade ?? u.gradeLevel ?? u.schoolGrade ?? "") === String(myGrade));
     document.getElementById("gradeRanking").innerHTML = `<strong>${myGrade == null ? "학년별 순위" : String(myGrade).includes("학년") ? myGrade : myGrade+"학년"} 순위</strong>` + (myGrade == null ? "<p>계정에 학년 정보가 없어 학년별 순위를 표시할 수 없습니다.</p>" : renderTop3(gradeUsers));
   }
