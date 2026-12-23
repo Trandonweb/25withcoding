@@ -32,24 +32,22 @@ print("안녕,", name)
 <section class="view" id="profile"><div class="card"><h2>나의 성장 기록</h2><div class="stats"><div class="stat"><b id="profileXp">0</b><small>누적 경험치</small></div><div class="stat"><b id="profileDone">0</b><small>완료한 미션</small></div><div class="stat"><b id="profileRuns">0</b><small>코드 실행 횟수</small></div></div><h3 style="margin-top:22px">습득한 능력</h3><div id="skillList" class="notice">아직 완료한 미션이 없어. 첫 번째 미션을 시작해 봐!</div><p class="muted" style="margin-top:16px">경험치는 실력의 절대적인 순위가 아니라, 내가 얼마나 꾸준히 시도했는지 보여주는 기록이야.</p></div></section>
 </main>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-const firebaseConfig={apiKey:"AIzaSyBgOAO72ArWb8dO7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50",storageBucket:"points2026-f5e50.firebasestorage.app",messagingSenderId:"248724251417",appId:"1:248724251417:web:02d85cdc4addac98069b88"};
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
+import { auth } from "../AI/js/firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 const $=id=>document.getElementById(id);
 
-// COBY와 동일하게 메인 Firebase Auth의 초기 상태 복원을 기다린다.
-// 페이지 진입 직후 currentUser가 잠시 null인 상태를 로그인 만료로 오인하지 않는다.
+
+// Use the exact same Auth instance as COBY.
 const authSession=await new Promise((resolve,reject)=>{
+  let unsubscribe=()=>{};
   let settled=false;
   const timeout=setTimeout(()=>{
     if(settled)return;
     settled=true;
     unsubscribe();
-    reject(new Error("Firebase 로그인 상태 확인 시간이 초과되었습니다. 네트워크와 인증 설정을 확인해주세요."));
+    reject(new Error("Firebase 인증 상태 확인 시간이 초과되었습니다."));
   },15000);
-  const unsubscribe=onAuthStateChanged(auth,user=>{
+  unsubscribe=onAuthStateChanged(auth,user=>{
     if(settled)return;
     settled=true;
     clearTimeout(timeout);
@@ -65,21 +63,16 @@ const authSession=await new Promise((resolve,reject)=>{
 });
 const studentMatch=(authSession?.email||"").match(/^(\d{5})@auth\.25withcoding\.kr$/i);
 if(!studentMatch){
-  let debug={};
-  try{debug=JSON.parse(sessionStorage.getItem("cobyAuthSigninDebug")||"{}")}catch{}
-  $("authLoading").textContent=authSession
-    ? "로그인 계정 형식을 확인할 수 없습니다. 메인 사이트에서 다시 로그인해 주세요."
-    : "로그인 세션이 확인되지 않았습니다. 메인 사이트에서 로그인한 뒤 다시 접속해 주세요.";
-  console.error("Python Lab Firebase Auth 진단",{
+  $("authLoading").innerHTML='로그인 세션을 확인하지 못했어.<br><a href="/signin/?redirect='+encodeURIComponent(location.pathname+location.search)+'" style="color:#62e6c2;text-decoration:underline">메인 사이트에서 다시 로그인하기</a>';
+  console.error("[PYTHON LAB AUTH]",{
     projectId:auth.app.options.projectId,
     appName:auth.app.name,
     currentUserPresent:Boolean(auth.currentUser),
     authUserPresent:Boolean(authSession),
-    authUserEmail:authSession?.email||null,
-    signInDebug:debug
+    emailDomain:authSession?.email?.split("@")[1]||null,
+    signInDebug:sessionStorage.getItem("cobyAuthSigninDebug")||null
   });
-  location.replace("/signin/?redirect="+encodeURIComponent(location.pathname+location.search));
-  throw new Error("유효한 Firebase 로그인 세션이 없습니다.");
+  throw new Error("유효한 학생 로그인 세션이 없습니다.");
 }
 const studentId=studentMatch[1];
 $("studentLabel").textContent=studentId+" 학생";
