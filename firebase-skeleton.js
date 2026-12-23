@@ -90,7 +90,11 @@
       markBusy(host||el);
       return;
     } else {
-      textPlaceholder(el,"medium");
+      const hint=(id+" "+(el.className||"")).toLowerCase();
+      if(/product|catalog|card-grid/.test(hint)) productGrid(el,4);
+      else if(/message|chat|room/.test(hint)) itemList(el,3);
+      else if(/list|history|record|notice|user|order|memo|idea/.test(hint)) historyList(el,3);
+      else textPlaceholder(el,"medium");
     }
     markBusy(el);
   }
