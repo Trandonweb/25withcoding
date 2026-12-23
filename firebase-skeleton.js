@@ -133,7 +133,8 @@
         if(target?.nodeType===Node.ELEMENT_NODE && target.dataset?.wcSkeleton==="1" && !target.querySelector(".wc-skeleton,.wc-skeleton-list,.wc-skeleton-card,.wc-skeleton-text,.wc-skeleton-balance,.wc-skeleton-stat,.wc-skeleton-item,.wc-skeleton-line,.wc-skeleton-chip")){
           clearBusy(target);
         }
-        for(const node of record.addedNodes) if(node.nodeType===Node.ELEMENT_NODE) { initialScan(node); scanLoadingNodes(node); }\n        if(target?.nodeType===Node.ELEMENT_NODE) scanLoadingNodes(target);
+        for(const node of record.addedNodes) if(node.nodeType===Node.ELEMENT_NODE) { initialScan(node); scanLoadingNodes(node); }
+        if(target?.nodeType===Node.ELEMENT_NODE) scanLoadingNodes(target);
       }
       if(record.type==="characterData"){
         const el=record.target.parentElement;
