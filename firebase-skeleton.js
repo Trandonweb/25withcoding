@@ -62,7 +62,7 @@
     const text = node.nodeValue.trim();
     if (!loadingText.test(text)) return;
     const parent = node.parentElement;
-    if (!parent || parent.closest("script,style,textarea,input,select,option,button,.firebase-skeleton")) return;
+    if (!parent || parent.closest("script,style,textarea,input,select,option,.firebase-skeleton")) return;
     if (parent.children.length) return;
     const inline = !listTargets.has(parent.id) &&
       !["DIV","SECTION","ARTICLE","MAIN","UL","OL"].includes(parent.tagName) &&
