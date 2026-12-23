@@ -105,12 +105,14 @@
       const rows = Math.max(1, Math.min(Number(options.rows) || 3, 5));
       element.replaceChildren(makeSkeleton(rows, options.inline === true));
       element.setAttribute("aria-busy", "true");
+      element.dataset.firebaseSkeleton = "true";
       return element;
     },
     hide(target) {
       const element = typeof target === "string" ? document.querySelector(target) : target;
       if (!element) return;
       element.removeAttribute("aria-busy");
+      delete element.dataset.firebaseSkeleton;
     }
   };
 })();
