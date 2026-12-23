@@ -41,13 +41,14 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(targetId)).data.role != 'president');
     }
 
+    function canManageWcp() {
+      return signedIn() && studentId() != ''
+        && (myUser().data.role in ['admin', 'president', 'vice', 'committee_chair']
+          || request.auth.token.get('admin', false) == true);
+    }
+
     match /users/{targetId} {
       allow get, list: if studentId() != '';
-      function canManageWcp() {
-        return signedIn() && studentId() != ''
-          && (myUser().data.role in ['admin', 'president', 'vice', 'committee_chair']
-            || request.auth.token.get('admin', false) == true);
-      }
       allow update: if (
           signedIn()
           && targetId == studentId()
@@ -307,23 +308,39 @@ service cloud.firestore {
         && request.resource.data.active == true
         && (request.resource.data.stock == null
           || (request.resource.data.stock is int && request.resource.data.stock >= 0));
-      allow update: if canManageWcp()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','price','stock','active'])
-        && request.resource.data.price is int
-        && request.resource.data.price > 0
-        && request.resource.data.price <= 100000;
+      allow update: if (
+          canManageWcp()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','price','stock','active'])
+          && request.resource.data.price is int
+          && request.resource.data.price > 0
+          && request.resource.data.price <= 100000
+        ) || (
+          signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+          && resource.data.stock is int
+          && request.resource.data.stock == resource.data.stock - 1
+          && resource.data.active == true
+        );
       allow delete: if false;
     }
 
     match /wcp_history/{historyId} {
       allow read: if studentId() != ''
         && (resource.data.studentId == studentId() || canManageWcp());
-      allow create: if canManageWcp()
-        && request.resource.data.studentId is string
-        && request.resource.data.amount is int
-        && request.resource.data.amount > 0
-        && request.resource.data.amount <= 100000
-        && request.resource.data.type in ['earn','deduct','refund','spend'];
+      allow create: if (
+          canManageWcp()
+          && request.resource.data.studentId is string
+          && request.resource.data.amount is int
+          && request.resource.data.amount > 0
+          && request.resource.data.amount <= 100000
+          && request.resource.data.type in ['earn','deduct','refund','spend']
+        ) || (
+          signedIn()
+          && request.resource.data.studentId == studentId()
+          && request.resource.data.type == 'spend'
+          && request.resource.data.amount is int
+          && request.resource.data.amount > 0
+        );
       allow update, delete: if false;
     }
 
