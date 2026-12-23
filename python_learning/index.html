@@ -1,395 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#27ae60"><title>파이썬 공부하기 | 코딩과 함께라면</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Python Lab | 코딩과 함께라면</title>
 <link rel="icon" href="/logo1.png">
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/darcula.min.css">
 <style>
-:root{--green:#27ae60;--green-dark:#16834a;--bg:#f3f6f3;--surface:#fff;--text:#17231b;--muted:#718076;--line:#dfe8e1;--soft:#e8f7ed;--shadow:0 18px 50px rgba(25,65,39,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}body.dark{--bg:#111713;--surface:#1b241e;--text:#edf5ef;--muted:#a4b2a8;--line:#34443a;--soft:#243b2c;--shadow:0 18px 50px rgba(0,0,0,.2)}
-a{color:inherit;text-decoration:none}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px);background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:10px;font-weight:900}.brand img{width:34px;height:34px;object-fit:contain}.top-right{display:flex;gap:12px;align-items:center;font-size:13px;font-weight:800}.top-right a{padding:9px 13px;border:1px solid var(--line);border-radius:11px}
-.wrap{width:min(1160px,92%);margin:0 auto;padding:36px 0 70px}.hero{position:relative;overflow:hidden;padding:clamp(26px,5vw,54px);border-radius:28px;background:linear-gradient(125deg,#153c27,#247849);color:white;box-shadow:0 22px 55px rgba(18,70,39,.18)}.hero:after{content:"</>";position:absolute;right:5%;bottom:-35px;font-size:clamp(110px,22vw,230px);font-weight:950;letter-spacing:-.12em;color:#fff;opacity:.09}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:900;color:#a9f0c0}.hero h1{position:relative;z-index:1;margin:13px 0 10px;font-size:clamp(34px,6vw,58px);letter-spacing:-.06em;line-height:1.1}.hero p{position:relative;z-index:1;margin:0;max-width:620px;color:#d9eee0;line-height:1.8;font-size:14px}.stats{position:relative;z-index:1;display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.stat{min-width:112px;padding:12px 15px;border:1px solid #ffffff35;border-radius:14px;background:#ffffff12}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:#d5ecdc}
-.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}.roadmap{padding:20px;position:sticky;top:88px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 15px;font-size:16px}.progress-track{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .3s}.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:8px 0 18px}.chapter{margin:18px 0 8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.13em}.lesson{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 10px;border:0;border-radius:12px;background:transparent;color:var(--text);cursor:pointer;font:inherit}.lesson:hover,.lesson.active{background:var(--soft)}.lesson.locked{opacity:.4;cursor:not-allowed}.lesson-num{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--green-dark);font-size:12px;font-weight:900;flex:none}.lesson.active .lesson-num{background:var(--green);color:#fff}.lesson-info{min-width:0;flex:1}.lesson-info b{display:block;font-size:12px}.lesson-info small{color:var(--muted);font-size:10px}.lesson-check{color:var(--green);font-weight:900}
-.workspace{min-width:0}.lesson-head{padding:24px 26px;margin-bottom:16px}.tag{display:inline-flex;padding:5px 9px;border-radius:99px;background:var(--soft);color:var(--green-dark);font-size:10px;font-weight:900}.lesson-head h2{margin:12px 0 6px;font-size:clamp(23px,4vw,34px);letter-spacing:-.05em}.lesson-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}.lesson-body{padding:24px 26px}.explain{padding:16px 18px;border-radius:14px;background:var(--soft);line-height:1.8;font-size:13px;margin-bottom:20px}.explain strong{color:var(--green-dark)}.code-label{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:12px;font-weight:900}.code-label small{color:var(--muted);font-weight:600}.editor{width:100%;min-height:210px;resize:vertical;padding:17px;border:1px solid #293b30;border-radius:14px;background:#101a14;color:#d8f6df;font:13px/1.8 "Cascadia Code",Consolas,monospace;tab-size:4;outline:none}.editor:focus{border-color:var(--green);box-shadow:0 0 0 3px #27ae6022}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:11px;padding:12px 17px;background:var(--green);color:white;font-size:12px;font-weight:900;cursor:pointer}.btn:hover{filter:brightness(.94)}.btn.secondary{background:var(--soft);color:var(--green-dark)}.btn:disabled{opacity:.5;cursor:wait}.output{min-height:76px;padding:15px;border-radius:13px;background:#101a14;color:#c9e8d0;font:12px/1.7 "Cascadia Code",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.feedback{margin-top:12px;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.7;display:none}.feedback.show{display:block}.feedback.good{background:#e5f7eb;color:#176c39}.feedback.bad{background:#fff2df;color:#8a5010}body.dark .feedback.good{background:#203d2a;color:#a6e8b9}body.dark .feedback.bad{background:#49371f;color:#ffd49a}
-.hint{margin-top:18px;color:var(--muted);font-size:11px;line-height:1.7}.complete-banner{display:none;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:13px}.complete-banner.show{display:block}.next-row{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
-.loading{padding:70px 20px;text-align:center;color:var(--muted)}.loading b{display:block;color:var(--text);margin-bottom:8px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.roadmap{position:static}.roadmap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.chapter{grid-column:1/-1}.lesson-head,.lesson-body{padding:20px}.wrap{padding-top:20px}}@media(max-width:480px){.roadmap-list{grid-template-columns:1fr}.top{padding:0 4%;height:62px}.top-right{font-size:11px}.hero{border-radius:20px}.stat{min-width:90px}.editor{min-height:190px}}
-
-/* PYTHON ADVENTURE */
-#app>.hero,#app>.layout{display:none}.game-mode{display:block}
-.game-mode{margin-top:22px}.game-hero{padding:25px;border-radius:22px;background:linear-gradient(120deg,#172f26,#315b3c);color:#fff;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.game-hero h2{font-size:clamp(25px,4vw,38px);margin:5px 0}.game-hero p{color:#d2e6d6;margin:0;font-size:13px;line-height:1.7}.game-kicker{font-size:10px;letter-spacing:.16em;font-weight:900;color:#a9e5b6}.game-hud{display:flex;gap:8px;flex-wrap:wrap}.game-chip{padding:10px 13px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff12;min-width:88px}.game-chip b{display:block;font-size:19px}.game-chip small{font-size:10px;color:#d3e8d8}.game-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:16px;margin-top:16px;align-items:start}.game-card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:19px;box-shadow:var(--shadow);min-width:0}.game-card h3{margin:0 0 13px;font-size:16px}.world-map{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.world-zone{min-height:118px;border:1px solid var(--line);border-radius:15px;padding:13px;text-align:left;background:var(--bg);color:var(--text);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}.world-zone:disabled{opacity:.45;cursor:not-allowed}.world-zone.active{border:2px solid var(--green);background:var(--soft)}.world-zone span{font-size:27px}.world-zone b{font-size:12px}.world-zone small{font-size:10px;color:var(--muted)}.quest-list{display:grid;gap:9px}.quest{border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;gap:11px;align-items:center;background:var(--surface)}.quest.active{border-color:var(--green);background:var(--soft)}.quest-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:var(--bg);font-size:20px;flex:none}.quest-copy{flex:1;min-width:0}.quest-copy b{display:block;font-size:12px}.quest-copy small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.quest-state{font-size:10px;font-weight:900;color:var(--green-dark)}.quest-detail{margin-top:14px;padding:16px;border-radius:15px;background:var(--bg);border:1px solid var(--line)}.quest-detail h4{margin:0 0 7px;font-size:15px}.quest-detail p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 10px}.quest-editor{width:100%;min-height:145px;padding:14px;border:1px solid #293b30;border-radius:12px;background:#101a14;color:#d8f6df;font:12px/1.75 Consolas,monospace;resize:vertical}.quest-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.game-btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green);color:#fff;font-size:11px;font-weight:900;cursor:pointer}.game-btn.alt{background:var(--soft);color:var(--green-dark)}.game-btn:disabled{opacity:.5;cursor:wait}.quest-output{white-space:pre-wrap;min-height:48px;margin-top:10px;padding:12px;border-radius:11px;background:#101a14;color:#d8f6df;font:11px/1.7 Consolas,monospace;overflow-wrap:anywhere}.game-note{font-size:11px;line-height:1.65;color:var(--muted);margin-top:9px}.game-side{display:grid;gap:16px}.player-card{display:flex;gap:13px;align-items:center}.player-avatar{width:62px;height:62px;display:grid;place-items:center;border-radius:18px;background:var(--soft);font-size:35px}.player-card b{font-size:14px}.player-card small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.stat-bars{display:grid;gap:9px;margin-top:15px}.stat-line{display:flex;justify-content:space-between;font-size:11px}.stat-line span{color:var(--muted)}.shop-list,.bag-list{display:grid;gap:8px}.shop-item{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}.shop-item .item-emoji{font-size:23px;width:32px;text-align:center}.shop-item .item-copy{flex:1;min-width:0}.shop-item b{font-size:11px;display:block}.shop-item small{font-size:10px;color:var(--muted)}.shop-item button{white-space:nowrap}.inventory-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}.inventory-item:last-child{border:0}.game-toast{padding:11px 13px;border-radius:11px;background:var(--soft);color:var(--green-dark);font-size:11px;line-height:1.6;display:none}.game-toast.show{display:block}.game-tabs{display:flex;gap:7px;margin-bottom:12px}.game-tab{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 11px;border-radius:9px;font-size:10px;font-weight:900;cursor:pointer}.game-tab.active{background:var(--soft);border-color:var(--green);color:var(--green-dark)}.game-hidden{display:none!important}
-@media(max-width:850px){.game-grid{grid-template-columns:1fr}.game-side{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.world-map{grid-template-columns:repeat(2,1fr)}.game-side{grid-template-columns:1fr}.game-hero{padding:20px}.game-chip{min-width:75px}.game-card{padding:15px}}
-
-/* CODE REALM */
-#app>.hero,#app>.layout,#pythonAdventure{display:none!important}
-#realmGame{display:block;color:#eaf1f5;margin-top:0}
-#realmGame *{box-sizing:border-box}
-.r-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,42px);border:1px solid #344d59;border-radius:22px;background:radial-gradient(circle at 80% 15%,#3b6373 0,transparent 34%),linear-gradient(120deg,#101c29,#1d3442 55%,#172631);color:#f2f7fa;box-shadow:0 24px 55px #07131d55}
-.r-hero:after{content:"CODE / RIFT";position:absolute;right:20px;bottom:-18px;font:950 clamp(42px,9vw,110px)/1 system-ui;letter-spacing:-.08em;color:#ffffff09;pointer-events:none}
-.r-kicker{font:900 10px/1.4 ui-monospace,monospace;letter-spacing:.2em;color:#83d7e7}
-.r-hero h1{position:relative;z-index:1;margin:10px 0 8px;font-size:clamp(30px,5vw,50px);letter-spacing:-.055em}
-.r-hero p{position:relative;z-index:1;max-width:650px;margin:0;color:#c2d5de;font-size:13px;line-height:1.8}
-.r-hud{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
-.r-hud-chip{min-width:105px;padding:10px 13px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0c}
-.r-hud-chip b{display:block;font-size:18px}.r-hud-chip small{font-size:10px;color:#aec5d0}
-.r-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.65fr);gap:16px;margin-top:16px;align-items:start}
-.r-main,.r-side{display:grid;gap:16px;min-width:0}
-.r-card{padding:18px;border:1px solid #304653;border-radius:18px;background:linear-gradient(150deg,#1a2a35,#15232c);box-shadow:0 16px 40px #07131d44;color:#eaf1f5;min-width:0}
-.r-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.r-card h2,.r-card h3{margin:0;font-size:16px;letter-spacing:-.02em}
-.r-muted{color:#9fb3bd;font-size:11px;line-height:1.7}
-.r-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.r-mode{display:flex;align-items:center;gap:11px;min-height:76px;padding:12px;border:1px solid #344b57;border-radius:13px;background:#101d26;color:#eaf1f5;text-align:left;cursor:pointer;transition:.16s}
-.r-mode:hover{transform:translateY(-2px);border-color:var(--mode)}
-.r-mode.active{border:1px solid var(--mode);background:linear-gradient(110deg,color-mix(in srgb,var(--mode) 16%,#14232d),#14232d);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mode) 30%,transparent)}
-.r-mode-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff0c;color:var(--mode);font-size:23px;flex:none}
-.r-mode-copy{min-width:0;flex:1}.r-mode-copy b{display:block;font-size:12px}.r-mode-copy small{display:block;margin-top:4px;color:#9fb3bd;font-size:10px;line-height:1.5}
-.r-mode-go{font-size:24px;color:var(--mode)}
-.r-objective{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px 14px;border:1px solid #344b57;border-radius:12px;background:#0e1a22}
-.r-objective span{font-size:11px;color:#9fb3bd}.r-objective b{font-size:12px}
-.r-btn{border:1px solid #73d4e6;border-radius:10px;padding:11px 16px;background:linear-gradient(110deg,#237d91,#2d9eaa);color:#fff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 7px 20px #07131d55}
-.r-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
-.r-btn.secondary{border-color:#425b67;background:#243945;color:#d9e7ed;box-shadow:none}
-.r-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.r-arena-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.r-arena-head b{font-size:15px}.r-arena-head small{display:block;color:#9fb3bd;font-size:10px;margin-top:4px}
-.r-arena-wrap{position:relative;overflow:hidden;border:1px solid #3a5360;border-radius:15px;background:#101c25}
-#realmCanvas{display:block;width:100%;height:auto;aspect-ratio:1000/540;touch-action:none}
-.r-arena-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-.r-key{display:inline-flex;align-items:center;gap:5px;color:#a9bec8;font-size:10px}
-.r-key kbd{padding:4px 7px;border:1px solid #506774;border-radius:5px;background:#0e1921;color:#e5f2f6;font:800 10px ui-monospace,monospace}
-.r-side-profile{display:flex;align-items:center;gap:12px}
-.r-avatar{display:grid;place-items:center;width:55px;height:55px;border:1px solid #52727f;border-radius:16px;background:linear-gradient(145deg,#284a58,#172b36);font-size:29px}
-.r-side-profile b{font-size:13px}.r-side-profile small{display:block;color:#9fb3bd;font-size:10px;margin-top:4px}
-.r-stat-list{display:grid;gap:11px;margin-top:16px}
-.r-stat{display:flex;justify-content:space-between;gap:10px;font-size:11px}.r-stat span{color:#9fb3bd}
-.r-record{margin-top:14px;padding:11px;border-radius:10px;background:#101d26;color:#9fb3bd;font-size:10px;line-height:1.7}
-.r-bag{display:grid;gap:8px;margin-top:12px}
-.r-bag-item{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #304653;border-radius:10px;background:#101d26}
-.r-item-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#263c48;color:#9fe6f0;font-size:18px;flex:none}
-.r-bag-item b{display:block;font-size:10px}.r-bag-item small{display:block;margin-top:3px;color:#9fb3bd;font-size:9px}
-.r-empty{padding:14px;text-align:center;color:#8299a4;font-size:10px}
-.r-toast{display:none;padding:10px 12px;border:1px solid #3b6774;border-radius:10px;background:#173441;color:#b8eff7;font-size:11px;line-height:1.6}
-.r-toast.show{display:block}
-.r-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:#050b10d9;backdrop-filter:blur(8px);overflow:auto}
-.r-modal.hidden,.hidden{display:none!important}
-.r-modal-box{width:min(900px,100%);max-height:min(92vh,900px);overflow:auto;padding:22px;border:1px solid #45616e;border-radius:20px;background:linear-gradient(145deg,#1b2e39,#101c25);color:#edf5f8;box-shadow:0 30px 100px #000b}
-.r-modal-box.narrow{width:min(650px,100%)}
-.r-modal-eyebrow{font:900 10px ui-monospace,monospace;letter-spacing:.18em;color:#7ed6e5}
-.r-modal-box h2{margin:9px 0 6px;font-size:clamp(23px,4vw,32px);letter-spacing:-.04em}
-.r-modal-desc{margin:0 0 17px;color:#a9bec8;font-size:12px;line-height:1.7}
-.r-loot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.r-loot-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:220px;padding:15px 10px;border:1px solid var(--grade);border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--grade) 13%,#172630),#101b24 65%);color:#edf5f8;cursor:pointer;transition:.16s}
-.r-loot-card:hover:not(:disabled){transform:translateY(-5px);box-shadow:0 10px 30px color-mix(in srgb,var(--grade) 25%,transparent)}
-.r-loot-card.disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed}
-.r-loot-card.pending{outline:3px solid #f6d18c;outline-offset:3px;box-shadow:0 0 0 6px #f6d18c22,0 12px 34px #f6d18c35;transform:translateY(-4px)}
-.r-loot-confirm{margin-top:10px;padding:5px 8px;border-radius:999px;background:#f6d18c18;color:#f6d18c;font-size:9px;font-weight:900;letter-spacing:.02em}
-.r-loot-grade{font-size:13px;font-weight:950;color:var(--grade)}
-.r-loot-rarity{margin-top:3px;font:900 9px ui-monospace,monospace;letter-spacing:.13em;color:var(--grade)}
-.r-loot-icon{display:grid;place-items:center;width:64px;height:64px;margin:13px 0 10px;border:1px solid color-mix(in srgb,var(--grade) 60%,transparent);border-radius:18px;background:color-mix(in srgb,var(--grade) 14%,#0d1820);color:var(--grade);font-size:34px;text-shadow:0 0 18px var(--grade)}
-.r-loot-card b{font-size:12px;text-align:center}.r-loot-card small{margin-top:6px;color:#a9bec8;font-size:10px;text-align:center;line-height:1.5}
-.r-loot-stage{margin-top:auto;padding-top:12px;color:#d7e4e9;font-size:9px}
-.r-cross{position:absolute;inset:0;display:grid;place-items:center;color:#ff687e;font-size:100px;font-weight:300;text-shadow:0 0 25px #ff687e;z-index:2;pointer-events:none}
-.r-challenge-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
-.r-grade-pill{padding:7px 10px;border:1px solid #52717e;border-radius:8px;background:#132630;color:#8fe2ed;font-size:11px;font-weight:900}
-.r-attempt-pill{padding:7px 10px;border:1px solid #735d43;border-radius:8px;background:#30291e;color:#f4cf91;font-size:11px;font-weight:900}
-.r-challenge-prompt{padding:15px;border:1px solid #39535f;border-radius:12px;background:#0d1a23;color:#e7f0f4;font-size:13px;line-height:1.8;white-space:pre-wrap}
-.r-options{display:grid;gap:8px;margin-top:14px}
-.r-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #3a5360;border-radius:10px;background:#142630;color:#e7f0f4;text-align:left;font:12px/1.6 ui-monospace,monospace;cursor:pointer;overflow-wrap:anywhere}
-.r-option:hover{border-color:#75d5e5;background:#1b3541}
-.r-option kbd{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#294653;color:#a9ecf3;flex:none}
-.r-code{display:block;width:100%;min-height:180px;margin-top:14px;padding:15px;border:1px solid #48616c;border-radius:12px;background:#09151c;color:#c8f4dd;font:13px/1.8 ui-monospace,Consolas,monospace;resize:vertical;tab-size:4;outline:none}
-.r-code:focus{border-color:#73d4e6;box-shadow:0 0 0 3px #73d4e622}
-.r-code-foot{margin-top:7px;color:#829ba6;font-size:9px}
-.r-challenge-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.r-feedback{display:none;margin-top:12px;padding:12px;border-radius:10px;font-size:11px;line-height:1.7}
-.r-feedback.show{display:block}.r-feedback.good{border:1px solid #39795d;background:#163629;color:#a8ebc5}.r-feedback.bad{border:1px solid #7c5743;background:#35251d;color:#ffd0a2}
-.r-hints{display:grid;gap:6px;margin-top:10px}
-.r-hint-line{padding:9px 11px;border-left:2px solid #6ccedf;border-radius:0 8px 8px 0;background:#102630;color:#c3eaf0;font-size:10px;line-height:1.6}
-.r-success-item{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #526c78;border-radius:13px;background:#12252e}
-.r-success-icon{display:grid;place-items:center;width:55px;height:55px;border-radius:14px;background:#263d49;color:#f1d08a;font-size:30px}
-.r-success-item b{display:block;font-size:14px}.r-success-item small{display:block;margin-top:5px;color:#a9bec8;font-size:10px}
-.r-success-reward{margin-top:12px;color:#9be6c3;font-size:12px;font-weight:900}
-.r-modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
-@media(max-width:850px){.r-layout{grid-template-columns:1fr}.r-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.r-modes{grid-template-columns:1fr}.r-loot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r-side{grid-template-columns:1fr}.r-card{padding:14px}.r-modal{padding:8px}.r-modal-box{padding:16px}.r-loot-card{min-height:195px}.r-hero{border-radius:16px}}
-
-
-/* FULLSCREEN GAME EXPERIENCE */
-html,body{width:100%;min-height:100%;overflow-x:hidden}
-body{background:#080e16!important;color:#edf5fa}
-body>.top,body>.wrap,body>header.top{display:none!important}
-#app{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:100vh}
-#realmGame{position:relative;display:block!important;width:100%;min-height:100vh;margin:0!important;padding:0!important;overflow:hidden;background:radial-gradient(ellipse at 70% 35%,#17364a 0%,#0b1925 43%,#070c14 100%);color:#edf5fa}
-#realmGame .r-hero,#realmGame .r-side,#realmGame .r-toast{display:none!important}
-.r-game-topbar{position:absolute;z-index:30;top:0;left:0;right:0;height:64px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bceaff16;background:#07111dbb;backdrop-filter:blur(14px)}
-.r-home-link{font:900 12px/1 ui-monospace,monospace;letter-spacing:.12em;color:#dff6ff;text-decoration:none}.r-home-link span{margin-left:10px;color:#78cce2;font:700 11px system-ui}
-.r-top-actions{display:flex;gap:8px}.r-top-btn{border:1px solid #8bc8df44;background:#102333;color:#dff5ff;border-radius:9px;padding:9px 13px;font-weight:800;font-size:11px;cursor:pointer}
-.r-start-screen{position:relative;min-height:100svh;display:flex;align-items:center;padding:100px clamp(24px,9vw,130px) 70px;overflow:hidden;background:radial-gradient(ellipse at 75% 48%,#1c5065a8 0,transparent 36%),linear-gradient(115deg,#07111c 0%,#102536 52%,#0a1722 100%)}
-.r-start-screen:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#9edcf20b 1px,transparent 1px),linear-gradient(90deg,#9edcf20b 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,#000 50%,#000)}
-.r-start-copy{position:relative;z-index:2;width:min(610px,58%)}.r-start-title{margin:18px 0 20px;font:1000 clamp(64px,10vw,132px)/.78 system-ui,sans-serif;letter-spacing:-.085em;color:#f4fbff;text-shadow:0 12px 60px #0008}.r-start-title span{color:#70d9ed;text-shadow:0 0 38px #42c9e755}.r-start-copy p{font-size:clamp(14px,1.5vw,18px);line-height:1.9;color:#b9d0dc;margin:0 0 25px}.r-start-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:#88aebb;font-size:10px;font-weight:800;letter-spacing:.04em}.r-start-meta i{width:4px;height:4px;border-radius:50%;background:#69d6ec}.r-start-button{display:flex;align-items:center;justify-content:space-between;gap:70px;margin-top:34px;padding:17px 22px;min-width:220px;border:1px solid #a8f1ff;border-radius:10px;background:linear-gradient(105deg,#65d9ec,#b4f4f4);color:#071721;font-size:15px;font-weight:1000;cursor:pointer;box-shadow:0 12px 40px #39c8e533;transition:.18s}.r-start-button:hover{transform:translateY(-3px);box-shadow:0 18px 50px #39c8e566}.r-start-button span{font-size:22px}.r-start-foot{margin-top:28px;color:#5f8595;font:800 9px ui-monospace,monospace;letter-spacing:.2em}.r-start-bottom{position:absolute;bottom:22px;left:clamp(24px,4vw,54px);right:clamp(24px,4vw,54px);display:flex;justify-content:space-between;color:#547486;font:800 9px ui-monospace,monospace;letter-spacing:.13em}
-.r-start-art{position:absolute;right:5%;top:50%;width:min(48vw,650px);aspect-ratio:1;transform:translateY(-48%);display:grid;place-items:center;pointer-events:none}.r-start-art:before,.r-start-art:after{content:"";position:absolute;width:75%;height:75%;border:1px solid #65d8ed22;border-radius:50%;box-shadow:0 0 70px #36a9c51c,inset 0 0 70px #36a9c51c}.r-start-art:after{width:54%;height:54%;border-color:#b5e9ff35;transform:rotateX(68deg) rotate(25deg)}.r-orbit{position:absolute;border:1px solid #75d9eb4a;border-radius:50%;width:95%;height:35%;transform:rotate(-32deg)}.orbit-two{width:90%;height:55%;transform:rotate(55deg);border-color:#b8d8f533}.r-core{width:28%;aspect-ratio:1;display:grid;place-items:center;border:1px solid #b8f5ff9c;border-radius:28%;transform:rotate(45deg);background:linear-gradient(145deg,#285f76,#0a1d2b);box-shadow:0 0 35px #5be0f588,0 0 120px #2ca8d355,inset 0 0 30px #b6f4ff55;color:#c8faff;font-size:clamp(48px,7vw,90px);text-shadow:0 0 25px #7deaff}.r-shard{position:absolute;color:#a9f3ff;text-shadow:0 0 20px #66dfffa8;font-size:clamp(26px,4vw,48px)}.shard-one{top:16%;right:20%}.shard-two{bottom:17%;left:19%;color:#e3c8ff}.shard-three{top:47%;left:7%;color:#f4d58c}
-.r-layout{display:block!important;margin:0!important}.r-main{display:block!important}.r-card{background:#102332!important;border-color:#315366!important;color:#edf7fa!important}
-#rSelectPanel{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 28px));max-height:min(82svh,760px);overflow:auto;padding:24px;background:linear-gradient(150deg,#172f40,#0d1c29)!important;box-shadow:0 30px 120px #000b;border-radius:20px}
-#rSelectPanel:not(.hidden):before{content:"";position:fixed;z-index:-1;inset:-100vh -100vw;background:#02070dcc;backdrop-filter:blur(8px)}
-.r-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.r-mode{min-height:86px;background:#0b1a26;border-color:#345467}.r-mode.active{background:#183b4b;border-color:#70d9ed;box-shadow:0 0 0 1px #70d9ed55}.r-objective{background:#0a1b27;border-color:#35586a}
-#rArenaPanel{position:fixed;z-index:22;inset:64px 0 0;border:0!important;border-radius:0!important;padding:14px clamp(10px,2vw,28px)!important;background:#07111c!important;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-#rArenaPanel.hidden{display:none!important}.r-arena-head{flex:none}.r-arena-wrap{flex:1;min-height:0;height:auto!important;max-height:none!important}.r-arena-wrap canvas{width:100%;height:100%;display:block;object-fit:contain;border-radius:14px}.r-arena-controls{flex:none}
-.r-profile-scrim{position:fixed;z-index:60;inset:0;display:grid;place-items:center;padding:16px;background:#020811c9;backdrop-filter:blur(8px)}.r-profile-scrim.hidden{display:none!important}.r-profile-pop{position:relative;width:min(430px,100%);max-height:85svh;overflow:auto;padding:25px;border:1px solid #416578;border-radius:18px;background:linear-gradient(145deg,#193548,#0d1d2a);box-shadow:0 30px 100px #000b}.r-pop-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#dff7ff;font-size:27px;cursor:pointer}.r-profile-subtitle{margin:18px 0 8px;color:#a8d7e4;font-size:12px;font-weight:900}
-.r-modal{z-index:70!important}.r-modal-box{max-height:88svh;overflow:auto}
-@media(max-width:760px){.r-start-screen{padding:100px 24px 75px;align-items:flex-end}.r-start-copy{width:100%;padding-bottom:35px}.r-start-title{font-size:clamp(62px,17vw,100px)}.r-start-art{width:82vw;right:-18%;top:32%;opacity:.58}.r-start-copy p{font-size:13px}.r-start-meta{max-width:300px;line-height:1.8}.r-start-bottom{font-size:7px}.r-modes{grid-template-columns:1fr}.r-mode{min-height:68px}#rSelectPanel{padding:17px;max-height:86svh}#rArenaPanel{inset:58px 0 0;padding:8px!important}.r-game-topbar{height:58px}.r-top-btn{padding:8px 10px}.r-arena-controls{font-size:10px;flex-wrap:wrap}}
-@media(max-height:650px) and (min-width:761px){.r-start-title{font-size:76px}.r-start-art{width:42vw}.r-start-screen{padding-top:80px}.r-start-button{margin-top:18px}}
-
-/* TEXTBOOK ROADMAP + PYTHON EDITOR */
-.r-curriculum-wrap{margin:0 0 17px;padding:12px 12px 10px;border:1px solid #345463;border-radius:12px;background:#091923}
-.r-curriculum-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#d9f3f7;font-size:11px}
-.r-curriculum-head span{color:#78b9c8;font-size:9px;font-weight:800}
-.r-curriculum-track{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#477789 #102632}
-.r-curriculum-node{position:relative;flex:0 0 86px;min-height:54px;padding:7px 6px;border:1px solid #304c5b;border-radius:9px;background:#10232f;color:#7893a0;text-align:center}
-.r-curriculum-node b{display:block;font:900 9px/1.3 system-ui}.r-curriculum-node small{display:block;margin-top:4px;font-size:8px;line-height:1.2}
-.r-curriculum-node.done{border-color:#3d9477;background:#12372e;color:#9ce7c6}
-.r-curriculum-node.current{border-color:#75dff0;background:#163c4c;color:#e1fbff;box-shadow:0 0 0 1px #75dff044,0 0 18px #50cce522}
-.r-curriculum-node.current:before{content:"진행 중";display:block;margin-bottom:4px;color:#8deeff;font-size:7px;font-weight:1000}
-.r-code{min-height:230px;resize:vertical;white-space:pre;overflow:auto;tab-size:4;line-height:1.65;letter-spacing:0;word-spacing:normal;ime-mode:normal;user-select:text;-webkit-user-select:text;touch-action:pan-y}
-#rChallengeModal .r-modal-box{width:min(900px,calc(100vw - 28px));max-width:900px}
-#rChallengeModal .r-code{min-height:clamp(220px,34vh,390px)}
-@media(max-width:600px){.r-curriculum-node{flex-basis:78px}.r-curriculum-wrap{padding:9px}.r-code{min-height:190px}}
-
-/* PYTHON IDE — PyCharm-inspired Darcula */
-.r-ide-shell{display:grid;grid-template-columns:174px minmax(0,1fr);margin-top:14px;overflow:hidden;border:1px solid #45494a;border-radius:12px;background:#2b2b2b}
-.r-ide-sidebar{padding:11px 8px;background:#252526;border-right:1px solid #414345;min-width:0}
-.r-ide-side-title,.r-ide-modules-title{padding:3px 7px 9px;color:#a9b7c6;font-size:9px;font-weight:900;letter-spacing:.1em}
-.r-ide-file{display:flex;gap:7px;padding:8px 7px;border-radius:5px;background:#37373d;color:#e6e6e6;font:11px ui-monospace,monospace}.r-ide-file span{color:#e8c46a}
-.r-ide-modules{display:grid;gap:4px;margin-top:16px}.r-ide-module{width:100%;padding:7px;border:0;border-radius:5px;background:transparent;color:#c9d1d9;text-align:left;font:10px ui-monospace,monospace;cursor:pointer}.r-ide-module:hover{background:#37373d;color:#fff}.r-ide-module b{color:#e6c07b}
-.r-ide-main{min-width:0;background:#2b2b2b}.r-ide-toolbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 11px;border-bottom:1px solid #414345;background:#313335;color:#a9b7c6;font-size:9px}.r-ide-toolbar strong{color:#e6e6e6}
-.r-ide-editor .CodeMirror{height:clamp(230px,34vh,390px);background:#2b2b2b;color:#a9b7c6;font:13px/1.65 'JetBrains Mono',Consolas,monospace}
-.r-ide-editor .CodeMirror-gutters{background:#313335;border-right:1px solid #414345}.r-ide-editor .CodeMirror-linenumber{color:#606366;padding:0 9px 0 5px}.r-ide-editor .CodeMirror-cursor{border-left:2px solid #f0f0f0}.r-ide-editor .CodeMirror-selected{background:#214283!important}.r-ide-editor .CodeMirror-activeline-background{background:#323537}
-.r-ide-editor .cm-keyword{color:#cc7832!important}.r-ide-editor .cm-string,.r-ide-editor .cm-string-2{color:#6a8759!important}.r-ide-editor .cm-number{color:#6897bb!important}.r-ide-editor .cm-builtin{color:#9876aa!important}.r-ide-editor .cm-def{color:#ffc66d!important}.r-ide-editor .cm-comment{color:#808080!important;font-style:italic}.r-ide-editor .cm-operator{color:#a9b7c6!important}
-.r-ide-console{border-top:1px solid #414345;background:#252526}.r-ide-console-head{padding:7px 11px;color:#a9b7c6;font-size:9px;font-weight:900;letter-spacing:.08em}.r-ide-console pre{min-height:40px;max-height:110px;overflow:auto;margin:0;padding:8px 11px 11px;color:#a9b7c6;font:11px/1.6 ui-monospace,monospace;white-space:pre-wrap}.r-ide-console pre:empty:before{content:"코드를 실행하면 결과가 여기에 표시됩니다.";color:#70777e}
-@media(max-width:600px){.r-ide-shell{grid-template-columns:112px minmax(0,1fr)}.r-ide-sidebar{padding:8px 5px}.r-ide-module{font-size:9px;padding:7px 4px}.r-ide-editor .CodeMirror{font-size:12px;height:250px}}
-
-#app[hidden]{display:none!important}#app:not([hidden]){display:block!important}#realmGame .r-start-screen:not(.hidden){display:flex!important}
-
-/* PYCHARM DAR CULA VISUAL PASS */
-#realmGame{color:#a9b7c6}
-.r-hero{background:linear-gradient(125deg,#2b2b2b,#35383b 58%,#252629);border-color:#55585c;box-shadow:0 18px 42px #0005}
-.r-kicker,.r-modal-eyebrow{color:#a9b7c6}
-.r-hero p,.r-muted,.r-arena-head small,.r-side-profile small,.r-stat span,.r-record{color:#a9b7c6}
-.r-card,.r-modal-box,.r-profile-pop{background:#3c3f41;border-color:#55585c;color:#a9b7c6;box-shadow:0 14px 34px #0004}
-.r-mode,.r-objective,.r-record,.r-bag-item,.r-ide-sidebar,.r-ide-console,.r-ide-toolbar,.r-ide-modules,.r-arena-wrap{background:#2b2b2b;border-color:#55585c;color:#a9b7c6}
-.r-mode:hover{border-color:#6897bb}
-.r-mode.active{background:#35434e;border-color:#6897bb;box-shadow:inset 0 0 0 1px #6897bb55}
-.r-mode-copy small,.r-loot-card small,.r-modal-desc{color:#a9b7c6}
-.r-btn{background:#4b6e8a;border-color:#6897bb;color:#fff;box-shadow:0 5px 14px #0004}
-.r-btn.secondary,.r-top-btn,.r-game-tab{background:#45494c;border-color:#62676b;color:#c5d0da}
-.r-btn:hover,.r-top-btn:hover{filter:brightness(1.13)}
-.r-start-screen{background:linear-gradient(130deg,#2b2b2b,#3c3f41 58%,#252629);border-color:#55585c}
-.r-start-title span{color:#a9b7c6}
-.r-start-button{background:#4b6e8a;color:#fff}
-.r-start-meta,.r-start-foot,.r-start-bottom{color:#a9b7c6}
-.r-arena-wrap{border-color:#62676b}
-.r-key,.r-key kbd{color:#c5d0da}
-.r-key kbd{background:#2b2b2b;border-color:#62676b}
-.r-road-card{display:grid;grid-template-columns:auto minmax(90px,1fr);gap:7px 14px;align-items:center;margin:0 0 14px;padding:13px 15px;border:1px solid #62676b;border-radius:12px;background:#2b2b2b}
-.r-road-card b{display:block;color:#c5d0da;font-size:13px}.r-road-card small{display:block;color:#8f9ca8;font:9px ui-monospace,monospace;letter-spacing:.1em;margin-top:3px}
-.r-road-track{height:8px;border-radius:99px;background:#45494c;overflow:hidden}.r-road-track i{display:block;width:50%;height:100%;background:#6897bb;border-radius:99px}
-.r-road-card>span{grid-column:1/-1;color:#a9b7c6;font-size:10px}
-.r-weapon-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:2px 0 8px}.r-weapon-heading b{font-size:12px;color:#c5d0da}.r-weapon-heading small{font-size:10px;color:#8f9ca8}
-.r-weapons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.r-weapon{display:grid;justify-items:center;gap:5px;min-width:0;padding:10px 7px;border:1px solid #55585c;border-radius:11px;background:#2b2b2b;color:#a9b7c6;cursor:pointer}
-.r-weapon>span{font-size:23px;color:#a9b7c6}.r-weapon b{font-size:10px;text-align:center}.r-weapon small{font-size:9px;color:#8f9ca8;text-align:center;line-height:1.4}
-.r-weapon.active{border-color:#6897bb;background:#35434e;box-shadow:inset 0 0 0 1px #6897bb55}
-.r-weapon.active>span{color:#a9d0ed}
-.r-loot-card{background:linear-gradient(160deg,color-mix(in srgb,var(--grade) 12%,#3c3f41),#2b2b2b 65%);color:#c5d0da}
-.r-ide-editor .CodeMirror{background:#2b2b2b;color:#a9b7c6}
-.r-ide-toolbar,.r-ide-console{color:#a9b7c6}
-.r-toast{background:#35434e;border-color:#6897bb;color:#c5d0da}
-@media(max-width:650px){.r-weapons{grid-template-columns:repeat(2,minmax(0,1fr))}.r-road-card{grid-template-columns:1fr}.r-road-card>span{grid-column:auto}}
-
-</style>
-
-<!-- GAME REBUILD PHASE 1: interface overhaul -->
-<style>
-:root{--bg:#0b1119;--surface:#141e2a;--text:#edf2f8;--muted:#91a2b6;--line:#263647;--soft:#1c2b3b;--green:#68d6ae;--green-dark:#267c65;--shadow:0 18px 50px #0005}
-body{background:#0b1119;color:#edf2f8;background-image:radial-gradient(ellipse at 10% 0%,#1b3446 0,transparent 38%),radial-gradient(ellipse at 90% 100%,#182b32 0,transparent 40%)}
-.top{background:#101923;border-color:#263647}.wrap{width:min(1320px,95%);padding:22px 0 45px}
-#realmGame .r-hero{background:linear-gradient(120deg,#172638,#20394b 55%,#283d45);border-color:#3b5367;border-radius:20px;padding:22px 26px;box-shadow:0 16px 42px #0004}
-#realmGame .r-hero:after{content:"EXPLORATION / 01";font-size:clamp(34px,6vw,82px);color:#fff08}
-#realmGame .r-hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
-#realmGame .r-hero p{font-size:12px;max-width:780px;color:#b9cad8}
-#realmGame .r-hud-chip{background:#0d1822;border-color:#344b60;border-radius:10px;min-width:90px}
-#realmGame .r-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}
-#realmGame .r-card{background:#141e2a;border-color:#2c3d50;border-radius:15px;box-shadow:0 8px 24px #0003;padding:15px}
-#realmGame .r-mode{border-radius:11px;background:#101a25;border-color:#2b4054;min-height:68px}
-#realmGame .r-mode.active{background:#1b3041}
-#realmGame .r-objective{background:#101a25;border-color:#30465b}
-#realmGame .r-btn{background:#477e91;border-color:#5b9bb0;box-shadow:none;border-radius:9px}
-#realmGame .r-btn.secondary{background:#26394b;border-color:#40576b}
-#realmGame .r-arena-wrap{background:#0c1620;border-color:#354b60;border-radius:12px}
-#realmGame .r-modal{overflow:hidden;padding:12px;align-items:center}
-#realmGame .r-modal-box{width:min(960px,96vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:20px;background:#172331;border-color:#3a5065;border-radius:17px;display:flex;flex-direction:column;gap:10px}
-#realmGame .r-modal-box.narrow{width:min(720px,96vw)}
-#realmGame #rChallengeModal .r-modal-box{max-height:calc(100dvh - 20px);overflow:hidden}
-#realmGame #rChallengeInput{min-height:0;max-height:48vh;overflow:auto;overscroll-behavior:contain}
-#realmGame .r-curriculum-wrap{flex:none}
-#realmGame .r-curriculum-track{overflow:hidden!important;flex-wrap:wrap;max-height:80px}
-#realmGame .r-ide-shell{max-height:44vh;overflow:hidden}
-#realmGame .r-ide-editor{min-height:0}
-#realmGame .r-loot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#realmGame .r-loot-card{min-height:175px;padding:10px;border-radius:11px}
-#realmGame .r-loot-icon{width:52px;height:52px;margin:9px 0;font-size:27px}
-#realmGame .r-modal-footer{flex:none}
-#realmGame .r-challenge-actions{flex:none}
-#realmGame .r-feedback{flex:none;max-height:80px;overflow:auto}
-@media(max-width:850px){#realmGame .r-layout{grid-template-columns:1fr}#realmGame .r-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){#realmGame .r-loot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#realmGame .r-modal{padding:8px}#realmGame .r-modal-box{padding:14px;max-height:calc(100dvh - 16px)}#realmGame #rChallengeInput{max-height:42vh}#realmGame .r-side{grid-template-columns:1fr}#realmGame .r-hero{padding:18px}}
-</style>
-  <script src="/firebase-skeleton.js" defer></script>
-</head>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#17263a;--line:#2b3b52;--text:#edf4fc;--muted:#9aabc0;--mint:#62e6c2;--blue:#73a9ff;--gold:#ffd477;--bad:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#18304b 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,18px);background:#0b1220d9;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;font-weight:900}.brand img{width:30px;height:30px;object-fit:contain}.headright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.headright a,.quiet{border:1px solid var(--line);padding:8px 11px;border-radius:10px}
+main{width:min(1180px,94%);margin:28px auto 70px}.hero{padding:30px;border:1px solid #34506a;border-radius:24px;background:linear-gradient(115deg,#142a40,#173e4b 65%,#183b45);position:relative;overflow:hidden}.hero:after{content:"PY";position:absolute;right:25px;bottom:-55px;font-size:210px;font-weight:1000;color:#ffffff09;pointer-events:none}.eyebrow{font:800 10px ui-monospace,monospace;letter-spacing:.2em;color:var(--mint)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:10px 0}.hero p{max-width:650px;color:#c0d4e4;line-height:1.75;font-size:14px;margin:0}.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.stat{min-width:100px;padding:10px 13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0b}.stat b{display:block;font-size:19px}.stat small{color:#b4c6d6;font-size:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:11px;font-size:12px;font-weight:800}.tab.active{background:#173a3a;border-color:#3e9d89;color:var(--mint)}
+.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:15px;align-items:start}.card{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}.card h2,.card h3{margin:0 0 13px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.progress{height:8px;background:#26364a;border-radius:99px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--blue));width:0;transition:width .25s}.lesson-list{display:grid;gap:6px;margin-top:12px}.lesson{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);width:100%}.lesson:hover,.lesson.active{background:#1a2b3e;border-color:#38516c}.lesson:disabled{opacity:.35;cursor:not-allowed}.num{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#23354a;color:var(--mint);font-weight:900;font-size:11px;flex:none}.lesson span:nth-child(2){min-width:0;flex:1}.lesson b{display:block;font-size:12px}.lesson small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.done{color:var(--mint);font-size:12px}
+.lesson-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{display:inline-flex;border:1px solid #397c70;background:#15352f;color:var(--mint);padding:5px 9px;border-radius:99px;font-size:10px;font-weight:900}.lesson-title{font-size:clamp(23px,4vw,34px);margin:13px 0 6px;letter-spacing:-.04em}.lesson-desc{color:#c2d0df;line-height:1.8;font-size:13px}.concept{margin:16px 0;padding:15px;border-radius:13px;background:#172b3d;border:1px solid #2b4960;line-height:1.8;font-size:13px}.concept code{color:var(--mint);font-weight:800}.example{white-space:pre-wrap;background:#08111d;border:1px solid #26384c;padding:14px;border-radius:12px;color:#c5e6ff;font:12px/1.8 ui-monospace,monospace;overflow:auto}
+.label{display:flex;justify-content:space-between;gap:10px;margin:17px 0 8px;font-size:12px;font-weight:900}.editor{width:100%;min-height:175px;resize:vertical;border:1px solid #334b65;border-radius:12px;padding:14px;background:#080f1a;color:#d8f3e9;font:13px/1.8 ui-monospace,monospace;outline:none;tab-size:4}.editor:focus{border-color:var(--mint);box-shadow:0 0 0 3px #62e6c21b}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:10px;background:var(--mint);color:#09221c;padding:11px 15px;font-size:12px;font-weight:900}.btn.secondary{background:#23364b;color:#d8e6f5;border:1px solid #3a506a}.btn.gold{background:#4a3a1d;color:var(--gold);border:1px solid #806638}.btn:disabled{opacity:.5;cursor:wait}.output{min-height:54px;background:#080f1a;border:1px solid #26384c;border-radius:12px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:#bfe8d7;font:12px/1.7 ui-monospace,monospace}.feedback{display:none;margin-top:11px;padding:12px;border-radius:11px;font-size:12px;line-height:1.7}.feedback.show{display:block}.feedback.good{display:block;background:#14372f;color:#a9f2d9;border:1px solid #286c5a}.feedback.bad{display:block;background:#3b2828;color:#ffc4c4;border:1px solid #724747}.hint{display:none;margin-top:10px;padding:12px;border:1px solid #6d5a30;border-radius:11px;background:#342d1c;color:#f5d99c;font-size:12px;line-height:1.7}.hint.show{display:block}.side-note{margin-top:13px;padding:12px;border:1px dashed #40536a;border-radius:11px;color:var(--muted);font-size:11px;line-height:1.7}
+.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.project{padding:16px;border:1px solid var(--line);border-radius:14px;background:#142237}.project .emoji{font-size:28px}.project h3{margin:10px 0 5px;font-size:14px}.project p{font-size:11px;color:var(--muted);line-height:1.6;min-height:52px}.project button{margin-top:10px}
+.notice{padding:14px;border:1px solid #38536b;background:#14263a;border-radius:12px;color:#c3d7e8;font-size:12px;line-height:1.7}
+#authLoading{padding:90px 20px;text-align:center;color:var(--muted)}#app[hidden]{display:none}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:23px}}@media(max-width:520px){main{margin-top:17px}.project-grid{grid-template-columns:1fr}.headright{gap:6px}.headright a{padding:7px}.stat{min-width:82px}.card{padding:15px}}
+</style></head>
 <body>
-<header class="top"><a class="brand" href="/"><img src="/logo1.png" alt=""><span>코딩과 함께라면</span></a><div class="top-right"><span id="studentLabel">로그인 확인 중</span><a href="/">홈으로 ↗</a></div></header>
-<main class="wrap" id="app" hidden>
-<section id="realmGame">
-  <div class="r-game-topbar">
-    <a class="r-home-link" href="/" aria-label="사이트 홈으로">25WITHCODING <span>↗ 홈</span></a>
-    <div class="r-top-actions"><button type="button" id="rProfileToggle" class="r-top-btn">내 정보</button><button type="button" id="rHomeButton" class="r-top-btn">게임 홈</button></div>
-  </div>
-  <section class="r-start-screen" id="rStartScreen">
-    <div class="r-start-art" aria-hidden="true"><div class="r-orbit orbit-one"></div><div class="r-orbit orbit-two"></div><div class="r-core">⌘</div><div class="r-shard shard-one">✦</div><div class="r-shard shard-two">◇</div><div class="r-shard shard-three">⌬</div></div>
-    <div class="r-start-copy">
-      <div class="r-kicker">A PYTHON ACTION ADVENTURE</div>
-      <div class="r-start-title">CODE<br><span>FRONTIER</span></div>
-      <p>균열을 돌파하고, 전리품을 선택하고,<br>코드로 자신의 실력을 증명하라.</p>
-      <div class="r-start-meta"><span>4가지 의뢰 모드</span><i></i><span>랜덤 등급 보상</span><i></i><span>파이썬 실전 도전</span></div>
-      <button type="button" id="rOpenQuests" class="r-start-button">게임 시작 <span>→</span></button>
-      <div class="r-start-foot">YOUR CODE. YOUR BUILD. YOUR FRONTIER.</div>
-    </div>
-    <div class="r-start-bottom"><span>CODE FRONTIER / SEASON 01</span><span>PYTHON LEARNING QUEST</span></div>
-  </section>
-  <div class="r-profile-scrim hidden" id="rProfileScrim"><section class="r-profile-pop" aria-label="모험가 정보"><button type="button" class="r-pop-close" id="rProfileClose">×</button><div class="r-card-head"><h3>모험가 정보</h3><span class="r-muted">PROFILE</span></div><div class="r-side-profile"><div class="r-avatar">◈</div><div><b>코드 레이더</b><small>파이썬으로 균열을 공략하는 모험가</small></div></div><div class="r-stat-list"><div class="r-stat"><b>✦ 파동력</b><span id="rAtk">28</span></div><div class="r-stat"><b>🛡 방어력</b><span id="rDef">0</span></div><div class="r-stat"><b>💰 골드 획득 보너스</b><span id="rGoldBonus">+0%</span></div><div class="r-stat"><b>✨ 경험치 획득 보너스</b><span id="rXpBonus">+0%</span></div><div class="r-stat"><b>기록</b><span id="rRecord">성공 0 · 실패 0</span></div></div><h3 class="r-profile-subtitle">전리품 보관함</h3><div class="r-bag" id="rBag"><div class="r-empty">아직 획득한 전리품이 없어.</div></div><div class="r-profile-subtitle">재화 <span id="rGold">0 G</span> · 경험치 <span id="rXp">0 XP</span> · 완료 의뢰 <span id="rWins">0회</span> · 1등급 <span id="rRank">0회</span></div></section></div>
-  <div class="r-hero">
-    <div class="r-kicker">CODE REALM // ACTION QUEST SYSTEM</div>
-    <h1>코드 균열</h1>
-    <p>균열을 탐험하고 의뢰를 완수해 전리품을 발견해. 원하는 등급에 도전하려면 파이썬 실력을 증명해야 한다. 실패해도 더 낮은 등급에 다시 도전할 수 있지만, 세 번의 기회가 전부야.</p>
-    <div class="r-hud">
-      <div class="r-hud-chip"><b id="rGold">0 G</b><small>보유 골드</small></div>
-      <div class="r-hud-chip"><b id="rXp">0 XP</b><small>경험치</small></div>
-      <div class="r-hud-chip"><b id="rWins">0회</b><small>완료 의뢰</small></div>
-      <div class="r-hud-chip"><b id="rRank">0회</b><small>1등급 획득</small></div>
-    </div>
-  </div>
-  <div class="r-layout">
-    <div class="r-main">
-      <section class="r-card hidden" id="rSelectPanel">
-        <div class="r-card-head"><h2>⚑ 의뢰 선택</h2><span class="r-muted">원하는 모험을 선택해</span></div>
-        <div class="r-road-card"><div><b id="rRoadTier">티어 1</b><small>FRONTIER TROPHY ROAD</small></div><div class="r-road-track"><i id="rRoadFill"></i></div><span id="rRoadProgress">0 / 2 의뢰 완료 · 다음 티어까지 2회</span></div>
-        <div class="r-modes" id="rModes"></div>
-        <div class="r-weapon-heading"><b>장착 무기</b><small>무기에 따라 공격 방식이 달라져</small></div><div class="r-weapons" id="rWeapons"></div>
-        <div class="r-objective"><div><span>현재 목표</span><br><b id="rQuestGoal">적 4마리 격퇴</b></div><button class="r-btn" id="rStartQuest">의뢰 시작 →</button></div>
-        <p class="r-muted" style="margin:12px 0 0">의뢰를 완료하면 전리품 후보 4개가 등장해. 후보마다 1~4등급 중 하나가 동일한 확률로 정해지고, 선택한 등급에 맞는 파이썬 문제가 출제돼.</p>
-      </section>
-      <section class="r-card hidden" id="rArenaPanel">
-        <div class="r-arena-head"><div><b id="rArenaTitle">균열 토벌</b><small id="rArenaGoal">목표 진행 중</small></div><button class="r-btn secondary" id="rBackSelect">의뢰 포기</button></div>
-        <div class="r-arena-wrap"><canvas id="realmCanvas" width="1000" height="540"></canvas></div>
-        <div class="r-arena-controls"><span class="r-key"><kbd>WASD</kbd> 이동 <kbd>J</kbd> 공격 <kbd>K</kbd> 대시</span><span class="r-muted" id="rArenaHint">전장을 돌파해.</span></div>
-        <div class="r-record" id="rArenaResult">의뢰 진행 중</div>
-      </section>
-      <div class="r-toast" id="rToast" role="status" aria-live="polite"></div>
-    </div>
-    <aside class="r-side">
-      <section class="r-card">
-        <div class="r-card-head"><h3>모험가 정보</h3><span class="r-muted">PROFILE</span></div>
-        <div class="r-side-profile"><div class="r-avatar">◈</div><div><b>코드 레이더</b><small>파이썬으로 균열을 공략하는 모험가</small></div></div>
-        <div class="r-stat-list">
-          <div class="r-stat"><b>⚔ 장착 무기</b><span id="rWeaponName">에너지 블레이드</span></div>
-          <div class="r-stat"><b>✦ 파동력</b><span id="rAtk">28</span></div>
-          <div class="r-stat"><b>🛡 방어력</b><span id="rDef">0</span></div>
-          <div class="r-stat"><b>💰 골드 획득 보너스</b><span id="rGoldBonus">+0%</span></div>
-          <div class="r-stat"><b>✨ 경험치 획득 보너스</b><span id="rXpBonus">+0%</span></div>
-          <div class="r-stat"><b>기록</b><span id="rRecord">성공 0 · 실패 0</span></div>
-        </div>
-      </section>
-      <section class="r-card">
-        <div class="r-card-head"><h3>전리품 보관함</h3><span class="r-muted">RECENT 5</span></div>
-        <div class="r-bag" id="rBag"><div class="r-empty">아직 획득한 전리품이 없어.</div></div>
-      </section>
-      <section class="r-card">
-        <div class="r-card-head"><h3>등급 규칙</h3><span class="r-muted">DROP RULE</span></div>
-        <div class="r-stat-list">
-          <div class="r-stat"><b style="color:#f3c76c">1등급</b><span>4단계 · 힌트 없음</span></div>
-          <div class="r-stat"><b style="color:#c69aff">2등급</b><span>3단계 · 직접 코딩</span></div>
-          <div class="r-stat"><b style="color:#6bcdf0">3등급</b><span>2단계 · 오류 수정</span></div>
-          <div class="r-stat"><b style="color:#9aaab3">4등급</b><span>1단계 · 선택형</span></div>
-        </div>
-        <p class="r-muted" style="margin:12px 0 0">각 등급 도전은 3회. 실패하면 더 낮은 등급만 다시 선택할 수 있어.</p>
-      </section>
-    </aside>
-  </div>
-  <div class="r-modal hidden" id="rLootModal" role="dialog" aria-modal="true">
-    <div class="r-modal-box">
-      <div class="r-modal-eyebrow" id="rLootEyebrow">REWARD DROP</div>
-      <h2 id="rLootTitle">전리품이 발견됐다</h2>
-      <p class="r-modal-desc" id="rLootDesc">후보 4개 중 하나를 선택해.</p>
-      <div class="r-loot-grid" id="rLootCards"></div>
-      <div class="r-modal-footer"><button class="r-btn secondary hidden" id="rLootContinue">계속</button></div>
-    </div>
-  </div>
-  <div class="r-modal hidden" id="rChallengeModal" role="dialog" aria-modal="true">
-    <div class="r-modal-box narrow">
-      <div class="r-curriculum-wrap">
-        <div class="r-curriculum-head"><b>교재 학습 로드맵</b><span id="rCurriculumProgress">0 / 12 개념</span></div>
-        <div class="r-curriculum-track" id="rCurriculumTrack" aria-label="파이썬 교재 학습 순서"></div>
-      </div>
-      <div class="r-challenge-top"><span class="r-grade-pill" id="rChallengeGrade">1등급 · 4단계</span><span class="r-attempt-pill" id="rAttempts">도전 기회 3 / 3</span></div>
-      <div class="r-modal-eyebrow" id="rChallengeStage">무힌트 코딩</div>
-      <h2 id="rChallengeTitle">문제</h2>
-      <p class="r-challenge-prompt" id="rChallengePrompt"></p>
-      <div id="rChallengeInput"></div>
-      <div class="r-hints" id="rHintArea"></div>
-      <div class="r-challenge-actions">
-        <button class="r-btn secondary" id="rHintButton">힌트 보기</button>
-        <button class="r-btn" id="rChallengeRun">▶ 코드 실행 · 정답 확인</button>
-      </div>
-      <div class="r-feedback" id="rChallengeFeedback"></div>
-    </div>
-  </div>
-  <div class="r-modal hidden" id="rSuccessModal" role="dialog" aria-modal="true">
-    <div class="r-modal-box narrow">
-      <div class="r-modal-eyebrow">REWARD ACQUIRED</div><h2>전리품 획득 성공!</h2>
-      <p class="r-modal-desc">파이썬 문제를 해결하고 선택한 보상을 획득했어.</p>
-      <div class="r-success-item" id="rSuccessItem"></div>
-      <div class="r-success-reward" id="rSuccessReward"></div>
-      <div class="r-modal-footer"><button class="r-btn" id="rSuccessContinue">이어가기 →</button></div>
-    </div>
-  </div>
-  <div class="r-modal hidden" id="rFailModal" role="dialog" aria-modal="true">
-    <div class="r-modal-box narrow">
-      <div class="r-modal-eyebrow">REWARD LOST</div><h2>전리품 획득 실패</h2>
-      <p class="r-modal-desc">남아 있는 낮은 등급 후보가 없어. 이번 보상은 놓쳤지만 다음 의뢰에 다시 도전할 수 있어.</p>
-      <div class="r-modal-footer"><button class="r-btn" id="rFailContinue">다음 의뢰로 →</button></div>
-    </div>
-  </div>
-</section></main>
-<div class="loading" id="authLoading"><b>로그인 상태를 확인하고 있어요.</b>잠시만 기다려 주세요.</div>
-<script>
-(function(){
-  function showRuntimeError(message){
-    let panel=document.getElementById("pythonRuntimeError");
-    if(!panel){
-      panel=document.createElement("section");
-      panel.id="pythonRuntimeError";
-      panel.style.cssText="position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:850px;margin:auto;padding:16px 18px;border:1px solid #e28b75;border-radius:12px;background:#241a1b;color:#ffe8e2;font:13px/1.65 system-ui;box-shadow:0 12px 45px #0009";
-      document.body.appendChild(panel);
-    }
-    panel.textContent="페이지 초기화 중 오류가 발생했습니다: "+String(message||"알 수 없는 오류");
-  }
-  window.addEventListener("error",function(event){showRuntimeError(event.message||event.error||"JavaScript 오류");});
-  window.addEventListener("unhandledrejection",function(event){showRuntimeError(event.reason&&event.reason.message||event.reason||"비동기 처리 오류");});
-})();
-</script>
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script><script type="module" src="/python_learning/realm.js?v=20261128-1"></script>
-</body></html>
+<header><a class="brand" href="/"><img src="/logo1.png" alt="">코딩과 함께라면</a><div class="headright"><span id="studentLabel">로그인 확인 중</span><a href="/">홈으로 ↗</a></div></header>
+<div id="authLoading">로그인 상태를 확인하고 있어요…</div>
+<main id="app" hidden>
+<section class="hero"><div class="eyebrow">PYTHON LAB · SEASON 01</div><h1>배우고, 만들고, 성장하기.</h1><p>문법을 외우는 대신 작은 미션을 해결하면서 파이썬을 익혀 봐. 틀려도 괜찮아. 횟수 제한도, 점수 차감도 없어. 한 단계씩 직접 해내면 다음 단계가 열려.</p><div class="stats"><div class="stat"><b id="xp">0 XP</b><small>경험치</small></div><div class="stat"><b id="level">Lv. 1</b><small>탐험 레벨</small></div><div class="stat"><b id="completed">0 / 10</b><small>완료 미션</small></div><div class="stat"><b id="streak">0</b><small>연속 해결</small></div></div></section>
+<nav class="tabs"><button class="tab active" data-view="learn">미션 학습</button><button class="tab" data-view="sandbox">자유 실험실</button><button class="tab" data-view="projects">만들기</button><button class="tab" data-view="profile">나의 성장</button></nav>
+<section class="view active" id="learn"><div class="grid"><aside class="card"><h3>성장 로드맵</h3><div class="muted" id="progressText">첫 미션부터 시작해 봐.</div><div class="progress"><i id="progressFill"></i></div><div class="lesson-list" id="lessonList"></div></aside><article class="card"><div class="lesson-top"><span class="pill" id="lessonTag">MISSION 01</span><span class="muted" id="lessonReward">+30 XP</span></div><h2 class="lesson-title" id="lessonTitle"></h2><p class="lesson-desc" id="lessonDesc"></p><div class="concept" id="concept"></div><div class="label"><span>먼저 실행해 보기</span><span class="muted">예시 코드</span></div><pre class="example" id="example"></pre><div class="label"><span>이제 직접 해보기</span><span class="muted">정답은 아래에 쓰지 않아도 돼</span></div><textarea class="editor" id="missionCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="actions"><button class="btn" id="runMission">▶ 실행하고 확인</button><button class="btn secondary" id="showHint">힌트 보기</button><button class="btn secondary" id="resetMission">코드 초기화</button></div><div class="hint" id="hint"></div><div class="label"><span>실행 결과</span><span class="muted">Python 3</span></div><pre class="output" id="missionOutput">아직 실행하지 않았어.</pre><div class="feedback" id="feedback"></div><div class="side-note">실패해도 진행 상황은 깎이지 않아. 오류 메시지도 학습의 일부야. 코드를 고쳐서 다시 실행해 봐.</div></article></div></section>
+<section class="view" id="sandbox"><div class="card"><div class="lesson-top"><div><h2>자유 실험실</h2><p class="muted">배운 문법을 마음껏 섞어 봐. 성공 여부와 관계없이 자유롭게 실행할 수 있어.</p></div><span class="pill">NO LIMIT PRACTICE</span></div><textarea class="editor" id="sandboxCode" style="min-height:260px">name = "코딩과함께라면"
+print("안녕,", name)
+</textarea><div class="actions"><button class="btn" id="runSandbox">▶ 실행</button><button class="btn secondary" id="clearSandbox">비우기</button></div><div class="label">실행 결과</div><pre class="output" id="sandboxOutput">여기에 실행 결과가 표시돼.</pre><div class="side-note">실행 환경을 처음 불러올 때는 잠시 기다려야 해. 실행은 브라우저 안에서 이뤄져.</div></div></section>
+<section class="view" id="projects"><div class="card"><h2>작은 프로젝트 공방</h2><p class="muted">문법을 배운 다음에는 직접 쓸 수 있는 프로그램을 만들어 보자. 완성된 코드를 고쳐도 좋아.</p><div class="project-grid" id="projectGrid"></div><div id="projectWorkspace" style="display:none;margin-top:16px"><div class="lesson-top"><h3 id="projectTitle"></h3><button class="btn secondary" id="closeProject">목록으로</button></div><p class="muted" id="projectDesc"></p><textarea class="editor" id="projectCode" style="min-height:260px"></textarea><div class="actions"><button class="btn" id="runProject">▶ 실행</button><button class="btn secondary" id="resetProject">처음 코드로</button></div><div class="label">실행 결과</div><pre class="output" id="projectOutput">프로그램을 실행해 봐.</pre></div></div></section>
+<section class="view" id="profile"><div class="card"><h2>나의 성장 기록</h2><div class="stats"><div class="stat"><b id="profileXp">0</b><small>누적 경험치</small></div><div class="stat"><b id="profileDone">0</b><small>완료한 미션</small></div><div class="stat"><b id="profileRuns">0</b><small>코드 실행 횟수</small></div></div><h3 style="margin-top:22px">습득한 능력</h3><div id="skillList" class="notice">아직 완료한 미션이 없어. 첫 번째 미션을 시작해 봐!</div><p class="muted" style="margin-top:16px">경험치는 실력의 절대적인 순위가 아니라, 내가 얼마나 꾸준히 시도했는지 보여주는 기록이야.</p></div></section>
+</main>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getStudentId } from "/firebase-session.js";
+const firebaseConfig={apiKey:"AIzaSyBgOAO72ArWb8dO7OSYsTVEQtRHT049U20",authDomain:"points2026-f5e50.firebaseapp.com",projectId:"points2026-f5e50",storageBucket:"points2026-f5e50.firebasestorage.app",messagingSenderId:"248724251417",appId:"1:248724251417:web:02d85cdc4addac98069b88"};
+const app=getApps().some(x=>x.name==="[DEFAULT]")?getApp():initializeApp(firebaseConfig);const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+let user;try{user=await new Promise((resolve,reject)=>{let unsub=()=>{};const timer=setTimeout(()=>{unsub();reject(Error("로그인 확인 시간 초과"))},12000);unsub=onAuthStateChanged(auth,u=>{clearTimeout(timer);unsub();resolve(u)},e=>{clearTimeout(timer);reject(e)})})}catch(e){$("authLoading").textContent="로그인 상태를 확인하지 못했어. 새로고침해 줘.";throw e}
+const studentId=getStudentId(user);if(!studentId){location.replace("/signin?redirect=%2Fpython_learning");throw Error("로그인이 필요합니다")}
+$("studentLabel").textContent=studentId+" 학생";$("authLoading").hidden=true;$("app").hidden=false;
+const KEY="pythonLabV3:"+studentId;
+const defaults={xp:0,done:[],runs:0,streak:0,lastDone:"",drafts:{}};
+let save={...defaults};try{save={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{}
+const lessons=[
+{id:"hello",title:"첫 번째 인사",tag:"출력",time:"3분",reward:30,desc:"컴퓨터에게 화면에 글자를 보여 달라고 해 보자. 파이썬으로 프로그램과 처음 대화하는 단계야.",concept:"<code>print()</code>는 괄호 안의 내용을 화면에 출력하는 명령어야. 글자를 출력할 때는 따옴표로 감싸 줘.",example:'print("Hello, Python!")',starter:'# 화면에 안녕! 을 출력해\n',hint:'print("안녕!")처럼 print 괄호 안에 따옴표로 감싼 글자를 넣으면 돼.',test:'print("안녕!")',check:o=>o==="안녕!",success:"좋아! 네 첫 파이썬 프로그램이 실행됐어."},
+{id:"variables",title:"이름표 붙이기",tag:"변수",time:"4분",reward:35,desc:"값에 이름을 붙여 저장해 보자. 나중에 그 이름을 불러오면 저장한 값을 다시 사용할 수 있어.",concept:"<code>name = " + '"민수"' + "</code>처럼 등호 왼쪽에 이름, 오른쪽에 저장할 값을 적어. 이 공간을 변수라고 불러.",example:'name = "민수"\nprint(name)',starter:'# nickname 변수에 "파이썬 탐험가"를 저장하고 출력해\n',hint:'nickname = "파이썬 탐험가"로 저장한 뒤 print(nickname)으로 출력해.',test:'nickname = "파이썬 탐험가"\nprint(nickname)',check:o=>o==="파이썬 탐험가",success:"변수에 값을 저장하고 다시 꺼내 쓰는 데 성공했어."},
+{id:"numbers",title:"계산기 만들기",tag:"숫자와 연산",time:"4분",reward:35,desc:"파이썬은 계산도 할 수 있어. 숫자를 저장하고 더하기, 빼기 같은 연산을 해 보자.",concept:"<code>+</code> 더하기, <code>-</code> 빼기, <code>*</code> 곱하기, <code>/</code> 나누기야. 계산 결과도 print()로 보여 줄 수 있어.",example:"a = 7\nb = 5\nprint(a + b)",starter:"a = 12\nb = 8\n# 두 수의 합을 출력해\n",hint:"print(a + b)를 실행하면 두 변수에 저장된 수의 합이 출력돼.",test:"a = 12\nb = 8\nprint(a + b)",check:o=>o==="20",success:"좋아. 변수와 연산자를 함께 사용했어."},
+{id:"input",title:"사용자에게 묻기",tag:"입력",time:"5분",reward:40,desc:"이번에는 프로그램을 사용하는 사람에게 직접 정보를 받아 보자. 입력을 받아서 인사하는 프로그램이야.",concept:"<code>input()</code>은 사용자가 입력한 내용을 문자열로 돌려줘. <code>name = input()</code>처럼 변수에 저장할 수 있어.",example:'name = input("이름은? ")\nprint("안녕,", name)',starter:'# input()으로 입력을 받고, 입력한 내용을 그대로 출력해\n',hint:'name = input()으로 입력을 받고, print(name)으로 출력해. 테스트할 때 입력창이 나타나면 아무 이름이나 입력해.',test:'name = input()\nprint(name)',check:o=>o.length>0,success:"입력받은 값을 프로그램에서 다시 사용했어."},
+{id:"if",title:"상황에 따라 판단하기",tag:"조건문",time:"5분",reward:45,desc:"프로그램이 조건을 판단하게 해 보자. 점수가 기준 이상일 때 합격 메시지를 출력하는 미션이야.",concept:"<code>if 조건:</code> 다음 줄에는 들여쓰기 4칸을 넣어 실행할 코드를 적어. 같다는 비교는 <code>==</code>, 이상은 <code>>=</code>를 써.",example:"score = 85\nif score >= 80:\n    print(\"PASS\")",starter:"score = 72\n# score가 60 이상이면 PASS 출력\n",hint:"if score >= 60: 다음 줄에 들여쓰기하고 print("PASS")를 적어.",test:'score = 72\nif score >= 60:\n    print("PASS")',check:o=>o==="PASS",success:"프로그램이 조건에 따라 다른 동작을 하게 만들었어."},
+{id:"for",title:"반복해서 일하기",tag:"반복문",time:"5분",reward:45,desc:"같은 명령을 여러 번 쓰는 대신 반복문으로 처리해 보자. 1부터 5까지 출력해 봐.",concept:"<code>for i in range(5):</code>는 0부터 4까지 다섯 번 반복해. <code>range(1, 6)</code>은 1부터 5까지야.",example:"for i in range(1, 4):\n    print(i)",starter:"# for와 range()로 1부터 5까지 출력해\n",hint:"for i in range(1, 6): 아래에 들여쓰기하고 print(i)를 적어.",test:"for i in range(1, 6):\n    print(i)",check:o=>o==="1\n2\n3\n4\n5",success:"반복문으로 여러 줄의 출력을 한 번에 만들었어."},
+{id:"list",title:"여러 값을 한곳에",tag:"리스트",time:"5분",reward:50,desc:"여러 개의 값을 하나의 목록으로 관리해 보자. 목록에서 원하는 항목을 꺼내는 방법도 익혀.",concept:"<code>fruits = ["사과", "배"]</code>처럼 대괄호로 목록을 만들 수 있어. 첫 번째 항목의 위치 번호는 0이야.",example:'fruits = ["사과", "배", "포도"]\nprint(fruits[1])',starter:'# colors 리스트에 "red", "blue", "green"을 넣고 두 번째 값을 출력해\n',hint:'colors = ["red", "blue", "green"]으로 만들고 print(colors[1])을 실행해.',test:'colors = ["red", "blue", "green"]\nprint(colors[1])',check:o=>o==="blue",success:"리스트를 만들고 인덱스로 값을 꺼냈어."},
+{id:"while",title:"조건이 맞는 동안",tag:"while 반복",time:"5분",reward:50,desc:"반복 횟수보다 조건이 중요한 상황도 있어. 숫자를 줄여 가며 카운트다운을 만들어 보자.",concept:"<code>while 조건:</code>은 조건이 참인 동안 계속 반복해. 반복 안에서 조건이 언젠가 거짓이 되도록 값을 바꿔야 해.",example:"n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",starter:"# n을 3으로 정하고 while문으로 3, 2, 1을 출력해\n",hint:"n = 3으로 시작하고 while n > 0: 안에서 print(n), n -= 1을 실행해.",test:"n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",check:o=>o==="3\n2\n1",success:"조건이 유지되는 동안 반복하고 종료 조건도 만들었어."},
+{id:"functions",title:"나만의 명령어 만들기",tag:"함수",time:"6분",reward:55,desc:"자주 쓰는 동작을 함수로 묶어 보자. 함수에 값을 전달하고 결과를 돌려받을 수 있어.",concept:"<code>def 함수이름(매개변수):</code>로 함수를 정의해. <code>return</code>은 함수의 결과를 돌려줘.",example:"def double(x):\n    return x * 2\nprint(double(4))",starter:"# double(x) 함수를 만들어 x의 두 배를 돌려주고 double(6)을 출력해\n",hint:"def double(x): 아래에서 return x * 2를 실행하고, 마지막에 print(double(6))을 적어.",test:"def double(x):\n    return x * 2\nprint(double(6))",check:o=>o==="12",success:"함수를 정의하고 호출하는 데 성공했어."},
+{id:"random",title:"랜덤 게임 만들기",tag:"모듈",time:"7분",reward:60,desc:"파이썬이 무작위 숫자를 고르게 해 보자. 간단한 주사위 프로그램의 핵심 기능이야.",concept:"<code>import random</code>으로 random 모듈을 불러와. <code>random.randint(1, 6)</code>은 1부터 6 사이의 정수를 하나 골라.",example:"import random\ndice = random.randint(1, 6)\nprint(dice)",starter:"# random 모듈로 1부터 6까지 숫자를 하나 뽑아 출력해\n",hint:"import random을 적고 print(random.randint(1, 6))을 실행해.",test:"import random\nprint(random.randint(1, 6))",check:o=>/^([1-6])$/.test(o),success:"모듈을 불러와 무작위 숫자를 생성했어."}
+];
+let current=0,pyodidePromise=null,projectCurrent=null;
+function persist(){localStorage.setItem(KEY,JSON.stringify(save));renderStats()}
+function renderStats(){const done=save.done.length;const lv=1+Math.floor(save.xp/100);$("xp").textContent=save.xp+" XP";$("level").textContent="Lv. "+lv;$("completed").textContent=done+" / "+lessons.length;$("streak").textContent=save.streak;$("progressText").textContent=done+"개 미션 완료 · "+(lessons.length-done)+"개 남음";$("progressFill").style.width=(done/lessons.length*100)+"%";$("profileXp").textContent=save.xp;$("profileDone").textContent=done;$("profileRuns").textContent=save.runs;$("skillList").innerHTML=done?lessons.filter(x=>save.done.includes(x.id)).map(x=>'<span class="pill" style="margin:4px">'+x.tag+'</span>').join(""):"아직 완료한 미션이 없어. 첫 번째 미션을 시작해 봐!"}
+function renderList(){const firstLocked=lessons.findIndex(x=>!save.done.includes(x.id));$("lessonList").innerHTML=lessons.map((x,i)=>{const done=save.done.includes(x.id),locked=i>firstLocked&& !done;return '<button class="lesson '+(i===current?'active':'')+'" data-i="'+i+'" '+(locked?'disabled':'')+'><span class="num">'+(done?'✓':String(i+1).padStart(2,'0'))+'</span><span><b>'+x.title+'</b><small>'+x.tag+' · '+x.time+'</small></span><span class="done">'+(done?'완료':'')+'</span></button>'}).join("");document.querySelectorAll(".lesson").forEach(b=>b.onclick=()=>openLesson(+b.dataset.i))}
+function openLesson(i){current=i;const x=lessons[i];$("lessonTag").textContent="MISSION "+String(i+1).padStart(2,"0")+" · "+x.tag;$("lessonReward").textContent="+"+x.reward+" XP";$("lessonTitle").textContent=x.title;$("lessonDesc").textContent=x.desc;$("concept").innerHTML=x.concept;$("example").textContent=x.example;$("missionCode").value=save.drafts[x.id]??x.starter;$("missionOutput").textContent="아직 실행하지 않았어.";$("feedback").className="feedback";$("feedback").textContent="";$("hint").className="hint";$("hint").textContent=x.hint;$("showHint").disabled=false;$("showHint").textContent="힌트 보기";$("resetMission").disabled=false;renderList()}
+async function engine(){if(pyodidePromise)return pyodidePromise;pyodidePromise=(async()=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";document.head.appendChild(s);await new Promise((r,j)=>{s.onload=r;s.onerror=()=>j(Error("파이썬 실행 환경을 불러오지 못했어. 네트워크를 확인해 줘."))});return await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"})})();return pyodidePromise}
+async function runPython(code){if(code.length>5000)throw Error("코드가 너무 길어. 5,000자 이내로 줄여 줘.");if(/while\s+True|while\s+1\s*:/.test(code))throw Error("무한 반복이 될 수 있는 코드는 잠시 막아 뒀어.");const py=await engine();py.globals.set("user_code",code);const result=await py.runPythonAsync("import io,sys\n_out=io.StringIO()\n_old=sys.stdout\nsys.stdout=_out\ntry:\n exec(compile(user_code,'<student>','exec'),{})\nfinally:\n sys.stdout=_old\n_out.getvalue()");return String(result).replace(/\r\n/g,"\n").trimEnd()}
+$("runMission").onclick=async()=>{const b=$("runMission"),x=lessons[current],code=$("missionCode").value;b.disabled=true;b.textContent="파이썬 준비 중…";$("feedback").className="feedback";$("missionOutput").textContent="실행 중…";save.drafts[x.id]=code;persist();try{const out=await runPython(code);$("missionOutput").textContent=out||"(출력 없음)";save.runs++;persist();if(x.check(out)){if(!save.done.includes(x.id)){save.done.push(x.id);save.xp+=x.reward;const today=new Date().toISOString().slice(0,10);save.streak=save.lastDone===today?save.streak:save.streak+1;save.lastDone=today;persist()}$("feedback").className="feedback good";$("feedback").textContent=x.success+"  +"+(save.done.includes(x.id)?x.reward:0)+" XP · "+(current<lessons.length-1?"다음 미션이 열렸어.":"모든 기초 미션을 완주했어!");renderList()}else{$("feedback").className="feedback bad";$("feedback").textContent="실행은 됐지만 목표와 결과가 달라. 출력 결과를 확인하고 코드를 조금씩 바꿔 봐. 틀려도 불이익은 없어."}}catch(e){$("missionOutput").textContent="실행 오류";$("feedback").className="feedback bad";$("feedback").textContent=String(e.message||e).split("\n")[0]+" — 오류를 고쳐 다시 실행해 봐."}finally{b.disabled=false;b.textContent="▶ 실행하고 확인"}};
+$("missionCode").addEventListener("input",()=>{save.drafts[lessons[current].id]=$("missionCode").value;localStorage.setItem(KEY,JSON.stringify(save))});
+$("showHint").onclick=()=>{$("hint").classList.toggle("show");$("showHint").textContent=$("hint").classList.contains("show")?"힌트 닫기":"힌트 보기"};
+$("resetMission").onclick=()=>{$("missionCode").value=lessons[current].starter;save.drafts[lessons[current].id]=lessons[current].starter;localStorage.setItem(KEY,JSON.stringify(save))};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.view));if(b.dataset.view==="profile")renderStats()});
+$("runSandbox").onclick=async()=>{const b=$("runSandbox");b.disabled=true;b.textContent="실행 중…";try{$("sandboxOutput").textContent=(await runPython($("sandboxCode").value))||"(출력 없음)";save.runs++;persist()}catch(e){$("sandboxOutput").textContent="오류: "+e.message}finally{b.disabled=false;b.textContent="▶ 실행"}};
+$("clearSandbox").onclick=()=>{$("sandboxCode").value="";$("sandboxOutput").textContent="여기에 실행 결과가 표시돼."};
+const projects=[
+{icon:"🎲",title:"주사위 굴리기",desc:"random 모듈로 주사위를 굴리고 결과를 출력해.",code:'import random\ndice = random.randint(1, 6)\nprint("주사위:", dice)'},
+{icon:"🧮",title:"미니 계산기",desc:"두 숫자를 변수에 저장하고 사칙연산 결과를 보여 줘.",code:'a = 18\nb = 6\nprint("합:", a + b)\nprint("차:", a - b)\nprint("곱:", a * b)\nprint("나눗셈:", a / b)'},
+{icon:"🏅",title:"등급 판정기",desc:"점수에 따라 다른 결과를 출력하는 프로그램이야.",code:'score = 87\nif score >= 90:\n    print("A")\nelif score >= 80:\n    print("B")\nelse:\n    print("C")'},
+{icon:"🔐",title:"비밀번호 확인",desc:"입력한 비밀번호가 정답과 같은지 확인해.",code:'password = "python123"\nuser_input = "python123"\nif user_input == password:\n    print("접속 성공")\nelse:\n    print("다시 확인해")'},
+{icon:"📋",title:"할 일 목록",desc:"리스트에 할 일을 담고 하나씩 출력해.",code:'todos = ["파이썬 연습", "프로젝트 만들기", "코드 공유하기"]\nfor todo in todos:\n    print("-", todo)'},
+{icon:"🎯",title:"숫자 맞히기 준비",desc:"목표 숫자와 추측 숫자를 비교하는 핵심 로직이야.",code:'answer = 7\nguess = 5\nif guess == answer:\n    print("정답!")\nelif guess < answer:\n    print("더 큰 수야")\nelse:\n    print("더 작은 수야")'}
+];
+$("projectGrid").innerHTML=projects.map((p,i)=>'<article class="project"><div class="emoji">'+p.icon+'</div><h3>'+p.title+'</h3><p>'+p.desc+'</p><button class="btn secondary" data-project="'+i+'">만들어 보기 →</button></article>').join("");
+document.querySelectorAll("[data-project]").forEach(b=>b.onclick=()=>{projectCurrent=projects[+b.dataset.project];$("projectWorkspace").style.display="block";$("projectTitle").textContent=projectCurrent.title;$("projectDesc").textContent=projectCurrent.desc;$("projectCode").value=projectCurrent.code;$("projectOutput").textContent="프로그램을 실행해 봐.";window.scrollTo({top:$("projectWorkspace").getBoundingClientRect().top+scrollY-90,behavior:"smooth"})});
+$("closeProject").onclick=()=>{$("projectWorkspace").style.display="none";projectCurrent=null};
+$("resetProject").onclick=()=>{if(projectCurrent)$("projectCode").value=projectCurrent.code};
+$("runProject").onclick=async()=>{try{$("projectOutput").textContent=(await runPython($("projectCode").value))||"(출력 없음)";save.runs++;persist()}catch(e){$("projectOutput").textContent="오류: "+e.message}};
+renderStats();renderList();openLesson(Math.max(0,lessons.findIndex(x=>!save.done.includes(x.id))));
+</script></body></html>
