@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, limit, startAfter, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
@@ -21,7 +21,15 @@ const cobyFirebaseConfig = {
 };
 
 // points2026 is the single source of truth for users/{studentId} profile data.
-export const mainApp = initializeApp(mainFirebaseConfig);
+// Reuse the default app when the shared site telemetry script initialized it first.
+const existingMainApp = getApps().find(app => app.name === "[DEFAULT]");
+if (existingMainApp && (
+    existingMainApp.options.projectId !== mainFirebaseConfig.projectId ||
+    existingMainApp.options.apiKey !== mainFirebaseConfig.apiKey
+)) {
+    throw new Error("기본 Firebase 앱이 points2026 프로젝트와 일치하지 않습니다.");
+}
+export const mainApp = existingMainApp || initializeApp(mainFirebaseConfig);
 // 로그인 지속성은 /signin에서 설정된 값을 그대로 사용한다.
 // COBY에서는 setPersistence를 다시 호출하지 않아 기존 세션을 변경하지 않는다.
 export const auth = getAuth(mainApp);
