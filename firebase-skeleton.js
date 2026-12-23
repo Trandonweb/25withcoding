@@ -108,7 +108,7 @@
       if(el.children.length || !loadingText.test((el.textContent||"").trim())) continue;
       let target=el;
       const parent=el.parentElement;
-      if(parent && ["userList","selectedUserList","products","adminProducts","notices","history","users","orders","adminNotices","adminList","roomList","messages","chatList","memoList","ideasList"].includes(parent.id)) target=parent;
+      if(parent && parent.children.length<=1 && ["userList","selectedUserList","products","adminProducts","notices","history","users","orders","adminNotices","adminList","roomList","messages","chatList","memoList","ideasList"].includes(parent.id)) target=parent;
       else if(parent && /(?:^|\s)(?:list|grid|items|records|messages|rooms)(?:\s|$)/i.test(parent.className||"") && parent.children.length<=3) target=parent;
       apply(target);
     }
