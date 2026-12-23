@@ -655,6 +655,7 @@ async function init() {
 
   usersSnap.forEach((docu) => {
     const d = docu.data();
+    if (myData.role === "vice" && (d.role === "president" || d.role === "vice")) return;
     const isMe = docu.id === myId;
     let disabled = false;
 
