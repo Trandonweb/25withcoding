@@ -37,6 +37,11 @@
 <div class="wrap">
   <div class="top"><h1>상벌관리위원회</h1><span id="roleBadge" class="badge">확인 중...</span></div>
   <div id="loading" class="card">사용자 정보를 확인하는 중...</div>
+  <section id="personalView" class="card hidden">
+    <h2 id="myInfo">내 상벌점</h2>
+    <div id="overallRanking"></div>
+    <div id="gradeRanking" style="margin-top:16px"></div>
+  </section>
 
   <section id="assignCard" class="card hidden">
     <h2>상벌관리위원회장 지정</h2>
@@ -82,16 +87,31 @@ const db = getFirestore(app);
 const API = "https://two5withcoding.onrender.com";
 let myId = null;
 let selectedPoints = 1;
+let myData = null;
 const $ = id => document.getElementById(id);
 
 function showResult(el, ok, text) { el.className="result "+(ok?"ok":"no"); el.textContent=text; }
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c])); }
+
+function renderPersonalView(users) {
+  const mine=users.find(u=>u.id===myId);
+  if(!mine)return;
+  $("personalView").classList.remove("hidden");
+  $("myInfo").textContent="내 상벌점 · "+(mine.name||myId)+" · "+Number(mine.score||0)+"점";
+  const top3=list=>[...list].sort((a,b)=>Number(b.score||0)-Number(a.score||0)||a.id.localeCompare(b.id)).slice(0,3)
+    .map((u,i)=>'<div class="notice" style="margin-top:7px">'+(i+1)+'위 · '+escapeHtml(u.name||u.id)+' · '+Number(u.score||0)+'점</div>').join("")||'<p>순위 데이터가 없습니다.</p>';
+  $("overallRanking").innerHTML="<h3>전체 순위 TOP 3</h3>"+top3(users);
+  const grade=mine.grade;
+  const sameGrade=grade==null?[]:users.filter(u=>String(u.grade??"")===String(grade));
+  $("gradeRanking").innerHTML="<h3>"+(grade==null?"학년 정보 없음":escapeHtml(String(grade).includes("학년")?grade:grade+"학년"))+" 순위 TOP 3</h3>"+(grade==null?"<p>계정에 학년 정보가 등록되어 있지 않습니다.</p>":top3(sameGrade));
+}
 
 async function loadUsers() {
   const snap=await getDocs(collection(db,"users"));
   const users=[];
   snap.forEach(d=>{const data=d.data();if(/^\d{5}$/.test(d.id)&&data.role)users.push({id:d.id,...data});});
   users.sort((a,b)=>Number(a.id)-Number(b.id));
+  renderPersonalView(users);
   const targets=users.filter(u=>u.id!==myId);
   $("targetSelect").innerHTML=targets.map(u=>`<option value="${u.id}">${u.id} ${escapeHtml(u.name)} (${Number(u.score||0)}점)</option>`).join("");
   const candidates=users.filter(u=>u.id!==myId&&u.role!=="president");
@@ -102,6 +122,7 @@ async function init() {
   const snap=await getDoc(doc(db,"users",myId));
   if(!snap.exists()){ alert("사용자 정보를 찾을 수 없습니다."); await signOut(auth); location.replace("/signin/?redirect=/상벌점/committee.html"); return; }
   const data=snap.data();
+  myData=data;
   $("loading").classList.add("hidden");
   $("roleBadge").textContent=data.role==="president"?"회장":data.role==="committee_chair"?"상벌관리위원회장":"권한 없음";
   if(data.role==="president") $("assignCard").classList.remove("hidden");
