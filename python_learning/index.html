@@ -63,7 +63,7 @@ const authSession=await new Promise((resolve,reject)=>{
     reject(error);
   });
 });
-const studentMatch=(authSession?.email||"").match(/^(\\d{5})@auth\\.25withcoding\\.kr$/i);
+const studentMatch=(authSession?.email||"").match(/^(\d{5})@auth\.25withcoding\.kr$/i);
 if(!studentMatch){
   let debug={};
   try{debug=JSON.parse(sessionStorage.getItem("cobyAuthSigninDebug")||"{}")}catch{}
