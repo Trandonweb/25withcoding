@@ -94,6 +94,22 @@
     }
     markBusy(el);
   }
+  const loadingText = /불러오는\\s*중|로딩\\s*중|확인\\s*중|회원\\s*확인\\s*중|인증\\s*확인\\s*중|조회\\s*중|가져오는\\s*중/i;
+  function scanLoadingNodes(root=document) {
+    const nodes=[];
+    if(root?.nodeType===Node.ELEMENT_NODE) nodes.push(root);
+    if(root?.querySelectorAll) nodes.push(...root.querySelectorAll("*"));
+    for(const el of nodes) {
+      if(!el || el.dataset?.wcSkeleton==="1" || el.closest?.('[data-wc-skeleton="1"]')) continue;
+      if(el.children.length || !loadingText.test((el.textContent||"").trim())) continue;
+      let target=el;
+      const parent=el.parentElement;
+      if(parent && ["userList","selectedUserList","products","adminProducts","notices","history","users","orders","adminNotices","adminList","roomList","messages","chatList","memoList","ideasList"].includes(parent.id)) target=parent;
+      else if(parent && /(?:^|\\s)(?:list|grid|items|records|messages|rooms)(?:\\s|$)/i.test(parent.className||"") && parent.children.length<=3) target=parent;
+      apply(target);
+    }
+  }
+
   function initialScan(root=document) {
     const targets=root.querySelectorAll ? root.querySelectorAll(
       "#products>.empty,#adminProducts>.empty,#notices>.empty,#history>.empty,#users>.empty,#orders>.empty,#adminNotices>.empty,#adminList>.empty,#roomList>.empty-rooms,#messages>.empty-rooms,#userList,#selectedUserList,#balance,#member,#signedStatus,#userLabel,#welcome,#loading,#authLabel,#profileStudentName,[id^=stat],#products,#adminProducts,#notices,#history,#users,#orders,#adminNotices"
@@ -117,11 +133,11 @@
         if(target?.nodeType===Node.ELEMENT_NODE && target.dataset?.wcSkeleton==="1" && !target.querySelector(".wc-skeleton,.wc-skeleton-list,.wc-skeleton-card")){
           clearBusy(target);
         }
-        for(const node of record.addedNodes) if(node.nodeType===Node.ELEMENT_NODE) initialScan(node);
+        for(const node of record.addedNodes) if(node.nodeType===Node.ELEMENT_NODE) { initialScan(node); scanLoadingNodes(node); }\n        if(target?.nodeType===Node.ELEMENT_NODE) scanLoadingNodes(target);
       }
       if(record.type==="characterData"){
         const el=record.target.parentElement;
-        if(el && /불러오는 중|로딩중|확인 중|회원 확인 중|인증 확인 중/.test(el.textContent) && !el.children.length) apply(el);
+        if(el) scanLoadingNodes(el);
       }
     }
   });
