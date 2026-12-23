@@ -130,6 +130,7 @@
 
   // Convert known Firebase loading placeholders using each page's actual layout.
   initialScan();
+  scanLoadingNodes();
   const observer=new MutationObserver(records=>{
     for(const record of records){
       if(record.type==="childList"){
