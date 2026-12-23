@@ -94,7 +94,7 @@
     }
     markBusy(el);
   }
-  const loadingText = /불러오는\\s*중|로딩\\s*중|확인\\s*중|회원\\s*확인\\s*중|인증\\s*확인\\s*중|조회\\s*중|가져오는\\s*중/i;
+  const loadingText = /불러오는\s*중|로딩\s*중|확인\s*중|회원\s*확인\s*중|인증\s*확인\s*중|조회\s*중|가져오는\s*중/i;
   function scanLoadingNodes(root=document) {
     const nodes=[];
     if(root?.nodeType===Node.ELEMENT_NODE) nodes.push(root);
@@ -130,7 +130,7 @@
     for(const record of records){
       if(record.type==="childList"){
         const target=record.target;
-        if(target?.nodeType===Node.ELEMENT_NODE && target.dataset?.wcSkeleton==="1" && !target.querySelector(".wc-skeleton,.wc-skeleton-list,.wc-skeleton-card")){
+        if(target?.nodeType===Node.ELEMENT_NODE && target.dataset?.wcSkeleton==="1" && !target.querySelector(".wc-skeleton,.wc-skeleton-list,.wc-skeleton-card,.wc-skeleton-text,.wc-skeleton-balance,.wc-skeleton-stat,.wc-skeleton-item,.wc-skeleton-line,.wc-skeleton-chip")){
           clearBusy(target);
         }
         for(const node of record.addedNodes) if(node.nodeType===Node.ELEMENT_NODE) { initialScan(node); scanLoadingNodes(node); }\n        if(target?.nodeType===Node.ELEMENT_NODE) scanLoadingNodes(target);
