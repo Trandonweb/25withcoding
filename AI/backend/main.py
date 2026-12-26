@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ai import ask_ai
+from api import create_staff_router
 
 try:
     import firebase_admin
@@ -103,6 +104,87 @@ def get_firestore():
             firebase_admin.initialize_app()
 
     return firestore.client()
+
+
+def get_staff_firebase_app():
+    """Return a separate Firebase Admin app using a read-only WC AI STAFF service account."""
+    if firebase_admin is None or credentials is None:
+        raise HTTPException(status_code=503, detail="Firebase Admin SDK를 사용할 수 없습니다.")
+
+    try:
+        return firebase_admin.get_app("wc-ai-staff")
+    except ValueError:
+        raw_credentials = os.getenv("WC_AI_STAFF_FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+        if not raw_credentials:
+            raise HTTPException(
+                status_code=503,
+                detail="WC AI STAFF Firebase 서비스 계정이 Render에 설정되지 않았습니다.",
+            )
+
+        try:
+            service_account = json.loads(raw_credentials)
+            expected_project_id = os.getenv(
+                "WC_AI_STAFF_FIREBASE_PROJECT_ID", "points2026-f5e50"
+            ).strip()
+            service_project_id = str(service_account.get("project_id", "")).strip()
+            if not service_project_id or service_project_id != expected_project_id:
+                raise ValueError("Firebase project ID mismatch")
+
+            credential = credentials.Certificate(service_account)
+            return firebase_admin.initialize_app(
+                credential,
+                {"projectId": expected_project_id},
+                name="wc-ai-staff",
+            )
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(
+                status_code=503,
+                detail="WC AI STAFF Firebase 서비스 계정 설정을 확인할 수 없습니다.",
+            )
+
+
+def require_staff_context(authorization: str | None = Header(default=None)):
+    """Authenticate only the dedicated ChatGPT service identity and enforce read-only mode."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="WC AI STAFF 인증 토큰이 필요합니다.")
+
+    token = authorization[7:].strip()
+    if not token or firebase_auth is None:
+        raise HTTPException(status_code=401, detail="유효한 Firebase 인증 토큰이 필요합니다.")
+
+    staff_app = get_staff_firebase_app()
+    try:
+        decoded = firebase_auth.verify_id_token(token, app=staff_app, check_revoked=False)
+    except Exception:
+        raise HTTPException(status_code=401, detail="Firebase 인증 토큰이 유효하지 않습니다.")
+
+    email = str(decoded.get("email", "")).strip().lower()
+    if email != "chatgpt@auth.25withcoding.kr":
+        raise HTTPException(status_code=403, detail="WC AI STAFF 전용 계정만 사용할 수 있습니다.")
+
+    try:
+        db = firestore.client(app=staff_app)
+        config_snapshot = db.collection("apis").document("api").get()
+    except Exception:
+        raise HTTPException(status_code=503, detail="WC AI STAFF 설정 또는 Firestore에 연결할 수 없습니다.")
+
+    if not config_snapshot.exists:
+        raise HTTPException(status_code=503, detail="Firestore apis/api 설정 문서가 없습니다.")
+
+    config = config_snapshot.to_dict() or {}
+    if config.get("enabled") is not True:
+        raise HTTPException(status_code=503, detail="WC AI STAFF API가 비활성화되어 있습니다.")
+    if config.get("readOnly") is not True:
+        raise HTTPException(status_code=503, detail="읽기 전용 설정이 확인되지 않아 요청을 차단했습니다.")
+
+    return {
+        "db": db,
+        "email": email,
+        "version": str(config.get("version", "unknown")),
+        "readOnly": True,
+    }
 
 
 @app.get("/")
@@ -338,3 +420,11 @@ def committee_assign(
     batch.commit()
 
     return {"success": True, "role": "committee_chair", "targetId": request.targetId}
+
+
+@app.get("/healthz")
+def health_check():
+    return {"status": "ok", "service": "25withcoding-api"}
+
+
+app.include_router(create_staff_router(require_staff_context))
