@@ -1,20 +1,43 @@
 # WC AI STAFF Backend
 
-An independent backend foundation for the 25withcoding AI staff system.
+Independent administration backend for the 25withcoding club website.
 
 ## Isolation
 
-- This service is separate from the existing Coby backend.
-- It does not import or modify `AI/backend`.
-- It does not use DeepSeek or the Coby `AI_API_KEY`.
-- No Firebase credentials or write-capable integrations are configured at this stage.
+- Separate Render service and source directory from the existing Coby backend.
+- Does not import or modify `AI/backend`.
+- Does not use DeepSeek, Coby, or the Coby `AI_API_KEY`.
+- Firebase Admin is initialized only for verifying the human owner's Firebase ID token.
 
-## Current endpoints
+## Authority model
 
-- `GET /` — service identity and online status.
-- `GET /health` — health-check response.
+- **Owner**: Firebase ID token, matching `WC_OWNER_EMAIL`, with the Firebase custom claim `admin: true`. Priority: 200.
+- **AI STAFF**: `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`. Logical identity: `chatgpt@auth.25withcoding.kr`. Priority: 100.
+- Both principals receive wildcard (`*`) permissions.
+- If commands conflict, the owner's command takes precedence.
+- Authentication events are recorded in Render application logs. No Firestore audit writes are made.
 
-Business/API endpoints will be added only when explicitly requested.
+## Required Render environment variables
+
+Set these on the `wc-ai-staff` service only:
+
+- `WC_OWNER_EMAIL`: the exact Firebase Auth email of the human owner.
+- `WC_AI_STAFF_TOKEN`: a long, random secret used only by AI STAFF. Send it in the `X-WC-STAFF-KEY` header.
+- `WC_STAFF_FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Admin service-account JSON for the existing `points2026` project.
+- `WC_STAFF_FIREBASE_PROJECT_ID`: `points2026-f5e50`.
+
+Never commit these values or put them in frontend code. Do not reuse Coby's Render environment variables or modify the Coby service.
+
+## Endpoints
+
+- `GET /` — service status.
+- `GET /health` — public Render health check.
+- `GET /auth/me` — authenticated principal details.
+- `GET /admin/authority-policy` — authenticated authority policy.
+
+## Current implementation boundary
+
+The authentication and authority foundation is implemented. The wildcard permissions define the authority model, but individual attendance, member, points, settings, and security operations still need their own API handlers and verified Firestore data mapping before they can execute. No business-data writes are performed by this release.
 
 ## Run locally
 
