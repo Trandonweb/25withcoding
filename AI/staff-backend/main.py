@@ -1,10 +1,12 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from security import Actor, authenticate_actor, authority_policy
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.1.0",
-    description="Independent backend foundation for the 25withcoding AI staff system.",
+    version="0.2.0",
+    description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
 app.add_middleware(
@@ -14,8 +16,8 @@ app.add_middleware(
         "https://www.25withcoding.kr",
     ],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type", "X-WC-STAFF-KEY"],
 )
 
 
@@ -30,4 +32,27 @@ async def root():
 
 @app.get("/health")
 async def health():
+    # Intentionally public so Render can perform health checks.
     return {"status": "healthy"}
+
+
+@app.get("/auth/me")
+async def who_am_i(actor: Actor = Depends(authenticate_actor)):
+    return {
+        "authenticated": True,
+        "actor": {
+            "id": actor.actor_id,
+            "email": actor.email,
+            "type": actor.actor_type,
+            "priority": actor.priority,
+            "permissions": ["*"],
+        },
+    }
+
+
+@app.get("/admin/authority-policy")
+async def get_authority_policy(actor: Actor = Depends(authenticate_actor)):
+    return {
+        "requested_by": actor.actor_type,
+        "policy": authority_policy(),
+    }
