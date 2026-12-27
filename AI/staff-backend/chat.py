@@ -178,6 +178,84 @@ async def get_chat_room(room_id: str, actor: Actor = Depends(authenticate_actor)
     }
 
 
+
+
+
+class RoomCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    participant_ids: list[str] = Field(min_length=1, max_length=200)
+
+
+@router.post("")
+async def create_chat_room(body: RoomCreate, actor: Actor = Depends(authenticate_actor)):
+    """Create a room and synchronize its member subcollection and per-user room indexes."""
+    require_permission(actor, "chat.room.create")
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(status_code=422, detail="Room title must not be blank.")
+    participant_ids = sorted(set(body.participant_ids))
+    if not participant_ids or len(participant_ids) > 200:
+        raise HTTPException(status_code=422, detail="Select between 1 and 200 unique participants.")
+    if any(not re.fullmatch(r"\d{5}", student_id) for student_id in participant_ids):
+        raise HTTPException(status_code=422, detail="Every participant ID must contain five digits.")
+
+    db = get_firestore_db()
+    profiles = []
+    for student_id in participant_ids:
+        snapshot = db.collection("users").document(student_id).get()
+        if not snapshot.exists:
+            raise HTTPException(status_code=404, detail=f"Student account {student_id} not found.")
+        data = snapshot.to_dict() or {}
+        profiles.append(
+            {
+                "id": student_id,
+                "name": str(data.get("name") or student_id),
+                "role": str(data.get("role") or "member"),
+                "grade": int(data.get("grade") or 0),
+            }
+        )
+
+    room_ref = db.collection("chat").document()
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.set(
+        room_ref,
+        {
+            "title": title,
+            "createdBy": actor.actor_id,
+            "participants": participant_ids,
+            "status": "active",
+            "createdAt": now,
+        },
+    )
+    for profile in profiles:
+        batch.set(
+            room_ref.collection("members").document(profile["id"]),
+            {
+                "name": profile["name"],
+                "role": profile["role"],
+                "grade": profile["grade"],
+                "joinedAt": now,
+            },
+        )
+        batch.set(
+            db.collection("users").document(profile["id"]).collection("chatRooms").document(room_ref.id),
+            {"roomId": room_ref.id, "title": title, "createdAt": now},
+        )
+    add_audit_event(
+        batch, db, actor, "chat.room.create", room_ref.id,
+        {"participantCount": len(participant_ids)},
+    )
+    batch.commit()
+    return {
+        "success": True,
+        "roomId": room_ref.id,
+        "title": title,
+        "participantCount": len(participant_ids),
+        "createdAt": now.isoformat(),
+    }
+
+
 class RoomUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=60)
     status: str | None = Field(default=None, pattern=r"^(active|closed)$")
