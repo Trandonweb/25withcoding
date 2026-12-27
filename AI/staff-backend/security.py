@@ -13,7 +13,7 @@ from functools import lru_cache
 from typing import FrozenSet
 
 from fastapi import HTTPException, Request, Security, status
-from fastapi.security import APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 
 logger = logging.getLogger("wc_ai_staff.security")
 STAFF_EMAIL = "chatgpt@auth.25withcoding.kr"
@@ -23,6 +23,7 @@ AUTHORITY_DOCUMENT = "wc_ai_staff_authority"
 TRANSFER_TTL_HOURS = 24
 
 _staff_key_header = APIKeyHeader(name="X-WC-STAFF-KEY", scheme_name="WC AI STAFF Key", auto_error=False)
+_owner_bearer = HTTPBearer(scheme_name="Firebase Owner Bearer", auto_error=False)
 
 
 @dataclass(frozen=True)
@@ -129,7 +130,7 @@ def _bootstrap_owner(claims: dict) -> dict:
         raise HTTPException(status_code=503, detail="Owner registry initialization failed.") from exc
 
 
-async def authenticate_actor(request: Request, supplied_staff_key: str | None = Security(_staff_key_header)) -> Actor:
+async def authenticate_actor(\n    request: Request,\n    supplied_staff_key: str | None = Security(_staff_key_header),\n    owner_bearer: HTTPAuthorizationCredentials | None = Security(_owner_bearer),\n) -> Actor:
     staff_key = os.getenv("WC_AI_STAFF_TOKEN", "")
     supplied_staff_key = supplied_staff_key or ""
     if staff_key and supplied_staff_key and hmac.compare_digest(staff_key, supplied_staff_key):
