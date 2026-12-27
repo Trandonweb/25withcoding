@@ -42,6 +42,8 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `GET /admin/modules/{module_id}`: authenticated detail for one module.
 - `GET /admin/attendance/{YYYY-MM-DD}`: authenticated read-only student attendance detail for a date.
 - `GET /admin/attendance?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD`: authenticated read-only stored attendance summary for a date range (maximum 94 days).
+- `GET /admin/points`: authenticated read-only current member scores, overall/grade rankings, and shared reward-goal status.
+- `GET /admin/points/{student_id}`: authenticated read-only current score and rank for one member.
 - `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
 - `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
 
@@ -55,7 +57,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `security`: 보안 관리
 - `announcements`: 공지 및 알림 관리
 
-Attendance is the first operational module: its endpoints are read-only and return attendance records and student-level statuses. They do not finalize pending attendance, change scores, or modify settings. Other modules remain catalogue-only. No Firestore security rules or existing website pages were changed.
+Attendance and points are the first operational modules. Both APIs are read-only. Attendance returns stored attendance records and student-level statuses; it does not finalize pending attendance, change scores, or modify settings. Points returns current scores and rankings; it does not change scores. A complete score ledger is not maintained by every existing score-changing workflow, so the points API explicitly does not claim to provide complete history. The remaining modules are still catalogue-only. No Firestore security rules or existing website pages were changed.
 
 ## Current implementation boundary
 This release includes authentication, owner registry bootstrap, target-bound ownership transfer, and the authenticated module catalogue. The eight business areas are registered, but their data operations remain unimplemented pending exact field definitions, read/write boundaries, and approval rules. No Firestore security rules or existing website pages were changed.
