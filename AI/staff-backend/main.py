@@ -11,6 +11,7 @@ from recruitment import router as recruitment_router
 from admin_console import router as admin_console_router
 from security_api import router as security_router
 from announcements import router as announcements_router, public_router as public_announcements_router, notifications_router, public_notifications_router
+from umbrella import router as umbrella_router
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -18,10 +19,11 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="1.0.1",
+    version="1.1.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
+app.include_router(umbrella_router)
 app.include_router(attendance_router)
 app.include_router(points_router)
 app.include_router(wcp_router)
