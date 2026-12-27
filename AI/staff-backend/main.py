@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from security import Actor, authenticate_actor, authority_policy, inspect_owner_admin_claim
+from security import Actor, authenticate_actor, authority_policy, inspect_owner_admin_claim, set_owner_admin_claim
 
 app = FastAPI(
     title="WC AI STAFF",
@@ -55,6 +55,18 @@ async def get_authority_policy(actor: Actor = Depends(authenticate_actor)):
     return {
         "requested_by": actor.actor_type,
         "policy": authority_policy(),
+    }
+
+
+@app.post("/admin/owner-admin-claim")
+async def enable_owner_admin_claim(actor: Actor = Depends(authenticate_actor)):
+    """One-time setup: grant admin=true to the configured owner, preserving other claims."""
+    if actor.actor_type != "ai_staff":
+        from fastapi import HTTPException
+        raise HTTPException(status_code=403, detail="Only AI STAFF may run this setup operation.")
+    return {
+        "requested_by": actor.actor_type,
+        "owner": set_owner_admin_claim(),
     }
 
 
