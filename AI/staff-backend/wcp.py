@@ -110,7 +110,7 @@ async def get_wcp_overview(actor: Actor = Depends(authenticate_actor)):
 @router.get("/{student_id}")
 async def get_member_wcp(student_id: str, actor: Actor = Depends(authenticate_actor)):
     """Return one member's wallet balance, ledger, orders, and notifications."""
-    require_permission(actor, "wcp.read")
+    require_permission(actor, "wcp.member.read")
     if not re.fullmatch(r"\d{5}", student_id):
         raise HTTPException(status_code=422, detail="student_id must be a five-digit student ID.")
 
