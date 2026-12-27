@@ -6,7 +6,8 @@ Independent administration backend for the 25withcoding club website.
 - Separate Render service and source directory from the existing Coby backend.
 - Does not import or modify `AI/backend`.
 - Does not use DeepSeek, Coby, or the Coby `AI_API_KEY`.
-- Firebase Admin is initialized only when needed.
+- Firebase Admin uses the existing `points2026-f5e50` project.
+- No Firestore security rules are changed by this backend.
 
 ## Authority model
 - The current owner is identified by Firebase UID in the server-only Firestore document `_system/wc_ai_staff_authority`.
@@ -14,6 +15,7 @@ Independent administration backend for the 25withcoding club website.
 - AI STAFF authenticates with `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`.
 - Owner priority is 200; AI STAFF priority is 100. Both currently have wildcard authority, and the owner's command wins conflicts.
 - The AI STAFF credential cannot issue or complete an ownership transfer.
+- Business writes made through the new APIs are recorded in `wc_ai_staff_audit_logs` in the same Firestore batch/transaction where supported.
 
 ## Ownership transfer (target-bound)
 1. The current owner signs in with their Firebase ID token.
@@ -33,35 +35,83 @@ The target Firebase account must exist before key issuance. Do not send transfer
 
 Never commit secrets or put them in frontend code. Do not reuse Coby's environment variables or modify the Coby service.
 
-## Endpoints
-- `GET /` and `GET /health`: public status and health.
+## Common authentication
+- Administrative routes accept either the AI STAFF key in `X-WC-STAFF-KEY` or a Firebase ID token belonging to the current registered owner.
+- The personal notification route accepts a Firebase ID token for an active `NNNNN@auth.25withcoding.kr` student account and enforces self-only access.
+- Public announcement listing exposes published announcement documents only.
+- No endpoint returns service-account JSON, API keys, Firebase ID tokens, or password material.
+
+## API endpoints
+
+### Status and authority
+- `GET /`, `GET /health`: public service status and health.
 - `GET /auth/me`: authenticated principal.
 - `GET /admin/authority-policy`: authenticated authority policy.
 - `GET /admin/owner-admin-claim`: read-only current owner claim status.
-- `GET /admin/modules`: authenticated list of all eight responsibility modules and implementation status.
-- `GET /admin/modules/{module_id}`: authenticated detail for one module.
-- `GET /admin/attendance/{YYYY-MM-DD}`: authenticated read-only student attendance detail for a date.
-- `GET /admin/attendance?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD`: authenticated read-only stored attendance summary for a date range (maximum 94 days).
-- `GET /admin/points`: authenticated read-only current member scores, overall/grade rankings, and shared reward-goal status.
-- `GET /admin/points/{student_id}`: authenticated read-only current score and rank for one member.
-- `GET /admin/wcp`: authenticated read-only WC Chip member balances, products, recent orders, ledger entries, and administrator notifications.
-- `GET /admin/wcp/{student_id}`: authenticated read-only WC Chip balance, ledger, orders, and notifications for one member.
-- `GET /admin/chat`: authenticated read-only chat-room metadata and latest-message metadata.
-- `GET /admin/chat/{room_id}`: authenticated read-only room participants and recent message metadata (maximum 150).
-- `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
-- `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
+- `GET /admin/modules`, `GET /admin/modules/{module_id}`: responsibility catalogue and API status.
 
-## Registered responsibility modules
-- `attendance`: 출석 관리
-- `points`: 상벌점 관리
-- `wcp`: WC Chip (WCP) 관리
-- `chat`: 채팅 관리
-- `recruitment`: 신규 부원 모집 관리
-- `admin`: 관리자 페이지 관리
-- `security`: 보안 관리
-- `announcements`: 공지 및 알림 관리
+### 1. Attendance
+- `GET /admin/attendance/{YYYY-MM-DD}`: date-specific student statuses and counts.
+- `GET /admin/attendance?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD`: stored attendance summary; maximum 94 days.
+- `GET /admin/attendance/settings`: current closed dates and date-specific exclusions.
+- `POST /admin/attendance/settings/closed-dates/{YYYY-MM-DD}`: add a closed date.
+- `DELETE /admin/attendance/settings/closed-dates/{YYYY-MM-DD}`: remove a closed date.
+- `PUT /admin/attendance/settings/exclusions/{YYYY-MM-DD}`: replace exclusions for one date using `{"student_ids":["12345"]}`.
+- Automatic attendance finalization and score changes are intentionally not duplicated here. Existing site logic awards +2 for attendance and applies -5 for unprocessed eligible students after the attendance window. That workflow remains in `attendance.js`.
 
-Attendance, points, and WC Chip are the first operational modules. All three APIs are read-only. Attendance returns stored attendance records and student-level statuses; it does not finalize pending attendance, change scores, or modify settings. Points returns current scores and rankings; it does not change scores. A complete score ledger is not maintained by every existing score-changing workflow, so the points API explicitly does not claim to provide complete history. WC Chip returns current wallet balances, products, orders, notifications, and existing ledger records; it does not issue or deduct chips, edit products, or process orders. Chat returns room and member metadata plus message type, timestamp, sender ID, and read counts. Conversation bodies and file contents are deliberately excluded from the overview endpoints. The remaining modules are still catalogue-only. No Firestore security rules or existing website pages were changed.
+### 2. Points
+- `GET /admin/points`: current member scores, overall/grade rankings, and shared reward-goal status.
+- `GET /admin/points/{student_id}`: one member's current score and rank.
+- Score mutations and bonus issuance are intentionally not exposed. Existing discipline processing includes COBY validation and daily limits; the backend does not bypass that workflow. The site does not maintain a complete ledger for every score mutation, so no complete history is claimed.
 
-## Current implementation boundary
-This release includes authentication, owner registry bootstrap, target-bound ownership transfer, and the authenticated module catalogue. The eight business areas are registered, but their data operations remain unimplemented pending exact field definitions, read/write boundaries, and approval rules. No Firestore security rules or existing website pages were changed.
+### 3. WC Chip (WCP)
+- `GET /admin/wcp`: member balances, products, recent orders, history, and administrator-audience notifications.
+- `GET /admin/wcp/{student_id}`: one member's balance, history, orders, and notifications.
+- `POST /admin/wcp/adjust`: audited balance adjustment; body requires `student_id`, non-zero integer `amount`, and `reason`.
+- `POST /admin/wcp/products`: create a product.
+- `PATCH /admin/wcp/products/{product_id}`: update product fields.
+- `DELETE /admin/wcp/products/{product_id}`: archive/deactivate a product; it does not erase historical orders.
+- `PATCH /admin/wcp/orders/{order_id}`: set `processing`, `completed`, or `rejected`; rejection atomically refunds the wallet and restores finite stock.
+
+### 4. Chat
+- `GET /admin/chat`: room metadata and latest-message metadata.
+- `GET /admin/chat/{room_id}`: room participants and up to 150 recent message metadata records.
+- `PATCH /admin/chat/{room_id}`: rename or open/close a room.
+- `POST /admin/chat/{room_id}/participants`: add a student using `{"student_id":"12345"}`.
+- `DELETE /admin/chat/{room_id}/participants/{student_id}`: remove a participant, except the room creator.
+- Message bodies, poll choices/votes, and file contents are not returned or modified by these routes.
+
+### 5. Recruitment
+- `GET /admin/recruitment`: application list and status counts.
+- `GET /admin/recruitment/{student_id}`: one application including private review fields.
+- `PATCH /admin/recruitment/{student_id}/status`: update status to one of `접수`, `면접 대상`, `최종 합격`, `불합격`, `예비`.
+- Applications are not deleted through this API.
+
+### 6. Admin console
+- `GET /admin/console`: member and role summary plus available operations.
+- `GET /admin/console/users`: member account metadata; no email, password, or token fields.
+- `PATCH /admin/console/users/{student_id}/role`: change a member role to `student`, `vice`, `president`, or `committee_chair`. The current owner account is protected; assigning a committee chair demotes any other committee chair.
+- Account creation/deletion and password resets are not exposed.
+
+### 7. Security
+- `GET /admin/security`: owner claim and club-admin role posture.
+- `GET /admin/security/policy`: authority policy.
+- `GET /admin/security/audit?limit=100`: recent WC AI STAFF business-write audit events.
+- The existing Cloudflare security gateway remains separate. Its access events and IP block/unblock operations are not proxied or changed by this API.
+
+### 8. Announcements and notifications
+- `GET /admin/announcements`: list WC AI STAFF announcements.
+- `POST /admin/announcements`: create a draft or published announcement; optional `notify_members` creates one broadcast notification record.
+- `PATCH /admin/announcements/{announcement_id}`: edit content or status.
+- `DELETE /admin/announcements/{announcement_id}`: archive rather than permanently delete.
+- `GET /public/announcements`: public published-only announcement feed.
+- `GET /admin/notifications`, `POST /admin/notifications`: list and create individual/broadcast notification records.
+- `GET /public/notifications/{student_id}`: self-only feed; requires a Firebase student ID token matching the requested student ID.
+- These records use dedicated `wc_ai_staff_announcements` and `wc_ai_staff_notifications` collections. They do not modify the legacy memo database or GitHub-backed `/news/news.json`.
+
+## Implementation boundaries and known integration gaps
+- The legacy memo/notice feature uses a separate Firebase project (`memo-5123c)); this backend's service account is for `points2026-f5e50` and does not access that project.
+- The existing news page reads a static `/news/news.json` file from GitHub Pages. The new announcement API is a separate collection and is not yet wired into that page.
+- The Cloudflare security gateway owns IP block lists and detailed web security events. This API reports that boundary and exposes only its own audit log.
+- Attendance and points mutations remain in their existing site workflows to avoid duplicating automatic attendance scoring or bypassing COBY discipline validation.
+- No existing website pages, Cloudflare worker, Coby backend, or Firestore security rules were changed by this API work.
