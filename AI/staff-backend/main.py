@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,6 +13,9 @@ from admin_console import router as admin_console_router
 from security_api import router as security_router
 from announcements import router as announcements_router, public_router as public_announcements_router, notifications_router, public_notifications_router
 from umbrella import router as umbrella_router
+from mcp_server import mcp as wc_mcp
+import hmac
+import os
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -19,11 +23,23 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="1.1.0",
+    version="1.2.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
+
+@app.middleware("http")
+async def protect_mcp_endpoint(request: Request, call_next):
+    if request.url.path == "/mcp" or request.url.path.startswith("/mcp/"):
+        expected = os.getenv("WC_AI_STAFF_TOKEN", "")
+        supplied = request.headers.get("X-WC-STAFF-KEY", "")
+        if not expected or not supplied or not hmac.compare_digest(expected, supplied):
+            return JSONResponse(status_code=401, content={"detail": "A valid WC AI STAFF key is required for MCP access."})
+    return await call_next(request)
+
+
 app.include_router(umbrella_router)
+app.mount("/mcp", wc_mcp.streamable_http_app())
 app.include_router(attendance_router)
 app.include_router(points_router)
 app.include_router(wcp_router)
