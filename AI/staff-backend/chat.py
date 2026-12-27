@@ -364,7 +364,7 @@ async def remove_chat_participant(room_id: str, student_id: str, actor: Actor = 
         raise HTTPException(status_code=404, detail="Chat room not found.")
     room = room_snapshot.to_dict() or {}
     if str(room.get("createdBy") or "") == student_id:
-        raise HTTPException(status_code=409, detail="The room creator cannot be removed. Close the room instead.")
+        raise HTTPException(status_code=409, detail="The room creator cannot be removed.")
     participants = room.get("participants") if isinstance(room.get("participants"), list) else []
     if student_id not in participants:
         return {"success": True, "roomId": room_id, "studentId": student_id, "changed": False}
