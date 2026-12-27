@@ -151,7 +151,7 @@ async def get_member_wcp(student_id: str, actor: Actor = Depends(authenticate_ac
 
 
 class WCPAdjustment(BaseModel):
-    student_id: str = Field(pattern=r"^\\d{5}$")
+    student_id: str = Field(pattern=r"^\d{5}$")
     amount: int = Field(ge=-100000, le=100000)
     reason: str = Field(min_length=2, max_length=180)
 
