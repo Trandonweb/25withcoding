@@ -1,3 +1,20 @@
+## ChatGPT plugin / MCP connection (v1.2.0)
+
+The same Render service exposes a Streamable HTTP MCP endpoint at:
+
+- `https://wc-ai-staff.onrender.com/mcp/`
+
+The MCP bridge provides two tools:
+
+- `wc_ai_staff_capabilities`: read the allowlisted operations and mutation metadata.
+- `wc_ai_staff_execute`: invoke one allowlisted operation through `POST /api/execute`.
+
+MCP requests must include the `X-WC-STAFF-KEY` header. The key is checked at the MCP edge and is never stored in the plugin package. The MCP bridge uses the server-side `WC_AI_STAFF_TOKEN` to call the umbrella API; do not expose or log this value.
+
+For the portable ChatGPT plugin package, configure remote Streamable HTTP with API-key auth using custom header `X-WC-STAFF-KEY`. The user enters the existing key in the host's secure connection flow.
+
+The MCP tool checks the capability registry before execution. For any operation marked `mutatesData: true`, it requires `confirm_change=true`; plugin instructions require explicit user approval for the exact change first. The umbrella API still performs its own authentication, allowlist, permission, validation, audit, and priority-queue checks.
+
 ## Umbrella API (v1.1.0)
 
 The single entry point for the eight business modules is:
