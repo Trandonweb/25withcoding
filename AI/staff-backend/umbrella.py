@@ -237,6 +237,17 @@ async def get_capabilities(actor: Actor = Depends(authenticate_actor)):
             module: sorted(operations.keys())
             for module, operations in OPERATIONS.items()
         },
+        "operations": {
+            module: {
+                operation: {
+                    "method": spec[0],
+                    "permission": spec[2],
+                    "mutatesData": spec[3],
+                }
+                for operation, spec in operations.items()
+            }
+            for module, operations in OPERATIONS.items()
+        },
     }
 
 
