@@ -149,8 +149,6 @@ async def _acquire_priority_lock(db, resource_key: str, actor: Actor, request_id
     })
     await asyncio.sleep(QUEUE_GRACE_MS / 1000)
 
-    transaction = db.transaction()
-
     @firestore.transactional
     def claim(tx):
         current_time = datetime.now(timezone.utc)
@@ -163,15 +161,13 @@ async def _acquire_priority_lock(db, resource_key: str, actor: Actor, request_id
             if lease_until > current_time:
                 return False
 
-        pending_query = (
-            db.collection(QUEUE_COLLECTION)
-            .where("resourceKey", "==", resource_key)
-            .where("status", "==", "pending")
-        )
+        pending_query = db.collection(QUEUE_COLLECTION).where("resourceKey", "==", resource_key)
         pending = list(pending_query.stream(transaction=tx))
         live = []
         for item in pending:
             data = item.to_dict() or {}
+            if data.get("status") != "pending":
+                continue
             expiry = data.get("expiresAt")
             if expiry is not None and getattr(expiry, "tzinfo", None) is None:
                 expiry = expiry.replace(tzinfo=timezone.utc)
@@ -196,7 +192,7 @@ async def _acquire_priority_lock(db, resource_key: str, actor: Actor, request_id
 
     deadline = asyncio.get_running_loop().time() + QUEUE_TIMEOUT_SECONDS
     while asyncio.get_running_loop().time() < deadline:
-        if claim(transaction):
+        if claim(db.transaction()):
             return queue_ref, lock_ref
         await asyncio.sleep(0.1)
     queue_ref.delete()
