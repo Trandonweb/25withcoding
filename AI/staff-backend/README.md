@@ -43,7 +43,7 @@ Example balance adjustment (the `request_id` is required and must be unique for 
 ### Priority arbitration
 
 - Current owner: priority 200. AI STAFF: priority 100.
-- Conflicting writes to the same member, room, order, product, date, or announcement are serialized through Firestore-backed queue and lease documents.
+- Conflicting writes are serialized through Firestore-backed queue and lease documents. WCP mutations share one queue because balance refunds, order stock, and product changes can overlap; administrator role changes share one queue because committee-chair uniqueness is global. Attendance settings, chat rooms, recruitment applicants, and announcements use per-resource queues.
 - Pending commands are ordered by priority (higher first), then queue time. A 200 ms collection window helps commands arriving together be ordered before dispatch.
 - An already executing atomic operation is allowed to finish; a higher-priority command waiting behind it runs before lower-priority pending commands.
 - Requests waiting longer than 45 seconds receive `503` and may be retried.
