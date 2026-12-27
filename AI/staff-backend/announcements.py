@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from audit import add_audit_event
-from security import Actor, authenticate_actor, get_firestore_db, require_permission
+from security import Actor, authenticate_actor, authenticate_student, get_firestore_db, require_permission
 
 router = APIRouter(prefix="/admin/announcements", tags=["Announcements"])
 public_router = APIRouter(prefix="/public/announcements", tags=["Public Announcements"])
@@ -260,7 +260,7 @@ async def create_notification(body: NotificationCreate, actor: Actor = Depends(a
 
 
 @public_notifications_router.get("/{student_id}")
-async def get_member_notifications(student_id: str):
+async def get_member_notifications(student_id: str, identity: dict = Depends(authenticate_student)):
     """Return notifications addressed to one student plus broadcasts.
 
     This public endpoint intentionally exposes only the notification feed, not
