@@ -204,11 +204,12 @@ def _release_priority_lock(db, queue_ref, lock_ref, request_id: str) -> None:
 
     @firestore.transactional
     def release(tx):
+        # Firestore transactions require all reads to happen before the first write.
         current = lock_ref.get(transaction=tx)
+        queue = queue_ref.get(transaction=tx)
         data = current.to_dict() if current.exists else {}
         if data.get("holderRequestId") == request_id:
             tx.delete(lock_ref)
-        queue = queue_ref.get(transaction=tx)
         if queue.exists:
             tx.delete(queue_ref)
 
