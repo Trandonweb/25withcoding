@@ -184,7 +184,7 @@ class RoomUpdate(BaseModel):
 
 
 class ParticipantUpdate(BaseModel):
-    student_id: str = Field(pattern=r"^\\d{5}$")
+    student_id: str = Field(pattern=r"^\d{5}$")
 
 
 @router.patch("/{room_id}")
