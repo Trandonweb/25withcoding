@@ -316,7 +316,7 @@ async def update_wcp_order_status(
         if order.get("status") in {"completed", "rejected"}:
             raise HTTPException(status_code=409, detail="The order is already closed.")
         student_id = str(order.get("studentId") or "")
-        if not re.fullmatch(r"\\d{5}", student_id):
+        if not re.fullmatch(r"\d{5}", student_id):
             raise HTTPException(status_code=409, detail="The order has an invalid student ID.")
         user_ref = db.collection("users").document(student_id)
         product_id = str(order.get("productId") or "")
