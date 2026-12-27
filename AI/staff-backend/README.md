@@ -77,7 +77,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `GET /admin/chat`: room metadata and latest-message metadata.
 - `POST /admin/chat`: create a room with a title and 1–200 existing student IDs.
 - `GET /admin/chat/{room_id}`: room participants and up to 150 recent message metadata records.
-- `PATCH /admin/chat/{room_id}`: rename or open/close a room.
+- `PATCH /admin/chat/{room_id}`: rename a room and synchronize member indexes. Room closure is not exposed because the existing chat UI and Firestore rules do not enforce a closed-room write lock.
 - `POST /admin/chat/{room_id}/participants`: add a student using `{"student_id":"12345"}`.
 - `DELETE /admin/chat/{room_id}/participants/{student_id}`: remove a participant, except the room creator.
 - Message bodies, poll choices/votes, and file contents are not returned or modified by these routes.
