@@ -6,6 +6,7 @@ from modules import get_module, list_modules
 from attendance import router as attendance_router
 from points import router as points_router
 from wcp import router as wcp_router
+from chat import router as chat_router
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -13,13 +14,14 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.7.0",
+    version="0.8.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
 app.include_router(attendance_router)
 app.include_router(points_router)
 app.include_router(wcp_router)
+app.include_router(chat_router)
 
 app.add_middleware(
     CORSMiddleware,
