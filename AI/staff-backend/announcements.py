@@ -213,7 +213,7 @@ async def list_public_announcements():
 
 @notifications_router.get("")
 async def list_notifications(actor: Actor = Depends(authenticate_actor)):
-    require_permission(actor, "announcements.read")
+    require_permission(actor, "notifications.read")
     db = get_firestore_db()
     items = [_notification(s) for s in db.collection(NOTIFICATIONS).stream()]
     items.sort(key=lambda item: item["createdAt"] or "", reverse=True)
