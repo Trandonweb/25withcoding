@@ -67,7 +67,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 ### 3. WC Chip (WCP)
 - `GET /admin/wcp`: member balances, products, recent orders, history, and administrator-audience notifications.
 - `GET /admin/wcp/{student_id}`: one member's balance, history, orders, and notifications.
-- `POST /admin/wcp/adjust`: audited balance adjustment; body requires `student_id`, non-zero integer `amount`, and `reason`.
+- `POST /admin/wcp/adjust`: audited, idempotent balance adjustment; body requires `student_id`, non-zero integer `amount`, `reason`, and a unique `request_id` (12–80 letters/numbers/`_`/`-`). Reusing the same `request_id` with the same payload returns the original result without applying the balance change twice; reusing it with a different payload returns `409`.
 - `POST /admin/wcp/products`: create a product.
 - `PATCH /admin/wcp/products/{product_id}`: update product fields.
 - `DELETE /admin/wcp/products/{product_id}`: archive/deactivate a product; it does not erase historical orders.
