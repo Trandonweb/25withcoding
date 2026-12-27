@@ -301,3 +301,8 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
     return {"transferred": True, "owner": {"uid": new_uid, "email": new_email},
             "previousOwner": {"uid": old_uid, "email": old_user.email},
             "note": "Sign in again or refresh the Firebase ID token to receive updated custom claims."}
+
+
+def get_firestore_db():
+    """Return the initialized Firebase Admin Firestore client for business routers."""
+    return _db()
