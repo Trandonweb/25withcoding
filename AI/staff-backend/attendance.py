@@ -1,10 +1,16 @@
 """Read-only attendance administration API for WC AI STAFF."""
 from __future__ import annotations
 
+import re
+
 from datetime import date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from google.cloud import firestore
+
+from audit import add_audit_event
 
 from security import Actor, authenticate_actor, get_firestore_db, require_permission
 
@@ -17,6 +23,101 @@ def _iso(value: Any) -> str | None:
     if hasattr(value, "isoformat"):
         return value.isoformat()
     return str(value)
+
+
+
+
+
+class ExclusionUpdate(BaseModel):
+    student_ids: list[str] = Field(max_length=400)
+
+
+def _valid_iso_date(value: str) -> bool:
+    try:
+        parsed = date.fromisoformat(value)
+        return parsed.isoformat() == value
+    except ValueError:
+        return False
+
+
+@router.get("/settings")
+async def get_attendance_settings(actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "attendance.settings.read")
+    snapshot = get_firestore_db().collection("attendanceSettings").document("main").get()
+    data = snapshot.to_dict() if snapshot.exists else {}
+    return {
+        "requestedBy": actor.actor_type,
+        "readOnly": True,
+        "closedDates": sorted(set(data.get("closedDates") or [])),
+        "excludedByDate": data.get("excludedByDate") if isinstance(data.get("excludedByDate"), dict) else {},
+    }
+
+
+@router.post("/settings/closed-dates/{closed_date}")
+async def add_attendance_closed_date(closed_date: str, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "attendance.settings.write")
+    if not _valid_iso_date(closed_date):
+        raise HTTPException(status_code=422, detail="closed_date must use YYYY-MM-DD.")
+    db = get_firestore_db()
+    ref = db.collection("attendanceSettings").document("main")
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.set(ref, {"closedDates": firestore.ArrayUnion([closed_date]), "updatedAt": now}, merge=True)
+    add_audit_event(batch, db, actor, "attendance.closed_date.add", closed_date)
+    batch.commit()
+    return {"success": True, "closedDate": closed_date}
+
+
+@router.delete("/settings/closed-dates/{closed_date}")
+async def remove_attendance_closed_date(closed_date: str, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "attendance.settings.write")
+    if not _valid_iso_date(closed_date):
+        raise HTTPException(status_code=422, detail="closed_date must use YYYY-MM-DD.")
+    db = get_firestore_db()
+    ref = db.collection("attendanceSettings").document("main")
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.set(ref, {"closedDates": firestore.ArrayRemove([closed_date]), "updatedAt": now}, merge=True)
+    add_audit_event(batch, db, actor, "attendance.closed_date.remove", closed_date)
+    batch.commit()
+    return {"success": True, "closedDate": closed_date}
+
+
+@router.put("/settings/exclusions/{attendance_date}")
+async def set_attendance_exclusions(
+    attendance_date: str,
+    body: ExclusionUpdate,
+    actor: Actor = Depends(authenticate_actor),
+):
+    require_permission(actor, "attendance.settings.write")
+    if not _valid_iso_date(attendance_date):
+        raise HTTPException(status_code=422, detail="attendance_date must use YYYY-MM-DD.")
+    if any(not re.fullmatch(r"\\d{5}", student_id) for student_id in body.student_ids):
+        raise HTTPException(status_code=422, detail="Every student ID must contain five digits.")
+    student_ids = sorted(set(body.student_ids))
+    db = get_firestore_db()
+    ref = db.collection("attendanceSettings").document("main")
+    now = datetime.now().astimezone()
+
+    @firestore.transactional
+    def commit(tx):
+        snapshot = ref.get(transaction=tx)
+        data = snapshot.to_dict() if snapshot.exists else {}
+        excluded = data.get("excludedByDate") if isinstance(data.get("excludedByDate"), dict) else {}
+        excluded = dict(excluded)
+        if student_ids:
+            excluded[attendance_date] = student_ids
+        else:
+            excluded.pop(attendance_date, None)
+        tx.set(ref, {"excludedByDate": excluded, "updatedAt": now}, merge=True)
+        add_audit_event(
+            tx, db, actor, "attendance.exclusions.update", attendance_date,
+            {"studentIds": student_ids},
+        )
+        return excluded
+
+    updated = commit(db.transaction())
+    return {"success": True, "date": attendance_date, "studentIds": updated.get(attendance_date, [])}
 
 
 @router.get("/{attendance_date}")
