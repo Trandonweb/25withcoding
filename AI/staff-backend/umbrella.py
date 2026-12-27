@@ -147,8 +147,6 @@ async def _acquire_priority_lock(db, resource_key: str, actor: Actor, request_id
         "createdAt": now,
         "expiresAt": now + timedelta(seconds=QUEUE_TIMEOUT_SECONDS),
     })
-    await asyncio.sleep(QUEUE_GRACE_MS / 1000)
-
     @firestore.transactional
     def claim(tx):
         current_time = datetime.now(timezone.utc)
@@ -190,13 +188,22 @@ async def _acquire_priority_lock(db, resource_key: str, actor: Actor, request_id
         tx.update(queue_ref, {"status": "executing", "claimedAt": current_time})
         return True
 
-    deadline = asyncio.get_running_loop().time() + QUEUE_TIMEOUT_SECONDS
-    while asyncio.get_running_loop().time() < deadline:
-        if claim(db.transaction()):
-            return queue_ref, lock_ref
-        await asyncio.sleep(0.1)
-    queue_ref.delete()
-    raise HTTPException(status_code=503, detail="A conflicting command is still running. Retry this request shortly.")
+    try:
+        # Let a short batch of concurrent requests enter the shared queue before
+        # the first caller claims the resource lock.
+        await asyncio.sleep(QUEUE_GRACE_MS / 1000)
+        deadline = asyncio.get_running_loop().time() + QUEUE_TIMEOUT_SECONDS
+        while asyncio.get_running_loop().time() < deadline:
+            if claim(db.transaction()):
+                return queue_ref, lock_ref
+            await asyncio.sleep(0.1)
+        raise HTTPException(status_code=503, detail="A conflicting command is still running. Retry this request shortly.")
+    except Exception:
+        try:
+            queue_ref.delete()
+        except Exception:
+            logger.exception("Could not remove an unclaimed umbrella queue entry.")
+        raise
 
 
 def _release_priority_lock(db, queue_ref, lock_ref, request_id: str) -> None:
