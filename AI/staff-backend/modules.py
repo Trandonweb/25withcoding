@@ -1,8 +1,7 @@
-"""WC AI STAFF business-module registry.
+"""WC AI STAFF business-module registry and API capability catalogue.
 
-This registry describes approved responsibility areas. It deliberately does not
-perform business-data reads or writes; those APIs require separate authorization
-and data-contract decisions.
+Each module's concrete routes are mounted by main.py. This file only describes
+their scopes and currently exposed operations.
 """
 from __future__ import annotations
 
