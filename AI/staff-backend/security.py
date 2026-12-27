@@ -252,6 +252,8 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
     auth, _, app = _firebase()
     from google.cloud import firestore as google_firestore
     new_user = auth.get_user(new_uid, app=app)
+    if str(new_user.email or "").strip().lower() != new_email or new_user.disabled:
+        raise HTTPException(status_code=403, detail="The target Firebase account is no longer active with the issued email.")
     old_uid = str(record.get("ownerUid", ""))
     old_user = auth.get_user(old_uid, app=app)
     old_claims = dict(old_user.custom_claims or {})
