@@ -140,7 +140,10 @@ async def get_attendance_for_date(
     db = get_firestore_db()
     settings_snapshot = db.collection("attendanceSettings").document("main").get()
     settings = settings_snapshot.to_dict() if settings_snapshot.exists else {}
-    excluded_for_date = settings.get("excludedByDate", {}).get(attendance_date, [])
+    excluded_by_date = settings.get("excludedByDate")
+    if not isinstance(excluded_by_date, dict):
+        excluded_by_date = {}
+    excluded_for_date = excluded_by_date.get(attendance_date, [])
     if not isinstance(excluded_for_date, list):
         excluded_for_date = []
     excluded_ids = {str(item) for item in excluded_for_date}
