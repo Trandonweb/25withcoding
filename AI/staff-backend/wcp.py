@@ -259,6 +259,8 @@ async def update_wcp_product(product_id: str, body: ProductUpdate, actor: Actor 
     changes = body.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="At least one product field must be supplied.")
+    if any(value is None for key, value in changes.items() if key != "stock"):
+        raise HTTPException(status_code=422, detail="Only stock may be explicitly set to null.")
     if "name" in changes and changes["name"] is not None:
         changes["name"] = changes["name"].strip()
         if not changes["name"]:
