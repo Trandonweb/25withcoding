@@ -1,6 +1,7 @@
 """Admin console and guarded member-role management API."""
 from __future__ import annotations
 
+import os
 import re
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -107,7 +108,7 @@ async def update_member_role(
     db = get_firestore_db()
     authority_snapshot = db.collection("_system").document("wc_ai_staff_authority").get()
     authority = authority_snapshot.to_dict() if authority_snapshot.exists else {}
-    owner_match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", str(authority.get("ownerEmail") or ""), re.IGNORECASE)
+    owner_match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", str(authority.get("ownerEmail") or os.getenv("WC_OWNER_EMAIL", "")), re.IGNORECASE)
     registered_owner_student_id = owner_match.group(1) if owner_match else None
     if (actor_student_id and actor_student_id == student_id) or registered_owner_student_id == student_id:
         raise HTTPException(status_code=409, detail="The current owner account's member role is protected.")
@@ -121,11 +122,14 @@ async def update_member_role(
         return {"success": True, "studentId": student_id, "role": body.role, "changed": False}
 
     batch = db.batch()
+    now = datetime.now(timezone.utc)
     if body.role == "committee_chair":
         for snapshot in db.collection("users").where("role", "==", "committee_chair").stream():
             if snapshot.id != student_id and re.fullmatch(r"\d{5}", snapshot.id):
-                batch.update(snapshot.reference, {"role": "student", "roleUpdatedAt": datetime.now(timezone.utc)})
-    now = datetime.now(timezone.utc)
+                batch.update(
+                    snapshot.reference,
+                    {"role": "student", "roleUpdatedAt": now, "roleUpdatedBy": actor.actor_id},
+                )
     batch.update(
         target_ref,
         {
