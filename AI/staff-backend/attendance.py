@@ -214,7 +214,7 @@ async def get_attendance_date_summary(
     actor: Actor = Depends(authenticate_actor),
 ):
     """Return stored attendance record counts for an inclusive date range."""
-    require_permission(actor, "attendance.read")
+    require_permission(actor, "attendance.date_summary.read")
     try:
         start = date.fromisoformat(start_date)
         end = date.fromisoformat(end_date)
