@@ -186,7 +186,13 @@ async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenti
         user_snapshot = user_ref.get(transaction=tx)
         if not user_snapshot.exists:
             raise HTTPException(status_code=404, detail="Student account not found.")
-        before = int((user_snapshot.to_dict() or {}).get("wcp") or 0)
+        raw_balance = (user_snapshot.to_dict() or {}).get("wcp")
+        try:
+            before = int(raw_balance or 0)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise HTTPException(status_code=409, detail="The member wallet balance is invalid.") from exc
+        if isinstance(raw_balance, float) and not raw_balance.is_integer():
+            raise HTTPException(status_code=409, detail="The member wallet balance is invalid.")
         after = before + body.amount
         if after < 0:
             raise HTTPException(status_code=409, detail="The member does not have enough WC Chip.")
@@ -227,11 +233,14 @@ async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenti
 @router.post("/products")
 async def create_wcp_product(body: ProductCreate, actor: Actor = Depends(authenticate_actor)):
     require_permission(actor, "wcp.products.write")
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Product name must not be blank.")
     db = get_firestore_db()
     ref = db.collection("wcp_products").document()
     now = datetime.now().astimezone()
     data = {
-        "name": body.name.strip(),
+        "name": name,
         "description": body.description.strip(),
         "price": body.price,
         "stock": body.stock,
@@ -326,18 +335,32 @@ async def update_wcp_order_status(
             {"status": body.status, "updatedAt": now, "processedBy": actor.actor_id},
         )
         if body.status == "rejected":
-            refund = int(order.get("total") or 0)
-            if refund < 0:
-                raise HTTPException(status_code=409, detail="The order refund amount is invalid.")
-            balance = int((user_snapshot.to_dict() or {}).get("wcp") or 0)
+            try:
+                refund = int(order.get("total") or 0)
+                raw_balance = (user_snapshot.to_dict() or {}).get("wcp")
+                balance = int(raw_balance or 0)
+                raw_quantity = order.get("quantity")
+                quantity = int(raw_quantity if raw_quantity is not None else 1)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise HTTPException(status_code=409, detail="The order refund, wallet balance, or quantity is invalid.") from exc
+            if refund < 0 or balance < 0 or quantity <= 0:
+                raise HTTPException(status_code=409, detail="The order refund, wallet balance, or quantity is invalid.")
+            if isinstance(raw_balance, float) and not raw_balance.is_integer():
+                raise HTTPException(status_code=409, detail="The member wallet balance is invalid.")
             after = balance + refund
             tx.update(user_ref, {"wcp": after})
             if product_snapshot is not None and product_snapshot.exists:
                 product = product_snapshot.to_dict() or {}
                 if product.get("stock") is not None:
+                    try:
+                        current_stock = int(product.get("stock") or 0)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise HTTPException(status_code=409, detail="The product stock value is invalid.") from exc
+                    if current_stock < 0:
+                        raise HTTPException(status_code=409, detail="The product stock value is invalid.")
                     tx.update(
                         product_ref,
-                        {"stock": int(product.get("stock") or 0) + int(order.get("quantity") or 1)},
+                        {"stock": current_stock + quantity},
                     )
             history_ref = db.collection("wcp_history").document()
             tx.set(
