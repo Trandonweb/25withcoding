@@ -69,7 +69,7 @@ async def get_admin_modules(actor: Actor = Depends(authenticate_actor)):
         "requested_by": actor.actor_type,
         "count": len(list_modules()),
         "modules": list_modules(),
-        "notice": "Module registration is active; business-data operations are not implemented yet.",
+        "notice": "Attendance and points currently provide read-only business-data APIs; remaining modules are registered but not yet operational.",
     }
 
 
