@@ -36,6 +36,14 @@ Never commit these values or put them in frontend code. Do not reuse Coby's Rend
 - `GET /admin/authority-policy` — authenticated authority policy.
 - `GET /admin/owner-admin-claim` — authenticated, read-only check of whether the configured owner's Firebase custom claims contain `admin: true`. Returns only the claim's boolean value plus the account email and UID; it does not modify the account.
 
+## Safe manual authentication check
+
+1. Open `https://wc-ai-staff.onrender.com/docs` over HTTPS.
+2. In Render Dashboard → `wc-ai-staff` → Environment, copy the value of `WC_AI_STAFF_TOKEN` locally. Never send it in chat, commit it, or put it in a URL.
+3. In the API docs, choose **Authorize** and enter that value for `X-WC-STAFF-KEY`.
+4. Call `GET /admin/owner-admin-claim`. A successful response reports whether the configured Firebase owner currently has `admin: true`; this endpoint is read-only.
+5. When finished, clear the authorization in the docs using **Logout**.
+
 ## Current implementation boundary
 
 The authentication and authority foundation is implemented. The owner-claim diagnostic is read-only. Individual attendance, member, points, settings, and security operations still need their own API handlers and verified Firestore data mapping before they can execute. No business-data writes are performed by this release.
