@@ -102,7 +102,7 @@ async def get_points_overview(actor: Actor = Depends(authenticate_actor)):
 @router.get("/{student_id}")
 async def get_member_points(student_id: str, actor: Actor = Depends(authenticate_actor)):
     """Return one member's current score and rank."""
-    require_permission(actor, "points.read")
+    require_permission(actor, "points.member.read")
     db = get_firestore_db()
     snapshots = db.collection("users").stream()
     members = [
