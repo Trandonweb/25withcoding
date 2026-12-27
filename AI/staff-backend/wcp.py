@@ -190,7 +190,7 @@ async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenti
         ).encode("utf-8")
     ).hexdigest()
     request_key = hashlib.sha256(
-        f"wcp.balance.adjust:{actor.actor_id}:{body.request_id}".encode("utf-8")
+        f"wcp.balance.adjust:{body.request_id}".encode("utf-8")
     ).hexdigest()
     idempotency_ref = db.collection("wc_ai_staff_idempotency").document(request_key)
     now = datetime.now().astimezone()
