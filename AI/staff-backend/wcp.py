@@ -335,28 +335,30 @@ async def update_wcp_order_status(
             {"status": body.status, "updatedAt": now, "processedBy": actor.actor_id},
         )
         if body.status == "rejected":
+            raw_total = order.get("total")
+            raw_balance = (user_snapshot.to_dict() or {}).get("wcp")
+            raw_quantity = order.get("quantity")
             try:
-                refund = int(order.get("total") or 0)
-                raw_balance = (user_snapshot.to_dict() or {}).get("wcp")
+                refund = int(raw_total or 0)
                 balance = int(raw_balance or 0)
-                raw_quantity = order.get("quantity")
                 quantity = int(raw_quantity if raw_quantity is not None else 1)
             except (TypeError, ValueError, OverflowError) as exc:
                 raise HTTPException(status_code=409, detail="The order refund, wallet balance, or quantity is invalid.") from exc
             if refund < 0 or balance < 0 or quantity <= 0:
                 raise HTTPException(status_code=409, detail="The order refund, wallet balance, or quantity is invalid.")
-            if isinstance(raw_balance, float) and not raw_balance.is_integer():
-                raise HTTPException(status_code=409, detail="The member wallet balance is invalid.")
+            if any(isinstance(value, float) and not value.is_integer() for value in (raw_total, raw_balance, raw_quantity)):
+                raise HTTPException(status_code=409, detail="The order refund, wallet balance, or quantity must be whole numbers.")
             after = balance + refund
             tx.update(user_ref, {"wcp": after})
             if product_snapshot is not None and product_snapshot.exists:
                 product = product_snapshot.to_dict() or {}
                 if product.get("stock") is not None:
+                    raw_stock = product.get("stock")
                     try:
-                        current_stock = int(product.get("stock") or 0)
+                        current_stock = int(raw_stock or 0)
                     except (TypeError, ValueError, OverflowError) as exc:
                         raise HTTPException(status_code=409, detail="The product stock value is invalid.") from exc
-                    if current_stock < 0:
+                    if (isinstance(raw_stock, float) and not raw_stock.is_integer()) or current_stock < 0:
                         raise HTTPException(status_code=409, detail="The product stock value is invalid.")
                     tx.update(
                         product_ref,
