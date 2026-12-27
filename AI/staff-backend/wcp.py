@@ -72,20 +72,13 @@ async def get_wcp_overview(actor: Actor = Depends(authenticate_actor)):
     products = [_clean_document(snapshot) for snapshot in db.collection("wcp_products").stream()]
     products.sort(key=lambda item: str(item.get("name") or "").lower())
 
-    orders = _recent(
-        [_clean_document(snapshot) for snapshot in db.collection("wcp_orders").stream()],
-        150,
-    )
+    all_orders = [_clean_document(snapshot) for snapshot in db.collection("wcp_orders").stream()]
+    orders = _recent(all_orders, 150)
     history = _recent(
         [_clean_document(snapshot) for snapshot in db.collection("wcp_history").stream()],
         200,
     )
 
-    admin_ids = {
-        user["studentId"]
-        for user in users
-        if user["role"] in {"admin", "president", "vice", "committee_chair"}
-    }
     admin_notifications = []
     for snapshot in db.collection("wcp_notifications").stream():
         item = _clean_document(snapshot)
@@ -94,7 +87,7 @@ async def get_wcp_overview(actor: Actor = Depends(authenticate_actor)):
     admin_notifications = _recent(admin_notifications, 100)
 
     pending_orders = sum(
-        1 for order in orders
+        1 for order in all_orders
         if order.get("status") not in {"completed", "rejected"}
     )
     return {
