@@ -107,7 +107,7 @@ async def update_member_role(
     db = get_firestore_db()
     authority_snapshot = db.collection("_system").document("wc_ai_staff_authority").get()
     authority = authority_snapshot.to_dict() if authority_snapshot.exists else {}
-    owner_match = re.fullmatch(r"(\\d{5})@auth\\.25withcoding\\.kr", str(authority.get("ownerEmail") or ""), re.IGNORECASE)
+    owner_match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", str(authority.get("ownerEmail") or ""), re.IGNORECASE)
     registered_owner_student_id = owner_match.group(1) if owner_match else None
     if (actor_student_id and actor_student_id == student_id) or registered_owner_student_id == student_id:
         raise HTTPException(status_code=409, detail="The current owner account's member role is protected.")
