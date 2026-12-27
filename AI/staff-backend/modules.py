@@ -59,9 +59,13 @@ def list_modules() -> list[dict[str, Any]]:
             "id": module_id,
             **definition,
             "status": "registered",
-            "implementation": "read_api_available" if module_id == "attendance" else "catalogue_only",
-            "available_operations": ["metadata.read", "attendance.read"] if module_id == "attendance" else ["metadata.read"],
-            "business_data_api_ready": module_id == "attendance",
+            "implementation": "read_api_available" if module_id in {"attendance", "points"} else "catalogue_only",
+            "available_operations": (
+                ["metadata.read", "attendance.read"] if module_id == "attendance"
+                else ["metadata.read", "points.read"] if module_id == "points"
+                else ["metadata.read"]
+            ),
+            "business_data_api_ready": module_id in {"attendance", "points"},
         }
         for module_id, definition in MODULES.items()
     ]
