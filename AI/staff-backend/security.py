@@ -256,7 +256,6 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
         raise HTTPException(status_code=403, detail="The target Firebase account is no longer active with the issued email.")
     old_uid = str(record.get("ownerUid", ""))
     old_user = auth.get_user(old_uid, app=app)
-    old_claims = dict(old_user.custom_claims or {})
     new_claims = dict(new_user.custom_claims or {})
     new_claims["admin"] = True
     auth.set_custom_user_claims(new_uid, new_claims, app=app)
