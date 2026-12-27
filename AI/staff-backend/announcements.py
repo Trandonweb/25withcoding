@@ -222,7 +222,7 @@ async def list_notifications(actor: Actor = Depends(authenticate_actor)):
 
 @notifications_router.post("")
 async def create_notification(body: NotificationCreate, actor: Actor = Depends(authenticate_actor)):
-    require_permission(actor, "announcements.write")
+    require_permission(actor, "notifications.write")
     title = body.title.strip()
     message = body.message.strip()
     if not title or not message:
