@@ -1,4 +1,4 @@
-"""Read-only WC Chip wallet administration API for WC AI STAFF."""
+"""WC Chip wallet administration API for WC AI STAFF, including audited balance and order operations."""
 from __future__ import annotations
 
 import hashlib
