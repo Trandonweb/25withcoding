@@ -269,6 +269,11 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
         current_pending = current_record.get("pendingTransfer") or {}
         if current_record.get("ownerUid") != old_uid or current_pending.get("keyHash") != expected_hash or current_pending.get("status") != "pending":
             raise HTTPException(status_code=409, detail="The transfer was already used or the owner changed.")
+        current_expiry = datetime.fromisoformat(str(current_pending.get("expiresAt", "")))
+        if current_expiry.tzinfo is None:
+            current_expiry = current_expiry.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) >= current_expiry:
+            raise HTTPException(status_code=410, detail="The transfer key has expired.")
         current_record.update({
             "ownerUid": new_uid,
             "ownerEmail": new_email,
@@ -277,6 +282,7 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
             "previousOwnerEmail": old_user.email,
             "pendingTransfer": None,
             "lastTransferAt": now.isoformat(),
+            "lastTransferKeyHash": expected_hash,
             "schemaVersion": 1,
         })
         txn.set(ref, current_record)
@@ -285,12 +291,23 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
     try:
         commit_transfer(transaction)
     except Exception:
-        # Do not leave a new admin claim behind if the ownership commit did not succeed.
-        try:
-            auth.set_custom_user_claims(new_uid, dict(new_user.custom_claims or {}), app=app)
-        except Exception:
-            logger.exception("Could not roll back target admin claim after failed transfer.")
-        raise
+        # A concurrent request may have completed this exact one-time transfer first.
+        # Never roll back the new owner's claim after the registry already records success.
+        latest_snapshot = ref.get()
+        latest_record = latest_snapshot.to_dict() if latest_snapshot.exists else {}
+        already_committed = (
+            latest_record.get("ownerUid") == new_uid
+            and latest_record.get("lastTransferKeyHash") == expected_hash
+            and latest_record.get("pendingTransfer") is None
+        )
+        if already_committed:
+            logger.info("Concurrent ownership-transfer request observed the already-committed transfer.")
+        else:
+            try:
+                auth.set_custom_user_claims(new_uid, dict(new_user.custom_claims or {}), app=app)
+            except Exception:
+                logger.exception("Could not roll back target admin claim after failed transfer.")
+            raise
 
     try:
         old_claims.pop("admin", None)
