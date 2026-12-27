@@ -13,12 +13,19 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import FrozenSet
 
-from fastapi import HTTPException, Request, status
+from fastapi import HTTPException, Request, Security, status
+from fastapi.security import APIKeyHeader
 
 logger = logging.getLogger("wc_ai_staff.security")
 
 STAFF_EMAIL = "chatgpt@auth.25withcoding.kr"
-ALL_PERMISSIONS: FrozenSet[str] = frozenset({"*" })
+ALL_PERMISSIONS: FrozenSet[str] = frozenset({"*"})
+
+_staff_key_header = APIKeyHeader(
+    name="X-WC-STAFF-KEY",
+    scheme_name="WC AI STAFF Key",
+    auto_error=False,
+)
 
 
 @dataclass(frozen=True)
@@ -68,10 +75,13 @@ def _firebase_auth():
         ) from exc
 
 
-async def authenticate_actor(request: Request) -> Actor:
+async def authenticate_actor(
+    request: Request,
+    supplied_staff_key: str | None = Security(_staff_key_header),
+) -> Actor:
     """Authenticate either the owner (Firebase ID token) or AI STAFF (secret)."""
     staff_key = os.getenv("WC_AI_STAFF_TOKEN", "")
-    supplied_staff_key = request.headers.get("X-WC-STAFF-KEY", "")
+    supplied_staff_key = supplied_staff_key or ""
     if staff_key and supplied_staff_key and hmac.compare_digest(staff_key, supplied_staff_key):
         logger.info("Authenticated AI STAFF principal")
         return Actor(
