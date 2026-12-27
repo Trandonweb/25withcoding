@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
 from fastapi.middleware.cors import CORSMiddleware
 
+from modules import get_module, list_modules
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -9,7 +10,7 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.4.0",
+    version="0.5.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
@@ -54,6 +55,26 @@ async def get_authority_policy(actor: Actor = Depends(authenticate_actor)):
 @app.get("/admin/owner-admin-claim")
 async def get_owner_admin_claim(actor: Actor = Depends(authenticate_actor)):
     return {"requested_by": actor.actor_type, "owner": inspect_owner_admin_claim()}
+
+
+@app.get("/admin/modules")
+async def get_admin_modules(actor: Actor = Depends(authenticate_actor)):
+    """List the eight approved responsibility areas and their implementation status."""
+    return {
+        "requested_by": actor.actor_type,
+        "count": len(list_modules()),
+        "modules": list_modules(),
+        "notice": "Module registration is active; business-data operations are not implemented yet.",
+    }
+
+
+@app.get("/admin/modules/{module_id}")
+async def get_admin_module(module_id: str, actor: Actor = Depends(authenticate_actor)):
+    """Return one module's scope and current implementation status."""
+    module = get_module(module_id)
+    if module is None:
+        raise HTTPException(status_code=404, detail="Unknown WC AI STAFF module.")
+    return {"requested_by": actor.actor_type, "module": module}
 
 
 @app.post("/admin/ownership-transfer/issue")
