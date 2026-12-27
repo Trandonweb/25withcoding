@@ -13,7 +13,7 @@ Independent administration backend for the 25withcoding club website.
 - The current owner is identified by Firebase UID in the server-only Firestore document `_system/wc_ai_staff_authority`.
 - On first valid sign-in, the account matching `WC_OWNER_EMAIL` bootstraps that registry. The backend grants that account the Firebase custom claim `admin: true`, preserving other claims.
 - AI STAFF authenticates with `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`.
-- Owner priority is 200; AI STAFF priority is 100. Both currently have wildcard authority, and the owner's command wins conflicts.
+- Owner priority is 200; AI STAFF priority is 100. Both currently have wildcard authority. These dedicated module APIs do not arbitrate simultaneous conflicting business writes; the future umbrella API must apply the priority rule before dispatching commands.
 - The AI STAFF credential cannot issue or complete an ownership transfer.
 - Business writes made through the new APIs are recorded in `wc_ai_staff_audit_logs` in the same Firestore batch/transaction where supported.
 
