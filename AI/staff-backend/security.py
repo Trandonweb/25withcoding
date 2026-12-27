@@ -18,7 +18,7 @@ from fastapi import HTTPException, Request, status
 logger = logging.getLogger("wc_ai_staff.security")
 
 STAFF_EMAIL = "chatgpt@auth.25withcoding.kr"
-ALL_PERMISSIONS: FrozenSet[str] = frozenset({"*"})
+ALL_PERMISSIONS: FrozenSet[str] = frozenset({"*" })
 
 
 @dataclass(frozen=True)
@@ -35,12 +35,12 @@ class Actor:
 
 @lru_cache(maxsize=1)
 def _firebase_auth():
-    """Initialize Firebase Admin only when an owner Firebase token is used."""
+    """Initialize Firebase Admin only when Firebase Admin is needed."""
     raw = os.getenv("WC_STAFF_FIREBASE_SERVICE_ACCOUNT_JSON")
     if not raw:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Owner authentication is not configured on WC AI STAFF.",
+            detail="Firebase Admin is not configured on WC AI STAFF.",
         )
 
     try:
@@ -150,4 +150,36 @@ def authority_policy() -> dict:
         },
         "conflict_rule": "The owner's command always takes precedence.",
         "audit": "Authentication and authorization events are written to service logs.",
+    }
+
+
+def inspect_owner_admin_claim() -> dict:
+    """Read only the configured owner's admin custom claim."""
+    auth, app = _firebase_auth()
+    owner_email = os.getenv("WC_OWNER_EMAIL", "").strip().lower()
+    if not owner_email:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="WC_OWNER_EMAIL is not configured.",
+        )
+    try:
+        user = auth.get_user_by_email(owner_email, app=app)
+    except auth.UserNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="The configured owner account was not found in Firebase Authentication.",
+        ) from exc
+    except Exception as exc:
+        logger.exception("Owner custom-claim lookup failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Firebase user lookup is temporarily unavailable.",
+        ) from exc
+
+    custom_claims = user.custom_claims or {}
+    return {
+        "found": True,
+        "email": user.email,
+        "uid": user.uid,
+        "admin": custom_claims.get("admin") is True,
     }
