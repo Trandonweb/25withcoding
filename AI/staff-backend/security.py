@@ -306,14 +306,22 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
             logger.info("Concurrent ownership-transfer request observed the already-committed transfer.")
         else:
             try:
-                auth.set_custom_user_claims(new_uid, dict(new_user.custom_claims or {}), app=app)
+                latest_new_user = auth.get_user(new_uid, app=app)
+                latest_new_claims = dict(latest_new_user.custom_claims or {})
+                if (new_user.custom_claims or {}).get("admin") is True:
+                    latest_new_claims["admin"] = True
+                else:
+                    latest_new_claims.pop("admin", None)
+                auth.set_custom_user_claims(new_uid, latest_new_claims, app=app)
             except Exception:
                 logger.exception("Could not roll back target admin claim after failed transfer.")
             raise
 
     try:
-        old_claims.pop("admin", None)
-        auth.set_custom_user_claims(old_uid, old_claims, app=app)
+        latest_old_user = auth.get_user(old_uid, app=app)
+        latest_old_claims = dict(latest_old_user.custom_claims or {})
+        latest_old_claims.pop("admin", None)
+        auth.set_custom_user_claims(old_uid, latest_old_claims, app=app)
     except Exception:
         # Registry UID is authoritative, so the former owner is still denied even if claim cleanup fails.
         logger.exception("Former owner custom-claim cleanup failed; registry already transferred.")
