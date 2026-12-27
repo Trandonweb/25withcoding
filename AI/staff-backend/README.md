@@ -40,6 +40,8 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `GET /admin/owner-admin-claim`: read-only current owner claim status.
 - `GET /admin/modules`: authenticated list of all eight responsibility modules and implementation status.
 - `GET /admin/modules/{module_id}`: authenticated detail for one module.
+- `GET /admin/attendance/{YYYY-MM-DD}`: authenticated read-only student attendance detail for a date.
+- `GET /admin/attendance?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD`: authenticated read-only stored attendance summary for a date range (maximum 94 days).
 - `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
 - `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
 
@@ -53,7 +55,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `security`: 보안 관리
 - `announcements`: 공지 및 알림 관리
 
-These entries are a responsibility catalogue, not operational business APIs. Each currently exposes only `metadata.read`. No attendance, points, WCP balances, chat contents, applications, user records, or announcements are read or changed by this module registry.
+Attendance is the first operational module: its endpoints are read-only and return attendance records and student-level statuses. They do not finalize pending attendance, change scores, or modify settings. Other modules remain catalogue-only. No Firestore security rules or existing website pages were changed.
 
 ## Current implementation boundary
 This release includes authentication, owner registry bootstrap, target-bound ownership transfer, and the authenticated module catalogue. The eight business areas are registered, but their data operations remain unimplemented pending exact field definitions, read/write boundaries, and approval rules. No Firestore security rules or existing website pages were changed.
