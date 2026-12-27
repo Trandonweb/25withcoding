@@ -15,7 +15,7 @@ from modules import list_modules
 from security import Actor, authenticate_actor, get_firestore_db, require_permission
 
 router = APIRouter(prefix="/admin/console", tags=["Admin Console"])
-ALLOWED_ROLES = {"student", "vice", "president", "committee_chair"}
+ALLOWED_ROLES = {"student", "vice", "president", "committee_chair", "admin"}
 
 
 def _member(student_id: str, data: dict[str, Any]) -> dict[str, Any]:
