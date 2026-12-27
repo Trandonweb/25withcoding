@@ -276,7 +276,7 @@ async def remove_chat_participant(room_id: str, student_id: str, actor: Actor = 
     require_permission(actor, "chat.participants.update")
     if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
         raise HTTPException(status_code=422, detail="room_id is invalid.")
-    if not re.fullmatch(r"\\d{5}", student_id):
+    if not re.fullmatch(r"\d{5}", student_id):
         raise HTTPException(status_code=422, detail="student_id must be a five-digit student ID.")
     db = get_firestore_db()
     room_ref = db.collection("chat").document(room_id)
