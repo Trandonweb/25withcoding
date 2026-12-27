@@ -46,6 +46,8 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `GET /admin/points/{student_id}`: authenticated read-only current score and rank for one member.
 - `GET /admin/wcp`: authenticated read-only WC Chip member balances, products, recent orders, ledger entries, and administrator notifications.
 - `GET /admin/wcp/{student_id}`: authenticated read-only WC Chip balance, ledger, orders, and notifications for one member.
+- `GET /admin/chat`: authenticated read-only chat-room metadata and latest-message metadata.
+- `GET /admin/chat/{room_id}`: authenticated read-only room participants and recent message metadata (maximum 150).
 - `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
 - `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
 
@@ -59,7 +61,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `security`: 보안 관리
 - `announcements`: 공지 및 알림 관리
 
-Attendance, points, and WC Chip are the first operational modules. All three APIs are read-only. Attendance returns stored attendance records and student-level statuses; it does not finalize pending attendance, change scores, or modify settings. Points returns current scores and rankings; it does not change scores. A complete score ledger is not maintained by every existing score-changing workflow, so the points API explicitly does not claim to provide complete history. WC Chip returns current wallet balances, products, orders, notifications, and existing ledger records; it does not issue or deduct chips, edit products, or process orders. The remaining modules are still catalogue-only. No Firestore security rules or existing website pages were changed.
+Attendance, points, and WC Chip are the first operational modules. All three APIs are read-only. Attendance returns stored attendance records and student-level statuses; it does not finalize pending attendance, change scores, or modify settings. Points returns current scores and rankings; it does not change scores. A complete score ledger is not maintained by every existing score-changing workflow, so the points API explicitly does not claim to provide complete history. WC Chip returns current wallet balances, products, orders, notifications, and existing ledger records; it does not issue or deduct chips, edit products, or process orders. Chat returns room and member metadata plus message type, timestamp, sender ID, and read counts. Conversation bodies and file contents are deliberately excluded from the overview endpoints. The remaining modules are still catalogue-only. No Firestore security rules or existing website pages were changed.
 
 ## Current implementation boundary
 This release includes authentication, owner registry bootstrap, target-bound ownership transfer, and the authenticated module catalogue. The eight business areas are registered, but their data operations remain unimplemented pending exact field definitions, read/write boundaries, and approval rules. No Firestore security rules or existing website pages were changed.
