@@ -1,6 +1,9 @@
 """Read-only points and ranking API for WC AI STAFF."""
 from __future__ import annotations
 
+import math
+import re
+
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -13,7 +16,9 @@ router = APIRouter(prefix="/admin/points", tags=["Points"])
 def _score(value: Any) -> int | float:
     try:
         number = float(value or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    if not math.isfinite(number):
         return 0
     return int(number) if number.is_integer() else number
 
@@ -50,7 +55,8 @@ async def get_points_overview(actor: Actor = Depends(authenticate_actor)):
 
     members = []
     for snapshot in db.collection("users").stream():
-        members.append(_member(snapshot.id, snapshot.to_dict() or {}))
+        if re.fullmatch(r"\\d{5}", snapshot.id):
+            members.append(_member(snapshot.id, snapshot.to_dict() or {}))
 
     _rank(members)
     grade_groups: dict[str, list[dict[str, Any]]] = {}
@@ -99,7 +105,11 @@ async def get_member_points(student_id: str, actor: Actor = Depends(authenticate
     require_permission(actor, "points.read")
     db = get_firestore_db()
     snapshots = db.collection("users").stream()
-    members = [_member(snapshot.id, snapshot.to_dict() or {}) for snapshot in snapshots]
+    members = [
+        _member(snapshot.id, snapshot.to_dict() or {})
+        for snapshot in snapshots
+        if re.fullmatch(r"\\d{5}", snapshot.id)
+    ]
     target = next((member for member in members if member["studentId"] == student_id), None)
     if target is None:
         raise HTTPException(status_code=404, detail="Student account not found.")
