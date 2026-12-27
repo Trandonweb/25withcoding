@@ -1,3 +1,56 @@
+## Umbrella API (v1.1.0)
+
+The single entry point for the eight business modules is:
+
+- `GET /api/capabilities`: authenticated list of supported module operations and authority/queue policy.
+- `POST /api/execute`: authenticated allowlisted command dispatcher. It accepts only a module, operation, exact path parameters, query values, and an optional JSON body. It does not accept arbitrary URLs, HTTP methods, or internal paths.
+- The dispatcher checks the caller's module permission, then forwards the request in-process to the existing business router. The business router authenticates and validates the command again, so its existing validation and audit behavior remain in force.
+
+Example read request:
+
+```json
+{
+  "module": "points",
+  "operation": "overview.get"
+}
+```
+
+Example member lookup:
+
+```json
+{
+  "module": "wcp",
+  "operation": "member.get",
+  "path_params": {"student_id": "20623"}
+}
+```
+
+Example balance adjustment (the `request_id` is required and must be unique for each intended adjustment):
+
+```json
+{
+  "module": "wcp",
+  "operation": "balance.adjust",
+  "body": {
+    "student_id": "20623",
+    "amount": 10,
+    "reason": "Approved club reward",
+    "request_id": "reward-2026-12-001"
+  }
+}
+```
+
+### Priority arbitration
+
+- Current owner: priority 200. AI STAFF: priority 100.
+- Conflicting writes to the same member, room, order, product, date, or announcement are serialized through Firestore-backed queue and lease documents.
+- Pending commands are ordered by priority (higher first), then queue time. A 200 ms collection window helps commands arriving together be ordered before dispatch.
+- An already executing atomic operation is allowed to finish; a higher-priority command waiting behind it runs before lower-priority pending commands.
+- Requests waiting longer than 45 seconds receive `503` and may be retried.
+- This is per-resource conflict arbitration, not a cancellation mechanism. It does not interrupt a business operation already executing.
+
+The umbrella API intentionally does not proxy ownership-transfer issue/complete routes. Those remain separate protected flows so one-time transfer credentials are not mixed into general command dispatch.
+
 # WC AI STAFF Backend
 
 Independent administration backend for the 25withcoding club website.
