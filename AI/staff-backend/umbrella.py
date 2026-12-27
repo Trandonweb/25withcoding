@@ -104,18 +104,17 @@ def _resource_key(module: str, operation: str, path_params: dict[str, str], body
         target = path_params.get("closed_date")
     elif module == "attendance" and operation == "exclusions.set":
         target = path_params.get("attendance_date")
-    elif module == "wcp" and operation == "balance.adjust":
-        target = str(body.get("student_id") or "")
-    elif module == "wcp" and operation in {"product.update", "product.archive"}:
-        target = path_params.get("product_id")
-    elif module == "wcp" and operation == "order.update":
-        target = path_params.get("order_id")
+    elif module == "wcp" and operation in {"balance.adjust", "product.create", "product.update", "product.archive", "order.update"}:
+        # Wallet changes, order refunds, and stock/product changes can touch overlapping
+        # records. A shared WCP queue keeps owner priority consistent across them.
+        target = "wcp-global"
     elif module == "chat" and operation in {"room.rename", "participant.add", "participant.remove"}:
         target = path_params.get("room_id")
     elif module == "recruitment" and operation == "status.update":
         target = path_params.get("student_id")
     elif module == "admin" and operation == "user.role.update":
-        target = path_params.get("student_id")
+        # Role changes share the single committee-chair invariant.
+        target = "admin-roles-global"
     elif module == "announcements" and operation in {"update", "archive"}:
         target = path_params.get("announcement_id")
     if not target:
