@@ -123,7 +123,7 @@ async def get_chat_overview(actor: Actor = Depends(authenticate_actor)):
 @router.get("/{room_id}")
 async def get_chat_room(room_id: str, actor: Actor = Depends(authenticate_actor)):
     """Return one room's participants and recent message metadata."""
-    require_permission(actor, "chat.read")
+    require_permission(actor, "chat.room.read")
     if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
         raise HTTPException(status_code=422, detail="room_id is invalid.")
 
