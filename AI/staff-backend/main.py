@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from modules import get_module, list_modules
 from attendance import router as attendance_router
+from points import router as points_router
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -11,11 +12,12 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.5.0",
+    version="0.6.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
 app.include_router(attendance_router)
+app.include_router(points_router)
 
 app.add_middleware(
     CORSMiddleware,
