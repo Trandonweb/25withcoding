@@ -7,7 +7,7 @@ Independent administration backend for the 25withcoding club website.
 - Separate Render service and source directory from the existing Coby backend.
 - Does not import or modify `AI/backend`.
 - Does not use DeepSeek, Coby, or the Coby `AI_API_KEY`.
-- Firebase Admin is initialized only for verifying the human owner's Firebase ID token.
+- Firebase Admin is initialized only when Firebase Admin functionality is requested.
 
 ## Authority model
 
@@ -15,7 +15,7 @@ Independent administration backend for the 25withcoding club website.
 - **AI STAFF**: `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`. Logical identity: `chatgpt@auth.25withcoding.kr`. Priority: 100.
 - Both principals receive wildcard (`*`) permissions.
 - If commands conflict, the owner's command takes precedence.
-- Authentication events are recorded in Render application logs. No Firestore audit writes are made.
+- Authentication and authorization events are recorded in Render application logs. No Firestore audit writes are made.
 
 ## Required Render environment variables
 
@@ -34,10 +34,11 @@ Never commit these values or put them in frontend code. Do not reuse Coby's Rend
 - `GET /health` — public Render health check.
 - `GET /auth/me` — authenticated principal details.
 - `GET /admin/authority-policy` — authenticated authority policy.
+- `GET /admin/owner-admin-claim` — authenticated, read-only check of whether the configured owner's Firebase custom claims contain `admin: true`. Returns only the claim's boolean value plus the account email and UID; it does not modify the account.
 
 ## Current implementation boundary
 
-The authentication and authority foundation is implemented. The wildcard permissions define the authority model, but individual attendance, member, points, settings, and security operations still need their own API handlers and verified Firestore data mapping before they can execute. No business-data writes are performed by this release.
+The authentication and authority foundation is implemented. The owner-claim diagnostic is read-only. Individual attendance, member, points, settings, and security operations still need their own API handlers and verified Firestore data mapping before they can execute. No business-data writes are performed by this release.
 
 ## Run locally
 
