@@ -138,17 +138,27 @@ async def authenticate_actor(
 ) -> Actor:
     staff_key = os.getenv("WC_AI_STAFF_TOKEN", "")
     supplied_staff_key = supplied_staff_key or ""
+
+    # If a Firebase bearer is supplied, resolve it first. A valid current-owner
+    # identity must never be downgraded to AI STAFF merely because both headers
+    # happen to be present on the same request.
+    if request.headers.get("Authorization"):
+        claims = _verify_bearer(request)
+        uid = str(claims.get("uid", ""))
+        record = _authority_ref().get()
+        owner = record.to_dict() if record.exists else _bootstrap_owner(claims)
+        if uid != str(owner.get("ownerUid", "")):
+            raise HTTPException(status_code=403, detail="This account is not the current WC AI STAFF owner.")
+        return Actor(uid, str(owner.get("ownerEmail") or claims.get("email") or ""), "owner", 200)
+
     if staff_key and supplied_staff_key and hmac.compare_digest(staff_key, supplied_staff_key):
         return Actor("chatgpt", STAFF_EMAIL, "ai_staff", 100)
 
-    claims = _verify_bearer(request)
-    uid = str(claims.get("uid", ""))
-    record = _authority_ref().get()
-    owner = record.to_dict() if record.exists else _bootstrap_owner(claims)
-    if uid != str(owner.get("ownerUid", "")):
-        raise HTTPException(status_code=403, detail="This account is not the current WC AI STAFF owner.")
-    return Actor(uid, str(owner.get("ownerEmail") or claims.get("email") or ""), "owner", 200)
-
+    raise HTTPException(
+        status_code=401,
+        detail="A current-owner Firebase bearer or valid WC AI STAFF key is required.",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 def require_permission(actor: Actor, permission: str) -> None:
     if not actor.can(permission):
