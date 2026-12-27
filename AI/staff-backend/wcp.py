@@ -6,6 +6,10 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from google.cloud import firestore
+
+from audit import add_audit_event
 
 from security import Actor, authenticate_actor, get_firestore_db, require_permission
 
@@ -140,3 +144,237 @@ async def get_member_wcp(student_id: str, actor: Actor = Depends(authenticate_ac
         "orders": _recent(orders, 100),
         "notifications": _recent(notifications, 100),
     }
+
+
+class WCPAdjustment(BaseModel):
+    student_id: str = Field(pattern=r"^\\d{5}$")
+    amount: int = Field(ge=-100000, le=100000)
+    reason: str = Field(min_length=2, max_length=180)
+
+
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    description: str = Field(default="", max_length=240)
+    price: int = Field(ge=1, le=100000)
+    stock: int | None = Field(default=None, ge=0)
+
+
+class ProductUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    description: str | None = Field(default=None, max_length=240)
+    price: int | None = Field(default=None, ge=1, le=100000)
+    stock: int | None = Field(default=None, ge=0)
+    active: bool | None = None
+
+
+class OrderStatusUpdate(BaseModel):
+    status: str = Field(pattern=r"^(processing|completed|rejected)$")
+
+
+@router.post("/adjust")
+async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenticate_actor)):
+    """Apply an audited wallet adjustment using the same balance rules as the existing WCP page."""
+    require_permission(actor, "wcp.balance.adjust")
+    if body.amount == 0 or not body.reason.strip():
+        raise HTTPException(status_code=422, detail="amount must be non-zero and reason must not be blank.")
+
+    db = get_firestore_db()
+    user_ref = db.collection("users").document(body.student_id)
+    history_ref = db.collection("wcp_history").document()
+    notification_ref = db.collection("wcp_notifications").document()
+    now = datetime.now().astimezone()
+
+    @firestore.transactional
+    def commit(tx):
+        user_snapshot = user_ref.get(transaction=tx)
+        if not user_snapshot.exists:
+            raise HTTPException(status_code=404, detail="Student account not found.")
+        before = int((user_snapshot.to_dict() or {}).get("wcp") or 0)
+        after = before + body.amount
+        if after < 0:
+            raise HTTPException(status_code=409, detail="The member does not have enough WC Chip.")
+        tx.update(user_ref, {"wcp": after})
+        tx.set(
+            history_ref,
+            {
+                "studentId": body.student_id,
+                "type": "earn" if body.amount > 0 else "deduct",
+                "amount": abs(body.amount),
+                "reason": body.reason.strip(),
+                "actorStudentId": actor.actor_id,
+                "balanceAfter": after,
+                "createdAt": now,
+            },
+        )
+        tx.set(
+            notification_ref,
+            {
+                "recipientId": body.student_id,
+                "title": "WC칩 지급" if body.amount > 0 else "WC칩 차감",
+                "message": f"{abs(body.amount)} WC가 {'지급' if body.amount > 0 else '차감'}되었습니다. 사유: {body.reason.strip()}",
+                "read": False,
+                "createdAt": now,
+                "fromStudentId": actor.actor_id,
+            },
+        )
+        add_audit_event(
+            tx, db, actor, "wcp.balance.adjust", body.student_id,
+            {"amount": body.amount, "balanceAfter": after},
+        )
+        return {"before": before, "after": after}
+
+    result = commit(db.transaction())
+    return {"success": True, "studentId": body.student_id, **result}
+
+
+@router.post("/products")
+async def create_wcp_product(body: ProductCreate, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "wcp.products.write")
+    db = get_firestore_db()
+    ref = db.collection("wcp_products").document()
+    now = datetime.now().astimezone()
+    data = {
+        "name": body.name.strip(),
+        "description": body.description.strip(),
+        "price": body.price,
+        "stock": body.stock,
+        "active": True,
+        "createdBy": actor.actor_id,
+        "createdAt": now,
+    }
+    batch = db.batch()
+    batch.set(ref, data)
+    add_audit_event(batch, db, actor, "wcp.products.create", ref.id, {"price": body.price})
+    batch.commit()
+    return {"success": True, "productId": ref.id, "product": {**data, "createdAt": now.isoformat()}}
+
+
+@router.patch("/products/{product_id}")
+async def update_wcp_product(product_id: str, body: ProductUpdate, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "wcp.products.write")
+    changes = body.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="At least one product field must be supplied.")
+    if "name" in changes and changes["name"] is not None:
+        changes["name"] = changes["name"].strip()
+        if not changes["name"]:
+            raise HTTPException(status_code=422, detail="Product name must not be blank.")
+    if "description" in changes and changes["description"] is not None:
+        changes["description"] = changes["description"].strip()
+
+    db = get_firestore_db()
+    ref = db.collection("wcp_products").document(product_id)
+    if not ref.get().exists:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    now = datetime.now().astimezone()
+    changes.update({"updatedAt": now, "updatedBy": actor.actor_id})
+    batch = db.batch()
+    batch.update(ref, changes)
+    add_audit_event(batch, db, actor, "wcp.products.update", product_id, {"fields": sorted(changes)})
+    batch.commit()
+    return {"success": True, "productId": product_id, "updatedAt": now.isoformat()}
+
+
+@router.delete("/products/{product_id}")
+async def archive_wcp_product(product_id: str, actor: Actor = Depends(authenticate_actor)):
+    """Stop selling a product without deleting historical order references."""
+    require_permission(actor, "wcp.products.write")
+    db = get_firestore_db()
+    ref = db.collection("wcp_products").document(product_id)
+    if not ref.get().exists:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.update(ref, {"active": False, "archivedAt": now, "updatedBy": actor.actor_id})
+    add_audit_event(batch, db, actor, "wcp.products.archive", product_id)
+    batch.commit()
+    return {"success": True, "productId": product_id, "active": False}
+
+
+@router.patch("/orders/{order_id}")
+async def update_wcp_order_status(
+    order_id: str,
+    body: OrderStatusUpdate,
+    actor: Actor = Depends(authenticate_actor),
+):
+    """Process an order; rejection atomically refunds the member and restores stock."""
+    require_permission(actor, "wcp.orders.update")
+    db = get_firestore_db()
+    order_ref = db.collection("wcp_orders").document(order_id)
+    now = datetime.now().astimezone()
+
+    @firestore.transactional
+    def commit(tx):
+        order_snapshot = order_ref.get(transaction=tx)
+        if not order_snapshot.exists:
+            raise HTTPException(status_code=404, detail="Order not found.")
+        order = order_snapshot.to_dict() or {}
+        if order.get("status") in {"completed", "rejected"}:
+            raise HTTPException(status_code=409, detail="The order is already closed.")
+        student_id = str(order.get("studentId") or "")
+        if not re.fullmatch(r"\\d{5}", student_id):
+            raise HTTPException(status_code=409, detail="The order has an invalid student ID.")
+        user_ref = db.collection("users").document(student_id)
+        product_id = str(order.get("productId") or "")
+        product_ref = db.collection("wcp_products").document(product_id) if product_id else None
+        user_snapshot = user_ref.get(transaction=tx)
+        product_snapshot = product_ref.get(transaction=tx) if product_ref is not None else None
+        if not user_snapshot.exists:
+            raise HTTPException(status_code=404, detail="Order member account not found.")
+
+        tx.update(
+            order_ref,
+            {"status": body.status, "updatedAt": now, "processedBy": actor.actor_id},
+        )
+        if body.status == "rejected":
+            refund = int(order.get("total") or 0)
+            if refund < 0:
+                raise HTTPException(status_code=409, detail="The order refund amount is invalid.")
+            balance = int((user_snapshot.to_dict() or {}).get("wcp") or 0)
+            after = balance + refund
+            tx.update(user_ref, {"wcp": after})
+            if product_snapshot is not None and product_snapshot.exists:
+                product = product_snapshot.to_dict() or {}
+                if product.get("stock") is not None:
+                    tx.update(
+                        product_ref,
+                        {"stock": int(product.get("stock") or 0) + int(order.get("quantity") or 1)},
+                    )
+            history_ref = db.collection("wcp_history").document()
+            tx.set(
+                history_ref,
+                {
+                    "studentId": student_id,
+                    "type": "refund",
+                    "amount": refund,
+                    "reason": str(order.get("productName") or "상품") + " 구매 취소 환불",
+                    "actorStudentId": actor.actor_id,
+                    "orderId": order_id,
+                    "balanceAfter": after,
+                    "createdAt": now,
+                },
+            )
+        notification_ref = db.collection("wcp_notifications").document()
+        tx.set(
+            notification_ref,
+            {
+                "recipientId": student_id,
+                "title": "WC칩 구매 완료" if body.status == "completed" else "WC칩 구매 취소" if body.status == "rejected" else "WC칩 구매 처리 중",
+                "message": (
+                    str(order.get("productName") or "상품") + " 구매가 완료되었습니다."
+                    if body.status == "completed"
+                    else str(order.get("productName") or "상품") + f" 구매가 취소되어 {int(order.get('total') or 0)} WC가 환불되었습니다."
+                    if body.status == "rejected"
+                    else str(order.get("productName") or "상품") + " 구매 요청을 처리하고 있습니다."
+                ),
+                "read": False,
+                "orderId": order_id,
+                "createdAt": now,
+                "fromStudentId": actor.actor_id,
+            },
+        )
+        add_audit_event(tx, db, actor, "wcp.orders.status.update", order_id, {"status": body.status})
+        return {"studentId": student_id, "status": body.status}
+
+    result = commit(db.transaction())
+    return {"success": True, "orderId": order_id, **result}
