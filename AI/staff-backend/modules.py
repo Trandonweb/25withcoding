@@ -61,10 +61,10 @@ def list_modules() -> list[dict[str, Any]]:
             "status": "api_available",
             "implementation": "api_available",
             "available_operations": {
-                "attendance": ["attendance.read", "attendance.date_summary.read"],
+                "attendance": ["attendance.read", "attendance.date_summary.read", "attendance.settings.read", "attendance.settings.write"],
                 "points": ["points.read", "points.member.read"],
-                "wcp": ["wcp.read", "wcp.member.read"],
-                "chat": ["chat.read", "chat.room.read"],
+                "wcp": ["wcp.read", "wcp.member.read", "wcp.balance.adjust", "wcp.products.write", "wcp.orders.update"],
+                "chat": ["chat.read", "chat.room.read", "chat.room.update", "chat.participants.update"],
                 "recruitment": ["recruitment.read", "recruitment.status.update"],
                 "admin": ["admin.console.read", "admin.users.read", "admin.users.role.update"],
                 "security": ["security.read", "security.policy.read"],
