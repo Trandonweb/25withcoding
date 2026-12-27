@@ -12,7 +12,7 @@ Independent administration backend for the 25withcoding club website.
 - The current owner is identified by Firebase UID in the server-only Firestore document `_system/wc_ai_staff_authority`.
 - On first valid sign-in, the account matching `WC_OWNER_EMAIL` bootstraps that registry. The backend grants that account the Firebase custom claim `admin: true`, preserving other claims.
 - AI STAFF authenticates with `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`.
-- Owner priority is 200; AI STAFF priority is 100. Both have wildcard permissions, and the owner's command wins conflicts.
+- Owner priority is 200; AI STAFF priority is 100. Both currently have wildcard authority, and the owner's command wins conflicts.
 - The AI STAFF credential cannot issue or complete an ownership transfer.
 
 ## Ownership transfer (target-bound)
@@ -38,10 +38,22 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 - `GET /auth/me`: authenticated principal.
 - `GET /admin/authority-policy`: authenticated authority policy.
 - `GET /admin/owner-admin-claim`: read-only current owner claim status.
+- `GET /admin/modules`: authenticated list of all eight responsibility modules and implementation status.
+- `GET /admin/modules/{module_id}`: authenticated detail for one module.
 - `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
 - `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
 
-The previous AI-STAFF-triggered `POST /admin/owner-admin-claim` endpoint has been removed. AI STAFF cannot grant itself or another account owner status.
+## Registered responsibility modules
+- `attendance`: 출석 관리
+- `points`: 상벌점 관리
+- `wcp`: WC Chip (WCP) 관리
+- `chat`: 채팅 관리
+- `recruitment`: 신규 부원 모집 관리
+- `admin`: 관리자 페이지 관리
+- `security`: 보안 관리
+- `announcements`: 공지 및 알림 관리
+
+These entries are a responsibility catalogue, not operational business APIs. Each currently exposes only `metadata.read`. No attendance, points, WCP balances, chat contents, applications, user records, or announcements are read or changed by this module registry.
 
 ## Current implementation boundary
-This release implements authentication, owner registry bootstrap, and target-bound ownership transfer. It does not implement attendance, member, points, settings, or other business-data APIs.
+This release includes authentication, owner registry bootstrap, target-bound ownership transfer, and the authenticated module catalogue. The eight business areas are registered, but their data operations remain unimplemented pending exact field definitions, read/write boundaries, and approval rules. No Firestore security rules or existing website pages were changed.
