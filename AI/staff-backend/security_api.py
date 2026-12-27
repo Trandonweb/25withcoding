@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from security import (
     Actor,
@@ -73,4 +73,43 @@ async def get_security_policy(actor: Actor = Depends(authenticate_actor)):
         "requestedBy": actor.actor_type,
         "readOnly": True,
         "policy": authority_policy(),
+    }
+
+
+
+@router.get("/audit")
+async def get_security_audit_log(
+    limit: int = Query(default=100, ge=1, le=200),
+    actor: Actor = Depends(authenticate_actor),
+):
+    """Return recent WC AI STAFF write audit events; secrets and message bodies are excluded."""
+    require_permission(actor, "security.audit.read")
+    db = get_firestore_db()
+    snapshots = (
+        db.collection("wc_ai_staff_audit_logs")
+        .order_by("createdAt", direction="DESCENDING")
+        .limit(limit)
+        .stream()
+    )
+    events = []
+    for snapshot in snapshots:
+        data = snapshot.to_dict() or {}
+        created_at = data.get("createdAt")
+        events.append(
+            {
+                "id": snapshot.id,
+                "actorId": str(data.get("actorId") or ""),
+                "actorEmail": str(data.get("actorEmail") or ""),
+                "actorType": str(data.get("actorType") or ""),
+                "action": str(data.get("action") or ""),
+                "target": str(data.get("target") or ""),
+                "details": data.get("details") if isinstance(data.get("details"), dict) else {},
+                "createdAt": created_at.isoformat() if hasattr(created_at, "isoformat") else None,
+            }
+        )
+    return {
+        "requestedBy": actor.actor_type,
+        "readOnly": True,
+        "count": len(events),
+        "events": events,
     }
