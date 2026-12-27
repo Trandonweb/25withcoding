@@ -1,6 +1,8 @@
 """Read-only WC Chip wallet administration API for WC AI STAFF."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from datetime import datetime
 from typing import Any
@@ -147,6 +149,7 @@ class WCPAdjustment(BaseModel):
     student_id: str = Field(pattern=r"^\d{5}$")
     amount: int = Field(ge=-100000, le=100000)
     reason: str = Field(min_length=2, max_length=180)
+    request_id: str = Field(pattern=r"^[A-Za-z0-9_-]{12,80}$")
 
 
 class ProductCreate(BaseModel):
@@ -179,10 +182,31 @@ async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenti
     user_ref = db.collection("users").document(body.student_id)
     history_ref = db.collection("wcp_history").document()
     notification_ref = db.collection("wcp_notifications").document()
+    request_digest = hashlib.sha256(
+        json.dumps(
+            {"student_id": body.student_id, "amount": body.amount, "reason": body.reason.strip()},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    request_key = hashlib.sha256(
+        f"wcp.balance.adjust:{actor.actor_id}:{body.request_id}".encode("utf-8")
+    ).hexdigest()
+    idempotency_ref = db.collection("wc_ai_staff_idempotency").document(request_key)
     now = datetime.now().astimezone()
 
     @firestore.transactional
     def commit(tx):
+        previous_request = idempotency_ref.get(transaction=tx)
+        if previous_request.exists:
+            previous = previous_request.to_dict() or {}
+            if previous.get("payloadHash") != request_digest:
+                raise HTTPException(status_code=409, detail="request_id was already used for a different WC Chip adjustment.")
+            return {
+                "before": previous.get("before"),
+                "after": previous.get("after"),
+                "replayed": True,
+            }
         user_snapshot = user_ref.get(transaction=tx)
         if not user_snapshot.exists:
             raise HTTPException(status_code=404, detail="Student account not found.")
@@ -222,9 +246,21 @@ async def adjust_member_wcp(body: WCPAdjustment, actor: Actor = Depends(authenti
         )
         add_audit_event(
             tx, db, actor, "wcp.balance.adjust", body.student_id,
-            {"amount": body.amount, "balanceAfter": after},
+            {"amount": body.amount, "balanceAfter": after, "requestId": body.request_id},
         )
-        return {"before": before, "after": after}
+        tx.set(
+            idempotency_ref,
+            {
+                "action": "wcp.balance.adjust",
+                "actorId": actor.actor_id,
+                "studentId": body.student_id,
+                "payloadHash": request_digest,
+                "before": before,
+                "after": after,
+                "createdAt": now,
+            },
+        )
+        return {"before": before, "after": after, "replayed": False}
 
     result = commit(db.transaction())
     return {"success": True, "studentId": body.student_id, **result}
