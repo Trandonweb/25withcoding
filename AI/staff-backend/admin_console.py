@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from google.cloud import firestore
 
 from audit import add_audit_event
 from modules import list_modules
@@ -106,47 +107,53 @@ async def update_member_role(
 
     actor_student_id = _actor_student_id(actor)
     db = get_firestore_db()
-    authority_snapshot = db.collection("_system").document("wc_ai_staff_authority").get()
-    authority = authority_snapshot.to_dict() if authority_snapshot.exists else {}
-    owner_match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", str(authority.get("ownerEmail") or os.getenv("WC_OWNER_EMAIL", "")), re.IGNORECASE)
-    registered_owner_student_id = owner_match.group(1) if owner_match else None
-    if (actor_student_id and actor_student_id == student_id) or registered_owner_student_id == student_id:
-        raise HTTPException(status_code=409, detail="The current owner account's member role is protected.")
     target_ref = db.collection("users").document(student_id)
-    target_snapshot = target_ref.get()
-    if not target_snapshot.exists:
-        raise HTTPException(status_code=404, detail="Member account not found.")
 
-    previous_role = str((target_snapshot.to_dict() or {}).get("role") or "student")
-    if previous_role == body.role:
+    @firestore.transactional
+    def commit(tx):
+        authority_ref = db.collection("_system").document("wc_ai_staff_authority")
+        authority_snapshot = authority_ref.get(transaction=tx)
+        authority = authority_snapshot.to_dict() if authority_snapshot.exists else {}
+        owner_email = str(authority.get("ownerEmail") or os.getenv("WC_OWNER_EMAIL", ""))
+        owner_match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", owner_email, re.IGNORECASE)
+        registered_owner_student_id = owner_match.group(1) if owner_match else None
+        if (actor_student_id and actor_student_id == student_id) or registered_owner_student_id == student_id:
+            raise HTTPException(status_code=409, detail="The current owner account's member role is protected.")
+
+        target_snapshot = target_ref.get(transaction=tx)
+        if not target_snapshot.exists:
+            raise HTTPException(status_code=404, detail="Member account not found.")
+        previous_role = str((target_snapshot.to_dict() or {}).get("role") or "student")
+        if previous_role == body.role:
+            return {"previousRole": previous_role, "changed": False}
+
+        now = datetime.now(timezone.utc)
+        if body.role == "committee_chair":
+            chair_snapshots = db.collection("users").where("role", "==", "committee_chair").stream(transaction=tx)
+            for snapshot in chair_snapshots:
+                if snapshot.id != student_id and re.fullmatch(r"\d{5}", snapshot.id):
+                    tx.update(
+                        snapshot.reference,
+                        {"role": "student", "roleUpdatedAt": now, "roleUpdatedBy": actor.actor_id},
+                    )
+
+        tx.update(
+            target_ref,
+            {"role": body.role, "roleUpdatedAt": now, "roleUpdatedBy": actor.actor_id},
+        )
+        add_audit_event(
+            tx, db, actor, "admin.users.role.update", student_id,
+            {"from": previous_role, "to": body.role},
+        )
+        return {"previousRole": previous_role, "changed": True, "updatedAt": now.isoformat()}
+
+    result = commit(db.transaction())
+    if not result["changed"]:
         return {"success": True, "studentId": student_id, "role": body.role, "changed": False}
-
-    batch = db.batch()
-    now = datetime.now(timezone.utc)
-    if body.role == "committee_chair":
-        for snapshot in db.collection("users").where("role", "==", "committee_chair").stream():
-            if snapshot.id != student_id and re.fullmatch(r"\d{5}", snapshot.id):
-                batch.update(
-                    snapshot.reference,
-                    {"role": "student", "roleUpdatedAt": now, "roleUpdatedBy": actor.actor_id},
-                )
-    batch.update(
-        target_ref,
-        {
-            "role": body.role,
-            "roleUpdatedAt": now,
-            "roleUpdatedBy": actor.actor_id,
-        },
-    )
-    add_audit_event(
-        batch, db, actor, "admin.users.role.update", student_id,
-        {"from": previous_role, "to": body.role},
-    )
-    batch.commit()
     return {
         "success": True,
         "studentId": student_id,
-        "previousRole": previous_role,
+        "previousRole": result["previousRole"],
         "role": body.role,
-        "updatedAt": now.isoformat(),
+        "updatedAt": result["updatedAt"],
     }
