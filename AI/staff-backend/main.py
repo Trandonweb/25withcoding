@@ -18,7 +18,7 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.9.0",
+    version="1.0.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
