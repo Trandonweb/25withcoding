@@ -68,7 +68,7 @@ async def get_security_overview(actor: Actor = Depends(authenticate_actor)):
 @router.get("/policy")
 async def get_security_policy(actor: Actor = Depends(authenticate_actor)):
     """Return the authority and access policy only."""
-    require_permission(actor, "security.read")
+    require_permission(actor, "security.policy.read")
     return {
         "requestedBy": actor.actor_type,
         "readOnly": True,
