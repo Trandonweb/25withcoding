@@ -306,3 +306,21 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
 def get_firestore_db():
     """Return the initialized Firebase Admin Firestore client for business routers."""
     return _db()
+
+
+def authenticate_student(request: Request) -> dict:
+    """Verify a signed-in club student account for narrowly scoped self-service APIs."""
+    claims = _verify_bearer(request)
+    email = str(claims.get("email", "")).strip().lower()
+    match = __import__("re").fullmatch(r"(\\d{5})@auth\\.25withcoding\\.kr", email)
+    uid = str(claims.get("uid", ""))
+    if not match or not uid:
+        raise HTTPException(status_code=403, detail="A signed-in club student account is required.")
+    auth, _, app = _firebase()
+    try:
+        user = auth.get_user(uid, app=app)
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="The Firebase account could not be verified.") from exc
+    if str(user.email or "").strip().lower() != email or user.disabled:
+        raise HTTPException(status_code=403, detail="The Firebase account is not active or does not match.")
+    return {"studentId": match.group(1), "uid": uid, "email": email}
