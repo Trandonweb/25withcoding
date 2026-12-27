@@ -1,4 +1,4 @@
-"""Read-only attendance administration API for WC AI STAFF."""
+"""Attendance administration API for WC AI STAFF; attendance records are read-only while settings are editable."""
 from __future__ import annotations
 
 import re
