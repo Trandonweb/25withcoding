@@ -173,7 +173,7 @@ def authority_policy() -> dict:
     return {
         "owner": {"permissions": ["*"], "priority": 200, "wins_conflicts_against": ["ai_staff"]},
         "ai_staff": {"identity": STAFF_EMAIL, "permissions": ["*"], "priority": 100, "wins_conflicts_against": []},
-        "conflict_rule": "The owner has priority 200 and AI STAFF has priority 100. The dedicated module APIs do not arbitrate simultaneous conflicting business writes; the umbrella API must apply this priority before dispatch.",
+        "conflict_rule": "The owner has priority 200 and AI STAFF has priority 100. The umbrella API serializes pending writes to the same resource in priority order; an already executing atomic operation is allowed to finish.",
         "ownership": "The Firebase UID in the protected server-side authority registry is the source of truth.",
         "transfer": "One-time, 24-hour transfer key bound to one preselected Firebase UID and email.",
     }
