@@ -196,6 +196,8 @@ async def update_chat_room(room_id: str, body: RoomUpdate, actor: Actor = Depend
     changes = body.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="At least one room field must be supplied.")
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Room fields cannot be null.")
     if "title" in changes:
         changes["title"] = changes["title"].strip()
         if not changes["title"]:
