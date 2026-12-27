@@ -67,7 +67,7 @@ def list_modules() -> list[dict[str, Any]]:
                 "chat": ["chat.read", "chat.room.read", "chat.room.update", "chat.participants.update"],
                 "recruitment": ["recruitment.read", "recruitment.status.update"],
                 "admin": ["admin.console.read", "admin.users.read", "admin.users.role.update"],
-                "security": ["security.read", "security.policy.read"],
+                "security": ["security.read", "security.policy.read", "security.audit.read"],
                 "announcements": ["announcements.read", "announcements.write", "notifications.read", "notifications.write"],
             }[module_id],
             "business_data_api_ready": True,
