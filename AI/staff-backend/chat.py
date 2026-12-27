@@ -11,6 +11,10 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from google.cloud import firestore
+
+from audit import add_audit_event
 
 from google.cloud.firestore_v1 import Query
 
@@ -172,3 +176,125 @@ async def get_chat_room(room_id: str, actor: Actor = Depends(authenticate_actor)
         "recentMessages": messages,
         "recentMessageLimit": 150,
     }
+
+
+class RoomUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=60)
+    status: str | None = Field(default=None, pattern=r"^(active|closed)$")
+
+
+class ParticipantUpdate(BaseModel):
+    student_id: str = Field(pattern=r"^\\d{5}$")
+
+
+@router.patch("/{room_id}")
+async def update_chat_room(room_id: str, body: RoomUpdate, actor: Actor = Depends(authenticate_actor)):
+    """Rename or close/reopen a room; messages are never altered."""
+    require_permission(actor, "chat.room.update")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
+        raise HTTPException(status_code=422, detail="room_id is invalid.")
+    changes = body.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="At least one room field must be supplied.")
+    if "title" in changes:
+        changes["title"] = changes["title"].strip()
+        if not changes["title"]:
+            raise HTTPException(status_code=422, detail="Room title must not be blank.")
+
+    db = get_firestore_db()
+    room_ref = db.collection("chat").document(room_id)
+    room_snapshot = room_ref.get()
+    if not room_snapshot.exists:
+        raise HTTPException(status_code=404, detail="Chat room not found.")
+    room = room_snapshot.to_dict() or {}
+    now = datetime.now().astimezone()
+    changes["updatedAt"] = now
+    batch = db.batch()
+    batch.update(room_ref, changes)
+    if "title" in changes:
+        participants = room.get("participants") if isinstance(room.get("participants"), list) else []
+        if len(participants) > 400:
+            raise HTTPException(status_code=409, detail="Room has too many participants for a synchronized title update.")
+        for student_id in participants:
+            batch.set(
+                db.collection("users").document(str(student_id)).collection("chatRooms").document(room_id),
+                {"title": changes["title"], "updatedAt": now},
+                merge=True,
+            )
+    add_audit_event(batch, db, actor, "chat.room.update", room_id, {"fields": sorted(changes)})
+    batch.commit()
+    return {"success": True, "roomId": room_id, "updatedAt": now.isoformat()}
+
+
+@router.post("/{room_id}/participants")
+async def add_chat_participant(room_id: str, body: ParticipantUpdate, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "chat.participants.update")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
+        raise HTTPException(status_code=422, detail="room_id is invalid.")
+    db = get_firestore_db()
+    room_ref = db.collection("chat").document(room_id)
+    room_snapshot = room_ref.get()
+    if not room_snapshot.exists:
+        raise HTTPException(status_code=404, detail="Chat room not found.")
+    room = room_snapshot.to_dict() or {}
+    if room.get("status") == "closed":
+        raise HTTPException(status_code=409, detail="Cannot add participants to a closed room.")
+    user_ref = db.collection("users").document(body.student_id)
+    user_snapshot = user_ref.get()
+    if not user_snapshot.exists:
+        raise HTTPException(status_code=404, detail="Student account not found.")
+    participants = room.get("participants") if isinstance(room.get("participants"), list) else []
+    if body.student_id in participants:
+        return {"success": True, "roomId": room_id, "studentId": body.student_id, "changed": False}
+    if len(participants) >= 400:
+        raise HTTPException(status_code=409, detail="Room participant limit reached.")
+
+    user = user_snapshot.to_dict() or {}
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.update(room_ref, {"participants": firestore.ArrayUnion([body.student_id]), "updatedAt": now})
+    batch.set(
+        db.collection("chat").document(room_id).collection("members").document(body.student_id),
+        {
+            "name": str(user.get("name") or body.student_id),
+            "role": str(user.get("role") or "member"),
+            "grade": user.get("grade", 0),
+            "joinedAt": now,
+        },
+    )
+    batch.set(
+        user_ref.collection("chatRooms").document(room_id),
+        {"roomId": room_id, "title": str(room.get("title") or "채팅방"), "createdAt": now},
+    )
+    add_audit_event(batch, db, actor, "chat.participants.add", room_id, {"studentId": body.student_id})
+    batch.commit()
+    return {"success": True, "roomId": room_id, "studentId": body.student_id, "changed": True}
+
+
+@router.delete("/{room_id}/participants/{student_id}")
+async def remove_chat_participant(room_id: str, student_id: str, actor: Actor = Depends(authenticate_actor)):
+    require_permission(actor, "chat.participants.update")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
+        raise HTTPException(status_code=422, detail="room_id is invalid.")
+    if not re.fullmatch(r"\\d{5}", student_id):
+        raise HTTPException(status_code=422, detail="student_id must be a five-digit student ID.")
+    db = get_firestore_db()
+    room_ref = db.collection("chat").document(room_id)
+    room_snapshot = room_ref.get()
+    if not room_snapshot.exists:
+        raise HTTPException(status_code=404, detail="Chat room not found.")
+    room = room_snapshot.to_dict() or {}
+    if str(room.get("createdBy") or "") == student_id:
+        raise HTTPException(status_code=409, detail="The room creator cannot be removed. Close the room instead.")
+    participants = room.get("participants") if isinstance(room.get("participants"), list) else []
+    if student_id not in participants:
+        return {"success": True, "roomId": room_id, "studentId": student_id, "changed": False}
+
+    now = datetime.now().astimezone()
+    batch = db.batch()
+    batch.update(room_ref, {"participants": firestore.ArrayRemove([student_id]), "updatedAt": now})
+    batch.delete(db.collection("chat").document(room_id).collection("members").document(student_id))
+    batch.delete(db.collection("users").document(student_id).collection("chatRooms").document(room_id))
+    add_audit_event(batch, db, actor, "chat.participants.remove", room_id, {"studentId": student_id})
+    batch.commit()
+    return {"success": True, "roomId": room_id, "studentId": student_id, "changed": True}
