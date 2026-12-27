@@ -44,11 +44,15 @@ def _recent(items: list[dict[str, Any]], count: int) -> list[dict[str, Any]]:
 
 def _member(snapshot) -> dict[str, Any]:
     data = snapshot.to_dict() or {}
+    try:
+        balance = int(data.get("wcp") or 0)
+    except (TypeError, ValueError, OverflowError):
+        balance = 0
     return {
         "studentId": snapshot.id,
         "name": str(data.get("name") or ""),
         "role": str(data.get("role") or "student"),
-        "wcp": int(data.get("wcp") or 0),
+        "wcp": balance,
     }
 
 
@@ -85,7 +89,7 @@ async def get_wcp_overview(actor: Actor = Depends(authenticate_actor)):
     admin_notifications = []
     for snapshot in db.collection("wcp_notifications").stream():
         item = _clean_document(snapshot)
-        if item.get("audience") == "admins" or item.get("recipientStudentId") in admin_ids or item.get("recipientId") in admin_ids:
+        if item.get("audience") == "admins":
             admin_notifications.append(item)
     admin_notifications = _recent(admin_notifications, 100)
 
