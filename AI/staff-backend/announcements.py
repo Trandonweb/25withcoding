@@ -155,6 +155,8 @@ async def update_announcement(
     changes = body.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="At least one field must be supplied.")
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Announcement fields cannot be null.")
     for key in ("title", "content", "category"):
         if key in changes and isinstance(changes[key], str):
             changes[key] = changes[key].strip()
