@@ -7,6 +7,10 @@ from attendance import router as attendance_router
 from points import router as points_router
 from wcp import router as wcp_router
 from chat import router as chat_router
+from recruitment import router as recruitment_router
+from admin_console import router as admin_console_router
+from security_api import router as security_router
+from announcements import router as announcements_router, public_router as public_announcements_router, notifications_router, public_notifications_router
 from security import (
     Actor, authenticate_actor, authority_policy, complete_ownership_transfer,
     inspect_owner_admin_claim, issue_ownership_transfer,
@@ -14,7 +18,7 @@ from security import (
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.8.0",
+    version="0.9.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
@@ -22,6 +26,13 @@ app.include_router(attendance_router)
 app.include_router(points_router)
 app.include_router(wcp_router)
 app.include_router(chat_router)
+app.include_router(recruitment_router)
+app.include_router(admin_console_router)
+app.include_router(security_router)
+app.include_router(announcements_router)
+app.include_router(public_announcements_router)
+app.include_router(notifications_router)
+app.include_router(public_notifications_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -73,7 +84,7 @@ async def get_admin_modules(actor: Actor = Depends(authenticate_actor)):
         "requested_by": actor.actor_type,
         "count": len(list_modules()),
         "modules": list_modules(),
-        "notice": "Attendance, points, WC Chip, and chat currently provide read-only business-data APIs; remaining modules are registered but not yet operational.",
+        "notice": "All eight responsibility modules now have dedicated API routers. Some actions remain read-only by design; see each module contract and the API documentation.",
     }
 
 
