@@ -1,11 +1,11 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from security import Actor, authenticate_actor, authority_policy
+from security import Actor, authenticate_actor, authority_policy, inspect_owner_admin_claim
 
 app = FastAPI(
     title="WC AI STAFF",
-    version="0.2.0",
+    version="0.3.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
 )
 
@@ -55,4 +55,13 @@ async def get_authority_policy(actor: Actor = Depends(authenticate_actor)):
     return {
         "requested_by": actor.actor_type,
         "policy": authority_policy(),
+    }
+
+
+@app.get("/admin/owner-admin-claim")
+async def get_owner_admin_claim(actor: Actor = Depends(authenticate_actor)):
+    """Read the configured owner's admin custom claim; never changes account data."""
+    return {
+        "requested_by": actor.actor_type,
+        "owner": inspect_owner_admin_claim(),
     }
