@@ -193,3 +193,37 @@ def inspect_owner_admin_claim() -> dict:
         "uid": user.uid,
         "admin": custom_claims.get("admin") is True,
     }
+
+
+def set_owner_admin_claim() -> dict:
+    """Grant admin=true to the configured owner while preserving existing custom claims."""
+    auth, app = _firebase_auth()
+    owner_email = os.getenv("WC_OWNER_EMAIL", "").strip().lower()
+    if not owner_email:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="WC_OWNER_EMAIL is not configured.",
+        )
+    try:
+        user = auth.get_user_by_email(owner_email, app=app)
+        claims = dict(user.custom_claims or {})
+        claims["admin"] = True
+        auth.set_custom_user_claims(user.uid, claims, app=app)
+        verified = auth.get_user(user.uid, app=app)
+        return {
+            "found": True,
+            "email": verified.email,
+            "uid": verified.uid,
+            "admin": (verified.custom_claims or {}).get("admin") is True,
+        }
+    except auth.UserNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="The configured owner account was not found in Firebase Authentication.",
+        ) from exc
+    except Exception as exc:
+        logger.exception("Owner admin custom-claim update failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Firebase custom-claim update is temporarily unavailable.",
+        ) from exc
