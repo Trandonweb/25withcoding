@@ -92,7 +92,7 @@ async def set_attendance_exclusions(
     require_permission(actor, "attendance.settings.write")
     if not _valid_iso_date(attendance_date):
         raise HTTPException(status_code=422, detail="attendance_date must use YYYY-MM-DD.")
-    if any(not re.fullmatch(r"\\d{5}", student_id) for student_id in body.student_ids):
+    if any(not re.fullmatch(r"\d{5}", student_id) for student_id in body.student_ids):
         raise HTTPException(status_code=422, detail="Every student ID must contain five digits.")
     student_ids = sorted(set(body.student_ids))
     db = get_firestore_db()
