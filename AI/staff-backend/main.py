@@ -71,7 +71,7 @@ async def get_admin_modules(actor: Actor = Depends(authenticate_actor)):
         "requested_by": actor.actor_type,
         "count": len(list_modules()),
         "modules": list_modules(),
-        "notice": "Attendance and points currently provide read-only business-data APIs; remaining modules are registered but not yet operational.",
+        "notice": "Attendance, points, and WC Chip currently provide read-only business-data APIs; remaining modules are registered but not yet operational.",
     }
 
 
