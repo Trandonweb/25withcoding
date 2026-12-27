@@ -313,7 +313,7 @@ def authenticate_student(request: Request) -> dict:
     """Verify a signed-in club student account for narrowly scoped self-service APIs."""
     claims = _verify_bearer(request)
     email = str(claims.get("email", "")).strip().lower()
-    match = re.fullmatch(r"(\\d{5})@auth\\.25withcoding\\.kr", email)
+    match = re.fullmatch(r"(\d{5})@auth\.25withcoding\.kr", email)
     uid = str(claims.get("uid", ""))
     if not match or not uid:
         raise HTTPException(status_code=403, detail="A signed-in club student account is required.")
