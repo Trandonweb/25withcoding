@@ -258,7 +258,6 @@ async def create_chat_room(body: RoomCreate, actor: Actor = Depends(authenticate
 
 class RoomUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=60)
-    status: str | None = Field(default=None, pattern=r"^(active|closed)$")
 
 
 class ParticipantUpdate(BaseModel):
@@ -267,7 +266,7 @@ class ParticipantUpdate(BaseModel):
 
 @router.patch("/{room_id}")
 async def update_chat_room(room_id: str, body: RoomUpdate, actor: Actor = Depends(authenticate_actor)):
-    """Rename or close/reopen a room; messages are never altered."""
+    """Rename a room and synchronize its member indexes; messages are never altered."""
     require_permission(actor, "chat.room.update")
     if not re.fullmatch(r"[A-Za-z0-9_-]{10,80}", room_id):
         raise HTTPException(status_code=422, detail="room_id is invalid.")
