@@ -1,4 +1,4 @@
-"""Read-only chat administration API for WC AI STAFF.
+"""Chat administration API for WC AI STAFF.
 
 Conversation bodies and file contents are intentionally excluded from these
 administrative overview responses. Only room/member metadata and message
