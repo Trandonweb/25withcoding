@@ -243,7 +243,8 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
     if new_uid != str(pending.get("targetUid")) or new_email != str(pending.get("targetEmail", "")).lower():
         raise HTTPException(status_code=403, detail="This transfer key was issued for a different Firebase account.")
 
-    auth, firestore, app = _firebase()
+    auth, _, app = _firebase()
+    from google.cloud import firestore as google_firestore
     new_user = auth.get_user(new_uid, app=app)
     old_uid = str(record.get("ownerUid", ""))
     old_user = auth.get_user(old_uid, app=app)
@@ -255,7 +256,7 @@ def complete_ownership_transfer(request: Request, one_time_key: str) -> dict:
     now = datetime.now(timezone.utc)
     transaction = _db().transaction()
 
-    @firestore.transactional
+    @google_firestore.transactional
     def commit_transfer(txn):
         current = ref.get(transaction=txn)
         current_record = current.to_dict() if current.exists else {}
