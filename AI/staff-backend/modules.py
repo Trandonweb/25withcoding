@@ -20,8 +20,8 @@ MODULES: dict[str, dict[str, Any]] = {
     },
     "wcp": {
         "name": "WC Chip (WCP) 관리",
-        "description": "WCP 잔액, 지급·회수, 거래 내역 및 이상 거래 관리",
-        "capabilities": ["잔액 조회", "지급·회수", "거래 내역 조회", "거래 사유 기록", "이상 거래 확인"],
+        "description": "WCP 잔액 조정, 상품, 주문 처리 및 거래 내역 관리",
+        "capabilities": ["회원별 잔액 조회", "지급·차감", "상품 등록·수정·판매 중지", "구매 요청 처리·환불", "거래 내역 조회"],
     },
     "chat": {
         "name": "채팅 관리",
