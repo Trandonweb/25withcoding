@@ -263,12 +263,14 @@ async def create_notification(body: NotificationCreate, actor: Actor = Depends(a
 async def get_member_notifications(student_id: str, identity: dict = Depends(authenticate_student)):
     """Return notifications addressed to one student plus broadcasts.
 
-    This public endpoint intentionally exposes only the notification feed, not
+    This authenticated endpoint exposes only the caller's notification feed, not
     account, wallet, or application records. A future student-authenticated
     integration can narrow this endpoint further.
     """
     if not re.fullmatch(r"\d{5}", student_id):
         raise HTTPException(status_code=422, detail="student_id must be a five-digit student ID.")
+    if identity["studentId"] != student_id:
+        raise HTTPException(status_code=403, detail="You may only view your own notifications.")
     db = get_firestore_db()
     items = []
     for snapshot in db.collection(NOTIFICATIONS).stream():
