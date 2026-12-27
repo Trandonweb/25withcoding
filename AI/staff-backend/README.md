@@ -3,54 +3,45 @@
 Independent administration backend for the 25withcoding club website.
 
 ## Isolation
-
 - Separate Render service and source directory from the existing Coby backend.
 - Does not import or modify `AI/backend`.
 - Does not use DeepSeek, Coby, or the Coby `AI_API_KEY`.
-- Firebase Admin is initialized only when Firebase Admin functionality is requested.
+- Firebase Admin is initialized only when needed.
 
 ## Authority model
+- The current owner is identified by Firebase UID in the server-only Firestore document `_system/wc_ai_staff_authority`.
+- On first valid sign-in, the account matching `WC_OWNER_EMAIL` bootstraps that registry. The backend grants that account the Firebase custom claim `admin: true`, preserving other claims.
+- AI STAFF authenticates with `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`.
+- Owner priority is 200; AI STAFF priority is 100. Both have wildcard permissions, and the owner's command wins conflicts.
+- The AI STAFF credential cannot issue or complete an ownership transfer.
 
-- **Owner**: Firebase ID token, matching `WC_OWNER_EMAIL`, with the Firebase custom claim `admin: true`. Priority: 200.
-- **AI STAFF**: `X-WC-STAFF-KEY` matching `WC_AI_STAFF_TOKEN`. Logical identity: `chatgpt@auth.25withcoding.kr`. Priority: 100.
-- Both principals receive wildcard (`*`) permissions.
-- If commands conflict, the owner's command takes precedence.
-- Authentication and authorization events are recorded in Render application logs. No Firestore audit writes are made.
+## Ownership transfer (target-bound)
+1. The current owner signs in with their Firebase ID token.
+2. The current owner calls `POST /admin/ownership-transfer/issue` with the exact email of an already-created Firebase account.
+3. The backend generates a cryptographically random one-time key, stores only its SHA-256 hash, binds it to the target account's Firebase UID and email, and expires it after 24 hours. The raw key is returned once.
+4. The target account signs in and calls `POST /admin/ownership-transfer/complete` with its own Firebase ID token and the key.
+5. The backend verifies both the key and exact target UID/email, grants the target `admin: true`, atomically changes the server-side owner registry, then removes the former owner's admin claim. The registry is authoritative, so the former owner is denied even if claim cleanup encounters an error.
+6. The key is consumed on successful transfer and cannot be reused.
+
+The target Firebase account must exist before key issuance. Do not send transfer keys or Firebase ID tokens in chat, URLs, screenshots, or logs. Transfer keys are displayed only once.
 
 ## Required Render environment variables
-
-Set these on the `wc-ai-staff` service only:
-
-- `WC_OWNER_EMAIL`: the exact Firebase Auth email of the human owner.
-- `WC_AI_STAFF_TOKEN`: a long, random secret used only by AI STAFF. Send it in the `X-WC-STAFF-KEY` header.
-- `WC_STAFF_FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Admin service-account JSON for the existing `points2026` project.
+- `WC_OWNER_EMAIL`: initial bootstrap owner's Firebase Auth email. After registry initialization, the Firestore owner UID is authoritative.
+- `WC_AI_STAFF_TOKEN`: long random secret for the AI STAFF principal.
+- `WC_STAFF_FIREBASE_SERVICE_ACCOUNT_JSON`: Firebase Admin service-account JSON for the existing project.
 - `WC_STAFF_FIREBASE_PROJECT_ID`: `points2026-f5e50`.
 
-Never commit these values or put them in frontend code. Do not reuse Coby's Render environment variables or modify the Coby service.
+Never commit secrets or put them in frontend code. Do not reuse Coby's environment variables or modify the Coby service.
 
 ## Endpoints
+- `GET /` and `GET /health`: public status and health.
+- `GET /auth/me`: authenticated principal.
+- `GET /admin/authority-policy`: authenticated authority policy.
+- `GET /admin/owner-admin-claim`: read-only current owner claim status.
+- `POST /admin/ownership-transfer/issue`: current owner only; requires `target_email`.
+- `POST /admin/ownership-transfer/complete`: destination Firebase account only; requires `one_time_key` and its own Firebase ID token.
 
-- `GET /` — service status.
-- `GET /health` — public Render health check.
-- `GET /auth/me` — authenticated principal details.
-- `GET /admin/authority-policy` — authenticated authority policy.
-- `GET /admin/owner-admin-claim` — authenticated, read-only check of whether the configured owner's Firebase custom claims contain `admin: true`. Returns only the claim's boolean value plus the account email and UID; it does not modify the account.
-
-## Safe manual authentication check
-
-1. Open `https://wc-ai-staff.onrender.com/docs` over HTTPS.
-2. In Render Dashboard → `wc-ai-staff` → Environment, copy the value of `WC_AI_STAFF_TOKEN` locally. Never send it in chat, commit it, or put it in a URL.
-3. In the API docs, choose **Authorize** and enter that value for `X-WC-STAFF-KEY`.
-4. Call `GET /admin/owner-admin-claim`. A successful response reports whether the configured Firebase owner currently has `admin: true`; this endpoint is read-only.
-5. When finished, clear the authorization in the docs using **Logout**.
+The previous AI-STAFF-triggered `POST /admin/owner-admin-claim` endpoint has been removed. AI STAFF cannot grant itself or another account owner status.
 
 ## Current implementation boundary
-
-The authentication and authority foundation is implemented. The owner-claim diagnostic is read-only. Individual attendance, member, points, settings, and security operations still need their own API handlers and verified Firestore data mapping before they can execute. No business-data writes are performed by this release.
-
-## Run locally
-
-```bash
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
+This release implements authentication, owner registry bootstrap, and target-bound ownership transfer. It does not implement attendance, member, points, settings, or other business-data APIs.
