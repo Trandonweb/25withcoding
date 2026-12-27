@@ -55,7 +55,7 @@ async def get_points_overview(actor: Actor = Depends(authenticate_actor)):
 
     members = []
     for snapshot in db.collection("users").stream():
-        if re.fullmatch(r"\\d{5}", snapshot.id):
+        if re.fullmatch(r"\d{5}", snapshot.id):
             members.append(_member(snapshot.id, snapshot.to_dict() or {}))
 
     _rank(members)
@@ -108,7 +108,7 @@ async def get_member_points(student_id: str, actor: Actor = Depends(authenticate
     members = [
         _member(snapshot.id, snapshot.to_dict() or {})
         for snapshot in snapshots
-        if re.fullmatch(r"\\d{5}", snapshot.id)
+        if re.fullmatch(r"\d{5}", snapshot.id)
     ]
     target = next((member for member in members if member["studentId"] == student_id), None)
     if target is None:
