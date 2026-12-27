@@ -75,6 +75,7 @@ Never commit secrets or put them in frontend code. Do not reuse Coby's environme
 
 ### 4. Chat
 - `GET /admin/chat`: room metadata and latest-message metadata.
+- `POST /admin/chat`: create a room with a title and 1–200 existing student IDs.
 - `GET /admin/chat/{room_id}`: room participants and up to 150 recent message metadata records.
 - `PATCH /admin/chat/{room_id}`: rename or open/close a room.
 - `POST /admin/chat/{room_id}/participants`: add a student using `{"student_id":"12345"}`.
