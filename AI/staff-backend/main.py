@@ -21,10 +21,14 @@ from security import (
     inspect_owner_admin_claim, issue_ownership_transfer,
 )
 
+wc_mcp.settings.streamable_http_path = "/"
+mcp_app = wc_mcp.streamable_http_app()
+
 app = FastAPI(
     title="WC AI STAFF",
     version="1.2.0",
     description="Independent, owner-governed administration backend for 25withcoding.",
+    lifespan=mcp_app.router.lifespan_context,
 )
 
 
@@ -39,7 +43,7 @@ async def protect_mcp_endpoint(request: Request, call_next):
 
 
 app.include_router(umbrella_router)
-app.mount("/mcp", wc_mcp.streamable_http_app())
+app.mount("/mcp", mcp_app)
 app.include_router(attendance_router)
 app.include_router(points_router)
 app.include_router(wcp_router)
