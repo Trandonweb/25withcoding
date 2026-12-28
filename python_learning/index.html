@@ -198,8 +198,9 @@ let activeArena=null;
 function renderArenaCards(){
  const groups=[{name:"오류 추적",desc:"망가진 코드를 고쳐 시스템을 복구해."},{name:"데이터 추리",desc:"숫자와 기록 속 규칙을 찾아내."},{name:"미니 제작",desc:"작동하는 작은 프로그램을 직접 완성해."}];
  $("arenaCleared").textContent=(save.arenaDone||[]).length+" / "+arenaMissions.length;
- $("arenaGrid").innerHTML=groups.map(g=>{const items=arenaMissions.filter(m=>m.group===g.name);const done=items.filter(m=>(save.arenaDone||[]).includes(m.id)).length;return '<div class="arena-card" style="cursor:default"><span class="arena-icon">'+items[0].icon+'</span><b>'+g.name+' · '+done+'/'+items.length+'</b><small>'+g.desc+'</small><span class="arena-xp">작전 '+items.length+'개</span></div>'}).join("");
- $("arenaGrid").insertAdjacentHTML("afterend",'<div class="arena-grid" id="arenaMissionGrid">'+arenaMissions.map((m,i)=>'<button class="arena-card '+(activeArena===i?'active':'')+'" data-arena="'+i+'"><span class="arena-icon">'+m.icon+'</span><b>'+m.title+'</b><small>'+m.type+' · '+m.difficulty+'<br>'+m.story+'</small><span class="arena-xp">'+(save.arenaDone||[]).includes(m.id)?'완료':'+'+m.reward+' XP</span></button>').join("")+'</div>');
+ const groupHtml=groups.map(g=>{const items=arenaMissions.filter(m=>m.group===g.name);const done=items.filter(m=>(save.arenaDone||[]).includes(m.id)).length;return '<div class="arena-card" style="cursor:default"><span class="arena-icon">'+items[0].icon+'</span><b>'+g.name+' · '+done+'/'+items.length+'</b><small>'+g.desc+'</small><span class="arena-xp">작전 '+items.length+'개</span></div>'}).join("");
+ const missionHtml=arenaMissions.map((m,i)=>'<button class="arena-card '+(activeArena===i?'active':'')+'" data-arena="'+i+'"><span class="arena-icon">'+m.icon+'</span><b>'+m.title+'</b><small>'+m.type+' · '+m.difficulty+'<br>'+m.story+'</small><span class="arena-xp">'+((save.arenaDone||[]).includes(m.id)?'완료':'+'+m.reward+' XP')+'</span></button>').join("");
+ $("arenaGrid").innerHTML=groupHtml+missionHtml;
  document.querySelectorAll("[data-arena]").forEach(b=>b.onclick=()=>openArena(+b.dataset.arena));
 }
 function openArena(i){
