@@ -3,13 +3,16 @@
 ## Production status
 
 - Production Worker: `25withcoding-security`
-- Active production version: `24` (restored 2026-11-21)
-- Active version ID: `22886c93-f51a-4741-a476-35c1d27fe6ac`
-- Current deployment ID: `f7864051-cf8c-4db6-8992-cdfe2eac0003`
+- Active production version: `129` (restored 2026-12-28)
+- Active version ID: `87835ea2-afe6-4f94-b938-327d884b3d39`
+- Current deployment ID: `50924361-2222-476d-aa10-deaf3f3abbf6`
+- Traffic allocation: 100%
 - Route: `25withcoding.kr/api/security/*`
 - Verified production binding: `SECURITY_KV` → existing namespace `81bf43ec03e94d9e88f6235a029cc15e`
-- Verified v24 handler: `fetch`
-- Last known broken uploads: v34 and v35 (no fetch handler and no bindings); do not deploy these versions.
+- Verified handler: `fetch`
+- Restored source: `worker.js`; this is the repository recovery candidate documented as based on verified v8, not a verified byte-for-byte copy of v24.
+- Historical v24: `22886c93-f51a-4741-a476-35c1d27fe6ac` had `fetch` and `SECURITY_KV`, but Cloudflare rejected redeployment of its historical version ID.
+- v34 and v35 are known broken uploads (no fetch handler and no bindings); do not deploy them.
 
 ## Authentication design
 
@@ -34,9 +37,11 @@
 
 ## Recovery history
 
-- Version 24 was confirmed to contain the `fetch` handler and the existing `SECURITY_KV` binding.
-- On 2026-11-21, version 24 was redeployed to 100% traffic after versions 34 and 35 (both missing handler and bindings) replaced the working version.
-- The current deployment uses the existing KV namespace; no KV data was recreated or reset.
+- Versions 24, 17, 15, 13, 8, 7, 6, and 5 were the only versions in the inspected version history whose metadata included both a `fetch` handler and `SECURITY_KV`.
+- Historical v24 was not deployable through the current Cloudflare deployment API (`Version not found`).
+- Version 129 was uploaded from the repository recovery candidate and deployed to 100% traffic.
+- Existing KV namespace and data were preserved; no namespace was recreated or reset.
+- Exact v24 source bytes have not yet been recovered. See `recovery-log-2026-12-28.md`.
 - A successful authenticated admin request still needs an end-to-end test with a signed-in administrator account.
 
 ## Safety
