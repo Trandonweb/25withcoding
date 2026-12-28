@@ -47,7 +47,7 @@ main{width:min(1320px,96%);margin:22px auto 60px}.screen{min-height:70vh}.panel{
 <section class="screen hidden" id="rSelectPanel">
  <div class="panel" style="padding:clamp(18px,3vw,30px)">
   <div class="select-head"><div><div class="eyebrow">QUEST BOARD</div><h2>어떤 모험을 떠날까?</h2><p class="muted">모드를 고르고 무기를 준비한 다음 출발해.</p></div><button class="secondary" id="rHomeButtonAlt" onclick="document.getElementById('rHomeButton').click()">홈으로</button></div>
-  <div id="rModesSelect" class="quest-grid"></div>
+  <div id="rModesSelect" class="quest-grid"></div><p class="muted" id="rQuestGoal" style="margin-top:12px">작전 목표를 선택해.</p>
   <h3 style="font-size:13px;margin:22px 0 10px">무기 선택</h3><div id="rWeapons" class="weapon-grid"></div>
   <div class="hero-actions"><button class="primary" id="rStartQuest">작전 출발　▶</button><button class="secondary" onclick="document.getElementById('rHomeButton').click()">취소</button></div>
  </div>
@@ -74,5 +74,6 @@ main{width:min(1320px,96%);margin:22px auto 60px}.screen{min-height:70vh}.panel{
 <script type="module" src="./realm.js"></script>
 <script>
 document.getElementById("rProfileToggle").addEventListener("click",()=>{setTimeout(()=>{const map={rGoldProfile:"rGold",rXpProfile:"rXp",rWinsProfile:"rWins"};for(const [a,b] of Object.entries(map)){const x=document.getElementById(a),y=document.getElementById(b);if(x&&y)x.textContent=y.textContent;}},30);});
+document.querySelectorAll(".touch-controls [data-key]").forEach(button=>{const key=button.dataset.key;const down=e=>{e.preventDefault();window.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));};const up=e=>{e.preventDefault();window.dispatchEvent(new KeyboardEvent("keyup",{key,bubbles:true}));};button.addEventListener("pointerdown",down);button.addEventListener("pointerup",up);button.addEventListener("pointerleave",up);button.addEventListener("pointercancel",up);});
 </script>
 </body></html>
