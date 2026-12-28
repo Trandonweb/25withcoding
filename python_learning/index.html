@@ -17,13 +17,50 @@ main{width:min(1180px,94%);margin:28px auto 70px}.hero{padding:30px;border:1px s
 .notice{padding:14px;border:1px solid #38536b;background:#14263a;border-radius:12px;color:#c3d7e8;font-size:12px;line-height:1.7}
 #authLoading{padding:90px 20px;text-align:center;color:var(--muted)}#app[hidden]{display:none}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:23px}}@media(max-width:520px){main{margin-top:17px}.project-grid{grid-template-columns:1fr}.headright{gap:6px}.headright a{padding:7px}.stat{min-width:82px}.card{padding:15px}}
+
+/* PYTHON LAB SEASON 02 — mission-first experience */
+:root{--mint:#70f0cb;--blue:#82b5ff;--bg:#08111e;--panel:#101d2e;--panel2:#16283d}
+.hero{background:linear-gradient(115deg,#12263f,#124a4b 68%,#183b4c);border-color:#34756d}
+.hero:after{content:"QUEST";font-size:clamp(90px,16vw,190px);right:12px;bottom:-42px}
+.hero .eyebrow{color:#8cf5d6}
+.tab[data-view="arena"]{border-color:#8066c8;color:#d4c3ff;background:#211d38}
+.tab[data-view="arena"].active{background:#382b5a;border-color:#a58af0;color:#fff}
+.arena-intro{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.arena-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.arena-card{background:linear-gradient(145deg,#17253a,#101a2a);border:1px solid #344962;border-radius:16px;padding:16px;text-align:left;color:var(--text);min-height:150px;transition:.18s}
+.arena-card:hover,.arena-card.active{transform:translateY(-2px);border-color:#9b83e8;background:linear-gradient(145deg,#282449,#172338);box-shadow:0 10px 30px #0003}
+.arena-card .arena-icon{font-size:25px}.arena-card b{display:block;margin:9px 0 5px;font-size:14px}.arena-card small{color:var(--muted);font-size:11px;line-height:1.6}.arena-card .arena-xp{display:inline-block;margin-top:10px;color:#d9caff;font-size:10px;font-weight:900}
+.arena-work{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;margin-top:14px}
+.arena-brief{padding:17px;border:1px solid #55477d;background:linear-gradient(145deg,#211e3b,#142338);border-radius:16px}
+.arena-brief .pill{border-color:#7764ad;background:#30284c;color:#d8c9ff}
+.arena-brief h3{font-size:21px;margin:13px 0 8px}
+.arena-brief p{font-size:13px;line-height:1.8;color:#c7d3e4}
+.arena-brief .arena-context{padding:12px;border-radius:11px;background:#0d1728;border:1px solid #34445c;color:#dce8f6;font-size:12px;line-height:1.8;margin-top:12px}
+.arena-editor{padding:17px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),#101a2a);border-radius:16px}
+.arena-editor .editor{min-height:220px}
+.arena-feedback{margin-top:10px;padding:12px;border-radius:11px;background:#14263a;color:#c6d8e9;font-size:12px;line-height:1.7;min-height:42px}
+.arena-feedback.good{background:#14372f;color:#a9f2d9;border:1px solid #286c5a}
+.arena-feedback.bad{background:#3b2828;color:#ffc4c4;border:1px solid #724747}
+.arena-hint{display:none;margin-top:10px;padding:12px;border:1px solid #6d5a30;border-radius:11px;background:#342d1c;color:#f5d99c;font-size:12px;line-height:1.7}
+.arena-hint.show{display:block}
+.arena-empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #40536a;border-radius:14px}
+@media(max-width:800px){.arena-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-work{grid-template-columns:1fr}}
+@media(max-width:520px){.arena-grid{grid-template-columns:1fr}.arena-card{min-height:unset}}
+
 </style></head>
 <body>
 <header><a class="brand" href="/"><img src="/logo1.png" alt="">코딩과 함께라면</a><div class="headright"><span id="studentLabel">로그인 확인 중</span><a href="/">홈으로 ↗</a></div></header>
 <div id="authLoading">로그인 상태를 확인하고 있어요…</div>
 <main id="app" hidden>
-<section class="hero"><div class="eyebrow">PYTHON LAB · SEASON 01</div><h1>배우고, 만들고, 성장하기.</h1><p>문법을 외우는 대신 작은 미션을 해결하면서 파이썬을 익혀 봐. 틀려도 괜찮아. 횟수 제한도, 점수 차감도 없어. 한 단계씩 직접 해내면 다음 단계가 열려.</p><div class="stats"><div class="stat"><b id="xp">0 XP</b><small>경험치</small></div><div class="stat"><b id="level">Lv. 1</b><small>탐험 레벨</small></div><div class="stat"><b id="completed">0 / 10</b><small>완료 미션</small></div><div class="stat"><b id="streak">0</b><small>연속 해결</small></div></div></section>
-<nav class="tabs"><button class="tab active" data-view="learn">미션 학습</button><button class="tab" data-view="sandbox">자유 실험실</button><button class="tab" data-view="projects">만들기</button><button class="tab" data-view="profile">나의 성장</button></nav>
+<section class="hero"><div class="eyebrow">PYTHON LAB · SEASON 02</div><h1>코드로 사건을 해결하라.</h1><p>문법 순서대로 문제만 푸는 학습은 잠시 내려놓자. 오류를 추적하고, 데이터를 분석하고, 직접 작동하는 프로그램을 만들어 봐. 실패는 감점이 아니라 다음 시도를 위한 단서야.</p><div class="stats"><div class="stat"><b id="xp">0 XP</b><small>경험치</small></div><div class="stat"><b id="level">Lv. 1</b><small>탐험 레벨</small></div><div class="stat"><b id="completed">0 / 10</b><small>완료 미션</small></div><div class="stat"><b id="streak">0</b><small>연속 해결</small></div></div></section>
+<nav class="tabs"><button class="tab active" data-view="learn">학습 루트</button><button class="tab" data-view="arena">도전 아레나</button><button class="tab" data-view="sandbox">자유 실험실</button><button class="tab" data-view="projects">만들기</button><button class="tab" data-view="profile">나의 성장</button></nav>
+<section class="view" id="arena">
+<div class="card">
+  <div class="arena-intro"><div><span class="pill">FIELD OPERATIONS · S02</span><h2 style="margin:10px 0 4px">도전 아레나</h2><p class="muted">문제집처럼 순서대로 풀 필요 없어. 상황을 읽고, 직접 코드를 만들고, 실행 결과로 임무를 완수해.</p></div><div class="stat"><b id="arenaCleared">0 / 9</b><small>완료한 작전</small></div></div>
+  <div class="arena-grid" id="arenaGrid"></div>
+  <div id="arenaWorkspace" class="arena-empty">작전을 선택하면 브리핑이 시작돼.</div>
+</div>
+</section>
 <section class="view active" id="learn"><div class="card daily-card"><div class="daily-head"><div><span class="pill">DAILY CHALLENGE</span><h2 style="margin:10px 0 4px">오늘의 미션</h2><p class="muted" id="dailyDate"></p></div><span class="difficulty-chip" id="dailyReward"></span></div><h3 id="dailyTitle" style="margin-top:15px"></h3><p class="lesson-desc" id="dailyDesc"></p><div class="concept" id="dailyConcept"></div><div class="label"><span>참고 예시</span><span class="muted">정답과 다른 예시</span></div><pre class="example" id="dailyExample"></pre><textarea class="editor" id="dailyCode" placeholder="# 오늘의 문제를 해결하는 코드를 작성해" spellcheck="false"></textarea><div class="actions"><button class="btn gold" id="runDaily">오늘의 미션 도전</button><button class="btn secondary" id="resetDaily">코드 초기화</button></div><div class="label">실행 결과</div><pre class="output" id="dailyOutput">오늘의 미션을 해결해 봐.</pre><div class="feedback" id="dailyFeedback"></div></div><div class="grid"><aside class="card"><h3>성장 로드맵</h3><div class="muted" id="progressText">첫 미션부터 시작해 봐.</div><div class="progress"><i id="progressFill"></i></div><label class="muted" for="difficultySelect">도전 난이도</label><select id="difficultySelect" class="difficulty-select"><option value="all">전체 난이도</option><option value="beginner">초급</option><option value="intermediate">중급</option><option value="advanced">고급</option></select><div class="lesson-list" id="lessonList"></div></aside><article class="card"><div class="lesson-top"><span class="pill" id="lessonTag">MISSION 01</span><span class="muted" id="lessonReward">+30 XP</span></div><h2 class="lesson-title" id="lessonTitle"></h2><p class="lesson-desc" id="lessonDesc"></p><div class="concept" id="concept"></div><div class="label"><span>먼저 실행해 보기</span><span class="muted">예시 코드</span></div><pre class="example" id="example"></pre><div class="label"><span>이제 직접 해보기</span><span class="muted">정답은 아래에 쓰지 않아도 돼</span></div><textarea class="editor" id="missionCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="actions"><button class="btn" id="runMission">▶ 실행하고 확인</button><button class="btn secondary" id="showHint">힌트 보기</button><button class="btn secondary" id="resetMission">코드 초기화</button></div><div class="hint" id="hint"></div><div class="label"><span>실행 결과</span><span class="muted">Python 3</span></div><pre class="output" id="missionOutput">아직 실행하지 않았어.</pre><div class="feedback" id="feedback"></div><div class="side-note">실패해도 진행 상황은 깎이지 않아. 오류 메시지도 학습의 일부야. 코드를 고쳐서 다시 실행해 봐.</div></article></div></section>
 <section class="view" id="sandbox"><div class="card"><div class="lesson-top"><div><h2>자유 실험실</h2><p class="muted">배운 문법을 마음껏 섞어 봐. 성공 여부와 관계없이 자유롭게 실행할 수 있어.</p></div><span class="pill">NO LIMIT PRACTICE</span></div><textarea class="editor" id="sandboxCode" style="min-height:260px">name = "코딩과함께라면"
 print("안녕,", name)
@@ -79,7 +116,7 @@ $("studentLabel").textContent=studentId+" 학생";
 $("authLoading").hidden=true;
 $("app").hidden=false;
 const KEY="pythonLabV3:"+studentId;
-const defaults={xp:0,done:[],runs:0,streak:0,lastDone:"",drafts:{},repeatXp:{},dailyDone:{},dailyDrafts:{}};
+const defaults={xp:0,done:[],runs:0,streak:0,lastDone:"",drafts:{},repeatXp:{},dailyDone:{},dailyDrafts:{},arenaDone:[],arenaDrafts:{}};
 let save={...defaults};try{save={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{}
 const lessons=[
 {id:"hello",title:"첫 번째 인사",tag:"출력",time:"3분",reward:30,desc:"컴퓨터에게 화면에 글자를 보여 달라고 해 보자. 파이썬으로 프로그램과 처음 대화하는 단계야.",concept:"<code>print()</code>는 괄호 안의 내용을 화면에 출력하는 명령어야. 글자를 출력할 때는 따옴표로 감싸 줘.",example:'print("Hello, Python!")',starter:'# 화면에 안녕! 을 출력해\n',hint:'print("안녕!")처럼 print 괄호 안에 따옴표로 감싼 글자를 넣으면 돼.',test:'print("안녕!")',check:o=>o==="안녕!",success:"좋아! 네 첫 파이썬 프로그램이 실행됐어."},
@@ -145,5 +182,36 @@ $("dailyCode").addEventListener("input",()=>{save.dailyDrafts[dailyId]=$("dailyC
 $("resetDaily").onclick=()=>{$("dailyCode").value=daily.starter;save.dailyDrafts[dailyId]=daily.starter;localStorage.setItem(KEY,JSON.stringify(save))};
 $("runDaily").onclick=async()=>{const b=$("runDaily");b.disabled=true;b.textContent="실행 중…";try{const out=await runPython($("dailyCode").value);$("dailyOutput").textContent=out||"(출력 없음)";save.runs++;if(daily.check(out)){save.dailyDone=save.dailyDone||{};if(!save.dailyDone[dailyId]){save.dailyDone[dailyId]=true;save.xp+=daily.reward;$("dailyFeedback").textContent="일일 미션 성공! +"+daily.reward+" XP";}else{$("dailyFeedback").textContent="오늘의 미션은 이미 완료했어. 추가 XP는 지급되지 않아.";}persist();$("dailyFeedback").className="feedback good";}else{$("dailyFeedback").textContent="아직 목표 결과와 달라. 실행 결과를 보고 코드를 개선해 봐.";$("dailyFeedback").className="feedback bad";}}catch(e){$("dailyOutput").textContent="오류: "+e.message;$("dailyFeedback").textContent="코드를 확인하고 다시 시도해 봐.";$("dailyFeedback").className="feedback bad";}finally{b.disabled=false;b.textContent="오늘의 미션 도전";}};
 document.querySelectorAll("textarea.editor").forEach(editor=>editor.addEventListener("keydown",event=>{if(event.key!=="Tab")return;event.preventDefault();const start=editor.selectionStart,end=editor.selectionEnd;const value=editor.value;editor.value=value.slice(0,start)+"    "+value.slice(end);editor.selectionStart=editor.selectionEnd=start+4;editor.dispatchEvent(new Event("input",{bubbles:true}));}));
-renderStats();renderList();openLesson(0);
+
+const arenaMissions=[
+{id:"debug_if",type:"BUG HUNT",group:"오류 추적",icon:"🛠️",title:"출입문 시스템 복구",difficulty:"초급",reward:80,story:"연구실 출입문이 작동을 멈췄어. 조건문 코드에 문법 오류가 하나 있어. 오류를 고쳐서 출입 허가 메시지가 나오게 해.",brief:"시스템 로그: SyntaxError가 발생했어. 조건문을 정상적으로 실행하고, 점수가 기준 이상이면 OPEN을 출력해.",starter:'score = 87\nif score >= 80\n    print("OPEN")\n',hint:"if 조건식 끝에는 콜론(:)이 필요해. 조건이 참일 때 실행할 줄은 들여쓰기해야 해.",check:o=>o==="OPEN",success:"출입 시스템 복구 완료! 오류 위치를 찾아 문법을 고쳤어."},
+{id:"debug_list",type:"BUG HUNT",group:"오류 추적",icon:"🧩",title:"분실 데이터 되찾기",difficulty:"초급",reward:85,story:"보관 목록에서 필요한 데이터가 사라졌어. 목록의 위치 번호를 잘못 지정한 코드를 수정해.",brief:"목표: fruits 목록에서 'kiwi'를 출력해. 파이썬의 인덱스는 0부터 시작한다는 점을 기억해.",starter:'fruits = ["apple", "pear", "kiwi", "plum"]\nprint(fruits[4])\n',hint:"네 번째 항목의 인덱스는 3이야. 리스트의 길이보다 큰 인덱스는 사용할 수 없어.",check:o=>o==="kiwi",success:"데이터 복구 완료! 인덱스 오류를 해결했어."},
+{id:"debug_function",type:"BUG HUNT",group:"오류 추적",icon:"🔧",title:"계산 모듈 수리",difficulty:"중급",reward:105,story:"공용 계산 모듈이 결과를 반환하지 않고 있어. 함수가 올바른 값을 돌려주도록 고쳐 봐.",brief:"double(9)를 호출했을 때 18이 출력되어야 해. 함수의 반환과 출력은 서로 다른 역할이야.",starter:'def double(n):\n    print(n * 2)\n\nresult = double(9)\nprint(result)\n',hint:"함수 안에서 결과를 돌려주려면 print()가 아니라 return을 사용해.",check:o=>o==="18",success:"계산 모듈 정상화! 반환값을 정확히 처리했어."},
+{id:"logic_even",type:"DATA DETECTIVE",group:"데이터 추리",icon:"🔎",title:"이상 수치 탐지",difficulty:"초급",reward:80,story:"센서 기록에서 짝수 데이터만 골라 합계를 내야 해. 불필요한 값은 제외하고 정확한 결과를 보고해.",brief:"주어진 numbers에서 짝수만 더한 결과를 출력해. 숫자를 직접 더해 적는 대신 반복문과 조건문을 조합해 봐.",starter:'numbers = [7, 12, 5, 18, 3, 20, 9]\ntotal = 0\n# 짝수만 골라 total에 더해\nprint(total)\n',hint:"n % 2 == 0이면 짝수야. 반복문 안에서 조건을 검사하고 total에 누적해.",check:o=>o==="50",success:"분석 완료! 조건에 맞는 데이터만 정확히 집계했어."},
+{id:"logic_count",type:"DATA DETECTIVE",group:"데이터 추리",icon:"📊",title:"중복 신호 분석",difficulty:"중급",reward:105,story:"네트워크 기록에 같은 신호가 여러 번 등장해. 딕셔너리로 등장 횟수를 세어 가장 중요한 신호의 빈도를 확인해.",brief:"words에 등장하는 'blue'의 횟수를 출력해. 다른 단어의 횟수도 딕셔너리에 저장해 봐.",starter:'words = "red blue red green blue red blue".split()\ncounts = {}\n# 단어별 등장 횟수를 세어\nprint(counts.get("blue", 0))\n',hint:"counts[word] = counts.get(word, 0) + 1 형태로 각 단어의 횟수를 누적할 수 있어.",check:o=>o==="3",success:"신호 분석 완료! 딕셔너리로 빈도를 집계했어."},
+{id:"logic_prime",type:"DATA DETECTIVE",group:"데이터 추리",icon:"🧠",title:"소수 패턴 조사",difficulty:"고급",reward:135,story:"기록된 숫자 중 소수의 개수를 찾아야 해. 소수 판별 과정을 직접 설계해 결과를 제출해.",brief:"2부터 30까지 소수가 몇 개인지 출력해. 내장 라이브러리 대신 반복문과 나머지 연산으로 판별해 봐.",starter:'count = 0\n# 2부터 30까지 소수의 개수를 세어\nprint(count)\n',hint:"각 수가 2부터 자기 자신보다 작은 수로 나누어떨어지는지 확인해. 한 번이라도 나누어떨어지면 소수가 아니야.",check:o=>o==="10",success:"패턴 조사 완료! 소수 판별 로직을 구현했어."},
+{id:"build_receipt",type:"BUILD LAB",group:"미니 제작",icon:"🧾",title:"축제 부스 정산기",difficulty:"중급",reward:110,story:"축제 부스의 판매 내역을 자동으로 정산하는 프로그램이 필요해. 항목별 가격을 계산해서 총액을 출력해.",brief:"items에 있는 가격을 모두 더해 총액을 출력해. 리스트와 반복문 또는 sum()을 활용할 수 있어.",starter:'items = [2500, 3000, 1500, 4000, 2500]\n# 전체 판매 금액을 계산해 출력\n',hint:"모든 값을 더한 결과를 출력하면 돼. sum(items)를 사용하거나 반복문으로 누적해도 좋아.",check:o=>o==="13500",success:"정산기 완성! 판매 데이터를 합산했어."},
+{id:"build_grade",type:"BUILD LAB",group:"미니 제작",icon:"🎛️",title:"자동 분류 프로그램",difficulty:"중급",reward:115,story:"입력된 점수를 기준에 따라 등급으로 자동 분류하는 프로그램을 만들어. 여러 조건의 순서가 중요해.",brief:"score가 92일 때 A, 80~91일 때 B, 그 외에는 C를 출력해. 점수는 이미 변수에 저장되어 있어.",starter:'score = 92\n# 조건문으로 등급을 분류해\n',hint:"가장 높은 기준부터 검사해. if, elif, else를 사용하면 여러 경우를 나눌 수 있어.",check:o=>o==="A",success:"분류 시스템 완성! 조건의 우선순위를 올바르게 설계했어."},
+{id:"build_cipher",type:"BUILD LAB",group:"미니 제작",icon:"🔤",title:"문자 변환기 만들기",difficulty:"고급",reward:145,story:"문자열을 일정한 규칙으로 바꾸는 변환기를 만들어. 문자를 하나씩 처리해 새로운 문자열을 완성해 봐.",brief:"text의 각 문자를 대문자로 바꾸어 출력해. 문자열 메서드와 반복문 중 편한 방법을 선택해.",starter:'text = "code with curiosity"\n# 모든 문자를 대문자로 바꾸어 출력해\n',hint:"문자열 전체에 적용할 수 있는 upper() 메서드를 떠올려 봐.",check:o=>o==="CODE WITH CURIOSITY",success:"변환기 완성! 문자열을 원하는 형식으로 바꿨어."}
+];
+let activeArena=null;
+function renderArenaCards(){
+ const groups=[{name:"오류 추적",desc:"망가진 코드를 고쳐 시스템을 복구해."},{name:"데이터 추리",desc:"숫자와 기록 속 규칙을 찾아내."},{name:"미니 제작",desc:"작동하는 작은 프로그램을 직접 완성해."}];
+ $("arenaCleared").textContent=(save.arenaDone||[]).length+" / "+arenaMissions.length;
+ $("arenaGrid").innerHTML=groups.map(g=>{const items=arenaMissions.filter(m=>m.group===g.name);const done=items.filter(m=>(save.arenaDone||[]).includes(m.id)).length;return '<div class="arena-card" style="cursor:default"><span class="arena-icon">'+items[0].icon+'</span><b>'+g.name+' · '+done+'/'+items.length+'</b><small>'+g.desc+'</small><span class="arena-xp">작전 '+items.length+'개</span></div>'}).join("");
+ $("arenaGrid").insertAdjacentHTML("afterend",'<div class="arena-grid" id="arenaMissionGrid">'+arenaMissions.map((m,i)=>'<button class="arena-card '+(activeArena===i?'active':'')+'" data-arena="'+i+'"><span class="arena-icon">'+m.icon+'</span><b>'+m.title+'</b><small>'+m.type+' · '+m.difficulty+'<br>'+m.story+'</small><span class="arena-xp">'+(save.arenaDone||[]).includes(m.id)?'완료':'+'+m.reward+' XP</span></button>').join("")+'</div>');
+ document.querySelectorAll("[data-arena]").forEach(b=>b.onclick=()=>openArena(+b.dataset.arena));
+}
+function openArena(i){
+ activeArena=i;const m=arenaMissions[i];const done=(save.arenaDone||[]).includes(m.id);
+ $("arenaWorkspace").className="arena-work";
+ $("arenaWorkspace").innerHTML='<section class="arena-brief"><span class="pill">'+m.type+' · '+m.difficulty+'</span><h3>'+m.icon+' '+m.title+'</h3><p>'+m.story+'</p><div class="arena-context">'+m.brief+'</div><p class="muted" style="margin-top:14px">최초 해결 보상 · +'+m.reward+' XP</p><button class="btn secondary" id="arenaHintBtn">단서 보기</button><div class="arena-hint" id="arenaHint">'+m.hint+'</div></section><section class="arena-editor"><div class="label"><span>작전 코드 · main.py</span><span class="muted">Python 3</span></div><textarea class="editor" id="arenaCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="actions"><button class="btn" id="arenaRun">▶ 실행하고 제출</button><button class="btn secondary" id="arenaReset">초기화</button></div><div class="label">실행 로그</div><pre class="output" id="arenaOutput">작전 코드를 실행해 봐.</pre><div class="arena-feedback" id="arenaFeedback">'+(done?'이미 완료한 작전이야. 다시 도전해도 돼!':'코드를 작성하고 제출하면 결과를 확인할게.')+'</div></section>';
+ $("arenaCode").value=save.arenaDrafts?.[m.id]??m.starter;
+ $("arenaCode").addEventListener("input",()=>{save.arenaDrafts=save.arenaDrafts||{};save.arenaDrafts[m.id]=$("arenaCode").value;localStorage.setItem(KEY,JSON.stringify(save));});
+ $("arenaHintBtn").onclick=()=>{$("arenaHint").classList.toggle("show");};
+ $("arenaReset").onclick=()=>{$("arenaCode").value=m.starter;save.arenaDrafts[m.id]=m.starter;localStorage.setItem(KEY,JSON.stringify(save));};
+ $("arenaRun").onclick=async()=>{const btn=$("arenaRun");btn.disabled=true;btn.textContent="실행 중…";$("arenaFeedback").className="arena-feedback";$("arenaOutput").textContent="실행 중…";try{const out=await runPython($("arenaCode").value);$("arenaOutput").textContent=out||"(출력 없음)";save.runs++;if(m.check(out)){if(!save.arenaDone.includes(m.id)){save.arenaDone.push(m.id);save.xp+=m.reward;persist();$("arenaFeedback").textContent="작전 성공! "+m.success+"  +"+m.reward+" XP";}else{$("arenaFeedback").textContent="재도전 성공! 이미 완료한 작전이므로 추가 XP는 없어.";}$("arenaFeedback").classList.add("good");renderArenaCards();}else{$("arenaFeedback").textContent="아직 목표와 달라. 실행 로그를 단서로 삼아 코드를 수정해 봐. 실패해도 진행 기록이나 XP는 줄어들지 않아.";$("arenaFeedback").classList.add("bad");}persist();}catch(e){$("arenaOutput").textContent="실행 오류";$("arenaFeedback").textContent=String(e.message||e).split("\n")[0];$("arenaFeedback").classList.add("bad");}finally{btn.disabled=false;btn.textContent="▶ 실행하고 제출";}};
+}
+
+renderStats();renderList();openLesson(0);renderArenaCards();
 </script></body></html>
