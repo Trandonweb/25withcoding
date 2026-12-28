@@ -558,7 +558,7 @@ window.addEventListener("keydown", (event) => {
 });
 window.addEventListener("keyup", (event) => { keys[event.key] = false; });
 canvas.addEventListener("pointerdown", () => attack());
-$("rOpenQuests").addEventListener("click", () => $("rSelectPanel").classList.remove("hidden"));
+$("rOpenQuests").addEventListener("click", () => { $("rStartScreen").classList.add("hidden"); $("rSelectPanel").classList.remove("hidden"); });
 $("rHomeButton").addEventListener("click", () => {
   if (gameState === "battle" && !confirm("진행 중인 의뢰를 포기하고 게임 홈으로 돌아갈까?")) return;
   gameState = "select";
