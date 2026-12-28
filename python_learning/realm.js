@@ -186,10 +186,13 @@ function renderWeapons() {
   }));
 }
 function renderModes() {
-  $("rModes").innerHTML = modes.map((m) =>
+  const markup = modes.map((m) =>
     '<button class="r-mode ' + (selectedMode === m.id ? "active" : "") + '" data-mode="' + m.id + '" style="--mode:' + m.color + '">' +
     '<span class="r-mode-icon">' + m.icon + '</span><span class="r-mode-copy"><b>' + m.name + '</b><small>' + m.desc + '</small></span><span class="r-mode-go">›</span></button>'
   ).join("");
+  $("rModes").innerHTML = markup;
+  const selectModes = $("rModesSelect");
+  if (selectModes) selectModes.innerHTML = markup;
   document.querySelectorAll(".r-mode").forEach((button) => {
     button.addEventListener("click", () => {
       selectedMode = button.dataset.mode;
@@ -197,7 +200,8 @@ function renderModes() {
       $("rQuestGoal").textContent = modes.find((m) => m.id === selectedMode).goal;
     });
   });
-  $("rQuestGoal").textContent = modes.find((m) => m.id === selectedMode).goal;
+  const goal = $("rQuestGoal");
+  if (goal) goal.textContent = modes.find((m) => m.id === selectedMode).goal;
 }
 function startQuest() {
   if (gameState === "battle") return;
